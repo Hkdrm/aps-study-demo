@@ -1,0 +1,8 @@
+APS Study — Version web
+
+Application : https://ratpi007.github.io/aps-study-demo/
+
+Révision : QCM libres ou parcours à trois niveaux.
+Test : QCM, phrases à trous et schémas à compléter.
+Cours : onglet Plus, puis Mes cours.
+Sauvegarde : onglet Plus, puis Sauvegarde et import. Les progrès sont conservés dans ce navigateur.
