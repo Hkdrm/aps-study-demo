@@ -837,7 +837,8 @@ function selectQuestions(questions,count,adaptive=false){
     const order=(seen.get(a.id)??-1)-(seen.get(b.id)??-1);
     return order || (adaptive?priority[a.t]-priority[b.t]:0);
   }).slice(0,count);
-}function go(v){if(!cloudReady){gate();return;}if(session&&session.active&&v!=='quiz'&&!confirm('Quitter la série en cours ? Les réponses de cette série seront perdues.'))return;if(v!=='quiz'){if(v!=='backup')pendingGoogle=null;pauseQcmTime();session=null;clearInterval(timer);S=readProgress()??S};document.body.classList.remove('quiz-mode');navUpdate(v);({home,chapters,setup,errors,history,flash,courses,backup,revise,bilan,more,levels,tests}[v]||home)();window.scrollTo(0,0)}
+}let currentView='home';
+function go(v){if(!cloudReady){gate();return;}if(session&&session.active&&v!=='quiz'&&!confirm('Quitter la série en cours ? Les réponses de cette série seront perdues.'))return;if(v!=='quiz'){if(v!=='backup')pendingGoogle=null;pauseQcmTime();session=null;clearInterval(timer);S=readProgress()??S};document.body.classList.remove('quiz-mode');currentView=v;navUpdate(v);({home,chapters,setup,errors,history,flash,courses,backup,revise,bilan,more,levels,tests}[v]||home)();window.scrollTo(0,0);if(['home','bilan','chapters','history','errors','levels'].includes(v))refreshProgress();}
 const tabs=[['home','Accueil','<path d="M3 10l9-7 9 7v10H3z M9 20v-7h6v7"/>'],['revise','Révision','<path d="M4 4h16v16H4z M8 9h8 M8 13h8 M8 17h4"/>'],['tests','Test','<path d="M5 4h14v17H5z M9 2h6v4H9z M8 13l3 3 5-6"/>'],['bilan','Bilan','<path d="M4 20V4 M4 20h16 M8 16v-5 M13 16V7 M18 16V4"/>'],['more','Plus','<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>']];
 function navUpdate(v){let group=['setup','revise','levels'].includes(v)?'revise':['errors','history','bilan','chapters'].includes(v)?'bilan':['flash','courses','backup','more'].includes(v)?'more':v;$('#nav').innerHTML=tabs.map(([id,label,svg])=>`<button class="${group===id?'active':''}" ${group===id?'aria-current="page"':''} onclick="go('${id}')"><svg aria-hidden="true" viewBox="0 0 24 24">${svg}</svg>${label}</button>`).join('')}
 const levelGroups=[[1,12,13,15,17,21,23,24,29,31,33,35,36],[6,7,9,11,14,16,18,19,20,25,26,27,28,32,34],[2,3,4,5,8,10,22,30]];
@@ -1151,7 +1152,43 @@ async function syncNow(){
   finally{syncTask=null;if(dirty&&!blocked&&cloudReady) {clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,10000);}}})();
   return syncTask;
 }
-window.addEventListener('online',()=>{if(dirty)scheduleSync();});
+let refreshTask=null;
+function redrawProgress(){
+  if(!cloudReady||session?.active)return;
+  const render={home,bilan,chapters,history,errors,levels}[currentView];
+  if(render)render();
+}
+async function refreshProgress(){
+  if(!cloudReady||!cloudUser||document.hidden||session?.active||cloudBusy)return;
+  if(refreshTask)return refreshTask;
+  const account=cloudUser.uid,localKey=key;
+  refreshTask=(async()=>{
+    try{
+      if(syncTask)await syncTask;
+      if(!cloudReady||cloudUser?.uid!==account||key!==localKey||session?.active)return;
+      const meta=readLocal(stateKey());
+      if(meta?.dirty&&!dirty){S=readProgress()??S;redrawProgress();return;}
+      if(dirty){if(!blocked)await syncNow();return;}
+      if(blocked)return;
+      const baseline=localStorage.getItem(localKey);
+      const remote=await cloud.load();
+      if(!cloudReady||cloudUser?.uid!==account||key!==localKey||dirty||blocked||syncTask||session?.active)return;
+      if(readLocal(stateKey())?.dirty||localStorage.getItem(localKey)!==baseline)return;
+      if(remote.progress===null)return;
+      if(!validProgress(remote.progress))throw Error('Sauvegarde distante invalide.');
+      if(remote.version<cloudVersion)return;
+      if(remote.version===cloudVersion&&JSON.stringify(remote.progress)===JSON.stringify(S))return;
+      localStorage.setItem(localKey,JSON.stringify(remote.progress));S=remote.progress;cloudVersion=remote.version;persistMeta();
+      redrawProgress();setStatus('Progrès synchronisés');
+    }catch(e){if(cloudReady&&cloudUser?.uid===account)setStatus('Actualisation indisponible. Progrès locaux conservés.');}
+    finally{refreshTask=null;}
+  })();
+  return refreshTask;
+}
+window.addEventListener('online',()=>{if(dirty)scheduleSync();else refreshProgress();});
+window.addEventListener('focus',()=>refreshProgress());
+window.addEventListener('pageshow',()=>refreshProgress());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshProgress();});
 function saveCloud(){return syncNow();}
 function loadCloud(){return cloudAction(async()=>{
   if(syncTask)await syncTask;
