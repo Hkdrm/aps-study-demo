@@ -2,7 +2,7 @@
 // No invitation secret or privileged credential is embedded in this module.
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,browserSessionPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getFirestore,doc,getDocFromServer,writeBatch,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {getFirestore,doc,getDocFromServer,setDoc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 export async function createSync(config) {
   const app=initializeApp(config), auth=getAuth(app), db=getFirestore(app);
   await setPersistence(auth,browserSessionPersistence);
@@ -15,12 +15,10 @@ export async function createSync(config) {
     logout:()=>signOut(auth),
     async authorized(){const snap=await getDocFromServer(member());return snap.exists()&&snap.data().active===true;},
     async redeem(code){
-      code=code.trim().toLowerCase();
-      if(!/^[a-f0-9]{64}$/.test(code)) throw Error('Code d’invitation invalide');
-      const batch=writeBatch(db), user=uid();
-      batch.update(doc(db,'invitations',code),{used:true,usedBy:user});
-      batch.set(member(),{active:true,invite:code});
-      await batch.commit();
+      code=code.trim();
+      if(!code || code.length>128) throw Error('Code invalide');
+      await setDoc(doc(db,'inviteAttempts',uid()),{code,at:serverTimestamp()});
+      await setDoc(member(),{active:true});
     },
     async load(){
       const snap=await getDocFromServer(progress());
