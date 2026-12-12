@@ -1050,6 +1050,11 @@ function flash(){let a=D.cards.filter(c=>cardFilter==='all'||cardFilter==='aps3'
 function courses(){ $('#app').innerHTML=`<h2>Mes cours</h2><div class="panel"><p>Les fiches s’ouvrent dans un nouvel onglet.</p><p><a href="../APS3.pdf" target="_blank">APS3 – fiches enrichies (12 chapitres)</a></p><p><a href="../APS1.pdf" target="_blank">APS1 – fiches de révision (4 chapitres)</a></p></div><div class="grid">${D.topics.map((t,i)=>`<div class="panel"><span class="pill">${i<12?'APS3':'APS1'}</span><h3>${esc(t)}</h3><a href="../${i<12?'APS3':'APS1'}.pdf#page=${(i<12?i:i-12)*2+1}" target="_blank">Lire la fiche</a></div>`).join('')}</div>`}
 let pendingGoogle=null;
 let cloud=null, cloudUser=null, cloudAuthorized=false, cloudVersion=null, cloudBusy=false, cloudMessage='';
+let cloudLoading=null;
+function warmCloud(){
+  if(cloud || cloudLoading)return;
+  cloudLoading=getCloud().then(()=>{if($('#cloud-status'))backup();}).catch(()=>{cloudMessage='Chargement Firebase impossible. Actualisez la page.';if($('#cloud-status'))backup();}).finally(()=>{cloudLoading=null;});
+}
 async function getCloud(){
   if(!cloud) cloud=await import('./firebase-sync.js?v=20261212-2').then(m=>m.createSync({
     apiKey:'AIzaSyA-WBiZuJsC_gSIJu8hwx_1P6OJ3W-aERc',
@@ -1065,7 +1070,8 @@ async function cloudAction(action){
   try{await action();}catch(e){showCloud(e.message||'Opération impossible.');}finally{cloudBusy=false;}
 }
 function loginCloud(){return cloudAction(async()=>{
-  const c=await getCloud();const r=await c.login();cloudUser=r.user;
+  if(!cloud){warmCloud();return;}
+  const r=await cloud.login();cloudUser=r.user;
   cloudAuthorized=false;cloudVersion=null;
   cloudAuthorized=await c.authorized();
   showCloud(cloudAuthorized?'Compte autorisé.':'Compte connecté : invitation requise.');
@@ -1089,7 +1095,7 @@ function saveCloud(){return cloudAction(async()=>{
 function logoutCloud(){return cloudAction(async()=>{await cloud.logout();cloudUser=null;cloudAuthorized=false;cloudVersion=null;showCloud('Déconnecté.');});}
 function testBackupPanel(){
   return '<section class="panel"><h3>Connexion Google · V4 TEST</h3>'+
-    (!cloudUser?'<button onclick="loginCloud()">Se connecter avec Google</button>':
+    (!cloudUser?(cloud?'<button onclick="loginCloud()">Se connecter avec Google</button>':'<button disabled>Chargement de Google…</button>'):
     '<p>'+esc(cloudUser.email||'Compte Google')+'</p>'+
     (cloudAuthorized?'<button onclick="loadCloud()">Restaurer TEST</button> <button onclick="saveCloud()">Sauvegarder TEST</button>':
     '<label for="cloud-code">Code individuel</label><input id="cloud-code" type="password" autocomplete="off"><button onclick="inviteCloud()">Activer le compte</button>')+
@@ -1097,4 +1103,4 @@ function testBackupPanel(){
     '<p id="cloud-status" role="status">'+esc(cloudMessage)+'</p><p>Version expérimentale : sauvegarde manuelle uniquement. Les données locales ne sont pas encore séparées par compte.</p></section>';
 }
 function validProgress(x){if(!x)return false;if(!Array.isArray(x.history)||!Array.isArray(x.answers)||!x.history.every(h=>typeof h.title==='string'&&Number.isInteger(h.score)&&Number.isInteger(h.total)&&h.score>=0&&h.total>=h.score)||!x.answers.every(a=>Number.isInteger(a.t)&&a.t>=0&&a.t<16&&typeof a.ok==='boolean'&&(!a.id||D.qs.some(q=>q.id===a.id)||exercises.some(q=>q.id===a.id)&&Array.isArray(a.chosen))))return false;if(x.qcmTimeByDay!==undefined && (!x.qcmTimeByDay || typeof x.qcmTimeByDay!=='object' || Array.isArray(x.qcmTimeByDay) || !Object.entries(x.qcmTimeByDay).every(([day,ms])=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isSafeInteger(ms)&&ms>=0)))return false;return true;}
-function backup(){ $('#app').innerHTML=`<h2>Sauvegarde</h2>${testBackupPanel()}<div class="panel"><p>Les résultats sont sauvegardés localement. Pour changer de navigateur ou d’appareil, exportez puis importez ce fichier.</p><button class="primary" onclick="exportData()">Exporter mes progrès</button><p><strong>Copie de sécurité GitHub (manuelle)</strong></p><p>1. Exportez le fichier JSON daté ci-dessus. 2. Connectez-vous à GitHub et déposez-le dans un dossier de sauvegarde du dépôt privé APS, uniquement si vous acceptez que ses collaborateurs puissent lire vos résultats. Ne déposez jamais ce fichier dans le dépôt public aps-study-demo. 3. Vérifiez que le fichier est présent avant de supprimer une copie locale.</p><p><a href="https://github.com/RATPI007/--tude-APS" target="_blank" rel="noopener noreferrer">Ouvrir le dépôt privé APS</a></p><p>L’export manuel reste disponible. Les sauvegardes de test et les progrès de la version validée sont séparés.</p><p><label>Importer une sauvegarde JSON (remplace les résultats locaux)</label><input type="file" accept=".json,application/json" onchange="importData(this.files[0])"></p></div>`}function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='aps-study-test-progres-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function importData(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!validProgress(x))throw Error();if(confirm('Remplacer les résultats actuels ?')){S=x;if(!save())alert('Sauvegarde locale indisponible.');home()}}catch{alert('Sauvegarde invalide.')}}home();</script></html>
+function backup(){ warmCloud(); $('#app').innerHTML=`<h2>Sauvegarde</h2>${testBackupPanel()}<div class="panel"><p>Les résultats sont sauvegardés localement. Pour changer de navigateur ou d’appareil, exportez puis importez ce fichier.</p><button class="primary" onclick="exportData()">Exporter mes progrès</button><p><strong>Copie de sécurité GitHub (manuelle)</strong></p><p>1. Exportez le fichier JSON daté ci-dessus. 2. Connectez-vous à GitHub et déposez-le dans un dossier de sauvegarde du dépôt privé APS, uniquement si vous acceptez que ses collaborateurs puissent lire vos résultats. Ne déposez jamais ce fichier dans le dépôt public aps-study-demo. 3. Vérifiez que le fichier est présent avant de supprimer une copie locale.</p><p><a href="https://github.com/RATPI007/--tude-APS" target="_blank" rel="noopener noreferrer">Ouvrir le dépôt privé APS</a></p><p>L’export manuel reste disponible. Les sauvegardes de test et les progrès de la version validée sont séparés.</p><p><label>Importer une sauvegarde JSON (remplace les résultats locaux)</label><input type="file" accept=".json,application/json" onchange="importData(this.files[0])"></p></div>`}function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='aps-study-test-progres-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function importData(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!validProgress(x))throw Error();if(confirm('Remplacer les résultats actuels ?')){S=x;if(!save())alert('Sauvegarde locale indisponible.');home()}}catch{alert('Sauvegarde invalide.')}}home();</script></html>
