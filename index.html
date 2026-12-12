@@ -1,0 +1,442 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-title" content="APS Study"><title>APS Study · Démo</title><style>
+:root{color-scheme:dark;--bg:#101522;--panel:#1a2334;--muted:#a9b8d0;--accent:#65e1c5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f1f5ff;font:16px system-ui,sans-serif}header{padding:24px max(20px,calc((100vw - 1060px)/2));background:#151e2e;border-bottom:1px solid #34435a}h1{margin:0;font-size:29px}small,p{color:var(--muted)}nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}button,select,input{font:inherit}button,select{border:1px solid #40516b;border-radius:10px;background:#26354a;color:#fff;padding:12px 16px;cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10251f;font-weight:700;border-color:transparent}button:disabled{opacity:.5;cursor:default}main{max-width:1060px;margin:auto;padding:24px 18px}h2{margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.panel{background:var(--panel);border:1px solid #31405a;border-radius:15px;padding:20px;margin-bottom:14px}.metric{font-size:34px;color:var(--accent);font-weight:750}.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.bar{height:9px;background:#34435a;border-radius:10px;overflow:hidden;margin:8px 0}.bar i{display:block;background:var(--accent);height:100%}.opt{display:block;width:100%;text-align:left;margin:9px 0}.opt.sel{border:2px solid var(--accent);background:#24453f}.good{color:#8aebbc}.bad{color:#ffb0ae}.pill{font-size:13px;color:var(--accent);letter-spacing:.05em;text-transform:uppercase}.muted{color:var(--muted)}a{color:var(--accent)}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #34435a}label{display:block;margin:8px 0}select{max-width:100%}textarea{width:100%;min-height:140px;background:#101522;color:white;border:1px solid #40516b;padding:12px}footer{max-width:1060px;margin:auto;padding:16px;color:var(--muted);font-size:13px}@media(max-width:550px){main{padding:15px}header{padding:18px}button{padding:10px}td,th{padding:6px;font-size:13px}}
+
+.score-green{color:#22c55e}.score-yellow{color:#eab308}.score-orange{color:#f97316}.score-red{color:#ef4444}.score-none{color:var(--muted)}.bar i.score-green{background:#22c55e}.bar i.score-yellow{background:#eab308}.bar i.score-orange{background:#f97316}.bar i.score-red{background:#ef4444}
+.correction summary {cursor:pointer;color:var(--accent);font-weight:600}
+.correction ul {padding-left:1.4rem}
+.correction li {margin:.7rem 0}
+.correction li strong,.correction li span {display:block}
+.correction li span {color:var(--muted);margin-top:.2rem}
+body{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}header{padding:16px 20px}nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#151e2e;border-top:1px solid #34435a;margin:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));justify-content:center;gap:4px}nav button{flex:1;max-width:180px;min-height:54px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;border:0;background:transparent;color:var(--muted);padding:6px 2px}nav button.active{background:#24453f;color:var(--accent)}nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.quiz-mode header,.quiz-mode footer{display:none}.quiz-mode{padding-bottom:0}.quiz-shell{max-width:700px;margin:auto}.quiz-shell .opt{min-height:56px;padding:16px}.quiz-action{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));z-index:2}.quiz-action button{width:100%;min-height:52px}.answer-box{padding:12px;border-radius:12px;margin:10px 0}.answer-box.bad{background:#382630}.answer-box.good{background:#183a32}.correction{padding:14px;border:1px solid #40516b;border-radius:12px;margin:10px 0}.correction p{line-height:1.6}.menu-list button{width:100%;text-align:left;margin:6px 0;min-height:52px}</style><header><div class="pill">Exercices de démonstration</div><h1>APS Study <small style="font-size:12px;color:#eab308">DÉMO</small></h1><nav id="nav"></nav></header><main id="app"></main><footer>Démonstration publique · Les données restent dans ce navigateur. Exportez une sauvegarde pour les transférer.</footer><script>
+const D={
+  "topics": [
+    "Calculs et unités",
+    "Organes et trajets",
+    "Os et mouvements"
+  ],
+  "qs": [
+    {
+      "id": 1,
+      "t": 0,
+      "q": "Quel est le double de 25 mL ?",
+      "o": [
+        "12,5 mL",
+        "50 mL",
+        "75 mL"
+      ],
+      "a": [
+        1
+      ],
+      "e": "Doubler signifie multiplier par 2."
+    },
+    {
+      "id": 2,
+      "t": 1,
+      "q": "Quel organe reçoit l’air amené par les bronches ?",
+      "o": [
+        "Les poumons",
+        "L’estomac",
+        "Les reins"
+      ],
+      "a": [
+        0
+      ],
+      "e": "Les bronches conduisent l’air vers les poumons."
+    },
+    {
+      "id": 3,
+      "t": 2,
+      "q": "Quelle structure relie généralement un muscle à un os ?",
+      "o": [
+        "Un ligament",
+        "Un tendon",
+        "Un cartilage"
+      ],
+      "a": [
+        1
+      ],
+      "e": "Un tendon transmet la force du muscle à l’os."
+    },
+    {
+      "id": 4,
+      "t": 1,
+      "q": "Quel organe conduit les aliments du pharynx à l’estomac ?",
+      "o": [
+        "La trachée",
+        "Le côlon",
+        "L’œsophage"
+      ],
+      "a": [
+        2
+      ],
+      "e": "L’œsophage fait avancer les aliments vers l’estomac."
+    },
+    {
+      "id": 5,
+      "t": 0,
+      "q": "Quelle écriture représente un quart ?",
+      "o": [
+        "25 %",
+        "40 %",
+        "75 %"
+      ],
+      "a": [
+        0
+      ],
+      "e": "Un quart vaut 1 ÷ 4, soit 0,25 ou 25 %."
+    },
+    {
+      "id": 6,
+      "t": 0,
+      "q": "Quel volume représente 0,35 L ?",
+      "o": [
+        "35 mL",
+        "350 mL",
+        "3 500 mL"
+      ],
+      "a": [
+        1
+      ],
+      "e": "Un litre vaut 1 000 mL, donc 0,35 × 1 000 = 350."
+    },
+    {
+      "id": 7,
+      "t": 1,
+      "q": "Quel est l’ordre du trajet de l’air inspiré ?",
+      "o": [
+        "Bronchioles → trachée → bronches",
+        "Bronches → trachée → bronchioles",
+        "Trachée → bronches → bronchioles"
+      ],
+      "a": [
+        2
+      ],
+      "e": "La trachée se divise en bronches, puis les ramifications deviennent plus fines."
+    },
+    {
+      "id": 8,
+      "t": 2,
+      "q": "Quelle articulation permet surtout de fléchir et d’étendre l’avant-bras ?",
+      "o": [
+        "Le coude",
+        "Le poignet",
+        "La hanche"
+      ],
+      "a": [
+        0
+      ],
+      "e": "Le coude permet de rapprocher puis d’éloigner l’avant-bras du bras."
+    },
+    {
+      "id": 9,
+      "t": 0,
+      "q": "Un récipient de 240 mL est rempli aux trois quarts. Quel volume contient-il ?",
+      "o": [
+        "60 mL",
+        "180 mL",
+        "200 mL"
+      ],
+      "a": [
+        1
+      ],
+      "e": "Un quart vaut 60 mL. Trois quarts valent 3 × 60 mL."
+    },
+    {
+      "id": 10,
+      "t": 1,
+      "q": "Pourquoi les poumons possèdent-ils un grand nombre d’alvéoles ?",
+      "o": [
+        "Pour stocker les aliments",
+        "Pour fabriquer les globules rouges",
+        "Pour augmenter la surface d’échange"
+      ],
+      "a": [
+        2
+      ],
+      "e": "De nombreuses alvéoles multiplient la surface de contact disponible pour les échanges gazeux."
+    },
+    {
+      "id": 11,
+      "t": 0,
+      "q": "On ajoute 75 mL d’eau à 25 mL d’une solution colorée. Par quel facteur sa concentration est-elle divisée ?",
+      "o": [
+        "4",
+        "2",
+        "3"
+      ],
+      "a": [
+        0
+      ],
+      "e": "Le volume passe de 25 à 100 mL. La quantité de colorant se répartit dans quatre fois plus de liquide."
+    },
+    {
+      "id": 12,
+      "t": 1,
+      "q": "Quelle conséquence aurait une paroi alvéolaire plus épaisse, à surface égale ?",
+      "o": [
+        "La diffusion serait facilitée",
+        "La diffusion serait ralentie",
+        "Le dioxygène changerait de composition"
+      ],
+      "a": [
+        1
+      ],
+      "e": "Les gaz doivent parcourir une plus grande distance pour traverser une paroi plus épaisse."
+    },
+    {
+      "id": 13,
+      "t": 2,
+      "q": "Pourquoi le triceps intervient-il quand on redresse le coude ?",
+      "o": [
+        "Il plie le poignet",
+        "Il tire le bras vers le tronc",
+        "Il participe à l’extension du coude"
+      ],
+      "a": [
+        2
+      ],
+      "e": "Le triceps se contracte pour étendre l’avant-bras au niveau du coude."
+    },
+    {
+      "id": 14,
+      "t": 0,
+      "q": "On mélange 100 mL d’eau avec 200 mL d’une solution contenant 9 g de sucre. Quelle masse de sucre contient ensuite 100 mL du mélange homogène ?",
+      "o": [
+        "3 g",
+        "4,5 g",
+        "9 g"
+      ],
+      "a": [
+        0
+      ],
+      "e": "Les 9 g sont répartis dans 300 mL. Une portion de 100 mL représente le tiers du mélange."
+    },
+    {
+      "id": 15,
+      "t": 1,
+      "q": "Le dioxygène passe de l’air alvéolaire au sang sous l’effet de quelle différence ?",
+      "o": [
+        "Une différence de température",
+        "Une différence de pression partielle du dioxygène",
+        "Une différence de poids des poumons"
+      ],
+      "a": [
+        1
+      ],
+      "e": "Le dioxygène diffuse depuis le compartiment où sa pression partielle est la plus élevée."
+    }
+  ],
+  "cards": [
+    [
+      0,
+      "1 L",
+      "1 000 mL"
+    ],
+    [
+      1,
+      "Bronchioles",
+      "Petites ramifications qui conduisent l’air vers les régions alvéolaires"
+    ],
+    [
+      2,
+      "Extension",
+      "Mouvement qui ouvre l’angle d’une articulation"
+    ]
+  ]
+};const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const key='aps-study-demo-v1';
+let S;try{S=JSON.parse(localStorage.getItem(key))}catch{}if(!S||!Array.isArray(S.history)||!Array.isArray(S.answers))S={history:[],answers:[]};function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch{alert('Sauvegarde locale indisponible. Exportez vos résultats.')}}save();let session=null,card=0,flipped=false,cardFilter='all',timer=null;
+function stats(t){let a=S.answers.filter(x=>x.t===t);return {n:a.length,c:a.filter(x=>x.ok).length}}function pct(c,n){return n?Math.round(100*c/n):0}function scoreClass(c,n){if(!n)return "score-none";const p=100*c/n;return p>=80?"score-green":p>=60?"score-yellow":p>=40?"score-orange":"score-red"}function shuffle(a){return [...a].sort(()=>Math.random()-.5)}function go(v){if(session&&session.active&&v!=='quiz'&&!confirm('Quitter la série en cours ? Les réponses de cette série seront perdues.'))return;if(v!=='quiz'){session=null;clearInterval(timer)};document.body.classList.remove('quiz-mode');navUpdate(v);({home,setup,errors,history,flash,backup,revise,bilan,more,levels,tests}[v]||home)();window.scrollTo(0,0)}
+const tabs=[['home','Accueil','<path d="M3 10l9-7 9 7v10H3z M9 20v-7h6v7"/>'],['revise','Révision','<path d="M4 4h16v16H4z M8 9h8 M8 13h8 M8 17h4"/>'],['tests','Test','<path d="M5 4h14v17H5z M9 2h6v4H9z M8 13l3 3 5-6"/>'],['bilan','Bilan','<path d="M4 20V4 M4 20h16 M8 16v-5 M13 16V7 M18 16V4"/>'],['more','Plus','<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>']];
+function navUpdate(v){let group=['setup','revise','levels'].includes(v)?'revise':['errors','history','bilan'].includes(v)?'bilan':['flash','backup','more'].includes(v)?'more':v;$('#nav').innerHTML=tabs.map(([id,label,svg])=>`<button class="${group===id?'active':''}" ${group===id?'aria-current="page"':''} onclick="go('${id}')"><svg aria-hidden="true" viewBox="0 0 24 24">${svg}</svg>${label}</button>`).join('')}
+const levelGroups=[[1,2,3,4,5],[6,7,8,9,10],[11,12,13,14,15]];
+const levelNames=['Fondamental','Intermédiaire','Avancé'];
+function levelBest(i){return S.history.filter(h=>h.level===i+1&&h.total===levelGroups[i].length&&Number.isInteger(h.score)&&h.score>=0&&h.score<=h.total).reduce((best,h)=>Math.max(best,h.score),-1)}
+function levelPassed(i){return levelBest(i)*5>=levelGroups[i].length*4}
+function levelUnlocked(i){return i===0||levelGroups.slice(0,i).every((_,j)=>levelPassed(j))}
+function levels(){const passed=levelGroups.filter((_,i)=>levelPassed(i)).length;$('#app').innerHTML=`<h2>Parcours QCM</h2><div class="panel"><strong>${passed}/3 niveaux validés</strong><div class="bar"><i style="width:${100*passed/3}%"></i></div><p>Tous les niveaux sont accessibles. Obtiens au moins 80 % pour valider un niveau. Le meilleur résultat est conservé.</p></div>${levelGroups.map((ids,i)=>{const best=levelBest(i),open=levelUnlocked(i),ok=levelPassed(i);return `<div class="panel"><span class="pill">Niveau ${i+1} · ${ok?'Validé':open?'Recommandé':'Accessible en test'}</span><h3>${levelNames[i]}</h3><p>${ids.length} questions · Minimum ${Math.ceil(ids.length*.8)} bonnes réponses</p><div class="metric ${best<0?'score-none':scoreClass(best,ids.length)}">${best<0?'—':pct(best,ids.length)+' %'}</div><div class="bar"><i class="${best<0?'score-none':scoreClass(best,ids.length)}" style="width:${best<0?0:pct(best,ids.length)}%"></i></div><button class="${open?'primary':''}" onclick="startLevel(${i})">${ok?'Rejouer':open?'Commencer le niveau':'Tester le niveau'}</button>${!open&&!ok?'<p><small>Tu peux essayer ce niveau sans avoir validé les précédents. Ton résultat compte dans ta progression.</small></p>':''}</div>`}).join('')}<button onclick="go('setup')">QCM libre (hors parcours)</button>`}
+function startLevel(i){if(!Number.isInteger(i)||i<0||i>2)return;const qs=shuffle(D.qs.filter(q=>levelGroups[i].includes(q.id)));if(qs.length!==levelGroups[i].length)return;begin(qs,'classic',0,'Parcours · Niveau '+(i+1),i+1)}
+function revise(){$('#app').innerHTML=`<h2>Révision · QCM</h2><p>Une question à la fois, avec correction immédiate.</p><div class="panel menu-list"><button class="primary" onclick="go('levels')">Parcours QCM · 3 niveaux →</button><button onclick="go('setup')">QCM libre →</button><button onclick="startAdaptive()">Révision intelligente →</button></div>`}
+function bilan(){$('#app').innerHTML=`<h2>Bilan</h2><div class="panel menu-list"><button onclick="go('levels')">Progression des niveaux →</button><button onclick="go('home')">Maîtrise par chapitre →</button><button onclick="go('history')">Historique →</button><button onclick="go('errors')">Mes erreurs →</button></div>`}
+let correctionLevel='complete';try{correctionLevel=localStorage.getItem('aps-study-demo-correction')||'complete'}catch{}
+function setCorrection(v){correctionLevel=v;try{localStorage.setItem('aps-study-demo-correction',v)}catch{}}
+function more(){$('#app').innerHTML=`<h2>Plus</h2><div class="panel"><label for="correction-level">Niveau de détail des corrections</label><select id="correction-level" onchange="setCorrection(this.value)"><option value="rapid">Rapide</option><option value="complete">Complet</option><option value="deep">Approfondi (si disponible)</option></select></div><div class="panel menu-list"><button onclick="go('flash')">Flashcards →</button><button onclick="go('backup')">Sauvegarde et import →</button></div>`;$('#correction-level').value=correctionLevel}
+navUpdate('home');
+function home(){let n=S.history.reduce((a,h)=>a+h.total,0),c=S.history.reduce((a,h)=>a+h.score,0);$('#app').innerHTML=`<h2>Tableau de bord</h2><div class="grid">${[['Moyenne',n?pct(c,n)+' %':'—'],['Questions terminées',n],['Sessions',S.history.length],['Banque de questions',D.qs.length+exercises.length]].map(([l,v])=>`<div class="panel"><small>${l}</small><div class="metric ${l==='Moyenne'?scoreClass(c,n):''}">${v}</div>${l==='Moyenne'&&n?`<small>${pct(c,n)>=80?'Très bonne maîtrise':pct(c,n)>=60?'Bonne maîtrise, à consolider':pct(c,n)>=40?'À retravailler':'Révision prioritaire'}</small>`:''}</div>`).join('')}</div><div class="panel row"><button class="primary" onclick="go('revise')">Révision · QCM</button><button onclick="go('tests')">Passer un test</button></div><h2>Maîtrise par chapitre</h2><div class="grid">${D.topics.map((t,i)=>{let a=stats(i);return `<div class="panel"><h3>${esc(t)}</h3><div class="bar"><i class="${scoreClass(a.c,a.n)}" style="width:${pct(a.c,a.n)}%"></i></div><small class="${scoreClass(a.c,a.n)}">${a.n?`${a.c}/${a.n} · ${pct(a.c,a.n)} %`:'Pas encore évalué'}</small></div>`}).join('')}</div>`}
+function topicOpts(){return '<option value="all">Tous les chapitres</option>'+D.topics.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('')}
+function pool(f){return D.qs.filter(q=>f==='all'||String(q.t)===f)}
+function setup(){session=null;$('#app').innerHTML=`<h2>Nouveau QCM</h2><div class="panel"><label>Module ou chapitre</label><select id="topic">${topicOpts()}</select><label>Nombre de questions (limité à la banque disponible)</label><select id="count"><option>5</option><option selected>10</option><option>15</option></select><label>Mode</label><select id="mode"><option value="classic">Entraînement – correction immédiate</option><option value="adaptive">Intelligent – priorité aux thèmes fragiles</option></select><p><button class="primary" onclick="launch()">Démarrer</button></p></div>`}
+const gaps = [
+  [
+    "litre",
+    0,
+    "Un litre contient 1 000 ___.",
+    "millilitres"
+  ],
+  [
+    "air",
+    1,
+    "Le conduit qui mène du larynx aux bronches est la ___.",
+    "trachée"
+  ],
+  [
+    "coude",
+    2,
+    "Le mouvement qui ferme l’angle du coude est la ___.",
+    "flexion"
+  ],
+  [
+    "volume",
+    0,
+    "Dans l’abréviation mL, le L correspond au ___.",
+    "litre"
+  ],
+  [
+    "tube",
+    1,
+    "Le conduit qui transporte les aliments vers l’estomac est l’___.",
+    "œsophage"
+  ],
+  [
+    "traction",
+    2,
+    "La structure qui transmet la force d’un muscle à un os est le ___.",
+    "tendon"
+  ],
+  [
+    "os",
+    2,
+    "L’os de la cuisse s’appelle le ___.",
+    "fémur"
+  ],
+  [
+    "fraction",
+    0,
+    "La moitié d’une quantité correspond à ___ pour cent.",
+    "50"
+  ]
+].map(([id,t,q,answer])=>({id,t,q,kind:'Phrase à trous',a:[answer]}))
+
+const diagrams = [
+  [
+    "resp",
+    1,
+    "De la trachée à la zone d’échange gazeux",
+    [
+      "Trachée",
+      "Bronches",
+      "Bronchioles",
+      "Alvéoles"
+    ]
+  ],
+  [
+    "dig",
+    1,
+    "Trajet simplifié du bol alimentaire",
+    [
+      "Bouche",
+      "Pharynx",
+      "Œsophage",
+      "Estomac"
+    ]
+  ],
+  [
+    "bras",
+    2,
+    "Segments du membre supérieur vers la main",
+    [
+      "Épaule",
+      "Bras",
+      "Avant-bras",
+      "Main"
+    ]
+  ],
+  [
+    "unites",
+    0,
+    "Unités de capacité de la plus grande à la plus petite",
+    [
+      "Litre",
+      "Décilitre",
+      "Centilitre",
+      "Millilitre"
+    ]
+  ],
+  [
+    "jambe",
+    2,
+    "Repères articulaires du membre inférieur vers les orteils",
+    [
+      "Hanche",
+      "Genou",
+      "Cheville",
+      "Orteils"
+    ]
+  ]
+].map(([id,t,q,path])=>({id,t,q,kind:'Schéma à compléter',path,a:path.slice(1,-1)}))
+const exercises = [...gaps,...diagrams]
+function findQuestion(r){
+  return D.qs.find(q=>q.id===r.id) || exercises.find(q=>q.id===r.id)
+}
+function tests(){
+  $('#app').innerHTML = `<h2>Test</h2><div class="panel">
+    <p>Un point par exercice entièrement juste. Corrigé à la fin du test.</p>
+    <label for="format">Format</label>
+    <select id="format">
+      <option value="mixed">Test mixte · 10 exercices</option>
+      <option value="quiz">QCM · 10 questions</option>
+      <option value="gap">Phrases à trous · 8 exercices</option>
+      <option value="diagram">Schémas à compléter · 5 exercices</option>
+    </select>
+    <label>Temps limite pour l'examen</label><select id="mins"><option value="0">Sans limite</option><option>5</option><option>10</option><option>20</option></select>
+    <p><button class="primary" onclick="startTest()">Commencer le test</button></p>
+  </div>`
+}
+function startTest(){
+  const format = $('#format')
+  const quiz = shuffle(D.qs)
+  const series = {
+    mixed: shuffle([...quiz.slice(0,4),...shuffle(gaps).slice(0,3),...shuffle(diagrams).slice(0,3)]),
+    quiz: quiz.slice(0,10),
+    gap: shuffle(gaps),
+    diagram: shuffle(diagrams)
+  }
+  begin(series[format.value],'exam',Number($('#mins').value),format.selectedOptions[0].text)
+}
+function exerciseFields(q){
+  if(!q.path) return `<label for="word">Mot manquant</label>
+    <input id="word" class="entry" autocomplete="off" oninput="readExercise()" style="box-sizing:border-box;width:100%;padding:12px;border-radius:10px">`
+  const choices=shuffle(q.a).map(word=>`<option>${word}</option>`).join('')
+  return '<div style="text-align:center">'+q.path.map((word,i)=>{
+    const node = i===0 || i===q.path.length-1 ? '<strong>'+word+'</strong>' :
+      `<select class="entry" aria-label="Étape ${i+1}" onchange="readExercise()"><option value="">Étape ${i+1}…</option>${choices}</select>`
+    return '<div>'+node+'</div>'
+  }).join('<div style="color:var(--accent);font-size:23px">↓</div>')+'</div>'
+}
+function readExercise(){
+  const words=Array.from(document.querySelectorAll('.entry'),field=>field.value.trim())
+  session.chosen=words.every(Boolean)?words:[]
+  $('#next').disabled=!session.chosen.length
+}
+function normalizeWord(word){
+  return word.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('œ','oe')
+}
+function gradeExercise(q,chosen){
+  const ok=q.a.every((word,i)=>normalizeWord(word)===normalizeWord(chosen[i]||''))
+  return {id:q.id,t:q.t,chosen:[...chosen],ok}
+}
+function exerciseFeedback(q,r){
+  const solution=q.path?q.path.join(' → '):q.q.replace('___',q.a[0])
+  return `<h3 class="${r.ok?'good':'bad'}">${r.ok?'✓ Bonne réponse':'✕ Réponse incorrecte'}</h3>
+    <p>Ta réponse · ${esc(r.chosen.join(' → ') || 'Sans réponse')}</p>
+    <div class="answer-box good">${esc(solution)}</div>`
+}
+function adaptive(a){return shuffle(a).sort((x,y)=>{const rank=q=>{let z=stats(q.t);return z.n?z.c/z.n:.45};return rank(x)-rank(y)})}function launch(){let mode=$('#mode').value,a=pool($('#topic').value),n=+$('#count').value;begin((mode==='adaptive'?adaptive(a):shuffle(a)).slice(0,n),mode,0)}function startAdaptive(){begin(adaptive(D.qs).slice(0,10),'adaptive',0)}
+function begin(qs,mode,mins,title,level=null){if(!qs.length)return;session={qs,mode,title,level,i:0,chosen:[],results:[],locked:false,active:true,deadline:mode==='exam'&&mins?Date.now()+mins*60000:0};renderQuiz();clearInterval(timer);if(session.deadline)timer=setInterval(()=>{if(!session?.active)return;let left=Math.ceil((session.deadline-Date.now())/1000);if(left<=0){finish(true);return}let el=$('#clock');if(el)el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')},250)}
+function renderQuiz(){let s=session,q=s.qs[s.i];document.body.classList.add('quiz-mode');$('#app').innerHTML=`<section class="quiz-shell"><div class="row" style="justify-content:space-between"><button onclick="go('${s.mode==='exam'?'tests':'revise'}')" aria-label="Quitter">✕</button><span class="pill">APS Study · ${s.level?'Niveau '+s.level:s.mode==='exam'?'Examen':'QCM'}</span><span id="clock"></span><strong>${s.i+1}/${s.qs.length}</strong></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${s.qs.length}" aria-valuenow="${s.i+(s.locked?1:0)}"><i style="width:${100*(s.i+(s.locked?1:0))/s.qs.length}%"></i></div><div class="panel"><small>${esc(D.topics[q.t])} · ${q.kind || (q.a.length>1?'Plusieurs réponses possibles':'Une seule réponse')}</small><h2>${esc(q.q)}</h2>${s.locked?feedback(s.results.at(-1)):q.kind?exerciseFields(q):q.o.map((o,i)=>`<button class="opt ${s.chosen.includes(i)?'sel':''}" aria-pressed="${s.chosen.includes(i)}" onclick="pick(${i})">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join('')}</div><div class="quiz-action"><button id="next" class="primary" ${!s.locked&&!s.chosen.length?'disabled':''} onclick="advance()">${s.locked?(s.i===s.qs.length-1?'Voir mes résultats':'Question suivante →'):s.mode==='exam'?'Enregistrer':'Valider ma réponse'}</button></div></section>`;if(s.deadline){let left=Math.max(0,Math.ceil((s.deadline-Date.now())/1000));$('#clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}}
+function pick(i){let s=session,q=s.qs[s.i];if(s.locked)return;s.chosen=q.a.length===1?[i]:s.chosen.includes(i)?s.chosen.filter(x=>x!==i):[...s.chosen,i];renderQuiz()}function result(q,a){if(q.kind)return gradeExercise(q,a);return {id:q.id,t:q.t,chosen:[...a],ok:a.length===q.a.length&&q.a.every(x=>a.includes(x))}}function feedback(r){const q=findQuestion(r);if(q?.kind)return exerciseFeedback(q,r);if(!q)return '';const expected=q.a.map(i=>esc(q.o[i])).join(' · ');const chosen=(r.chosen||[]).filter(i=>Number.isInteger(i)&&q.o[i]!==undefined).map(i=>esc(q.o[i])).join(' · ')||'Aucune réponse enregistrée';const explanation=esc(q.e);const expanded=!r.ok&&correctionLevel!=='rapid'||correctionLevel==='deep';return `<h3 class="${r.ok?'good':'bad'}">${r.ok?'✓ Bonne réponse !':'✕ Réponse incorrecte'}</h3>${r.ok?'':`<div class="answer-box bad"><small>Ta réponse</small><p>${chosen}</p></div>`}<div class="answer-box good"><small>Réponse attendue</small><p>${expected}</p></div><details class="correction" open><summary>Comprendre la notion</summary><p>${explanation}</p></details><details class="correction" ${expanded?'open':''}><summary>Analyse de chaque proposition</summary><ul>${q.o.map((o,i)=>`<li><strong class="${q.a.includes(i)?'good':'bad'}">${esc(o)} · ${q.a.includes(i)?'Correct':'Incorrect'}${(r.chosen||[]).includes(i)?' · Ta sélection':''}</strong></li>`).join('')}</ul></details>`}
+function advance(){let s=session;if(!s.locked){if(!s.chosen.length)return;s.results.push(result(s.qs[s.i],s.chosen));if(s.mode!=='exam'){s.locked=true;renderQuiz();window.scrollTo(0,0);return}}s.i++;s.chosen=[];s.locked=false;if(s.i===s.qs.length)finish(false);else {renderQuiz();window.scrollTo(0,0)}}
+function finish(expired){let s=session;if(!s?.active)return;s.active=false;clearInterval(timer);document.body.classList.remove('quiz-mode');navUpdate('bilan');window.scrollTo(0,0);if(expired){while(s.results.length<s.qs.length)s.results.push(result(s.qs[s.results.length],[]))}let score=s.results.filter(r=>r.ok).length;S.answers.push(...s.results);S.history.push({title:s.title??(s.mode==='exam'?'Examen blanc':'Entraînement'),date:new Date().toISOString(),score,total:s.qs.length,...(s.level?{level:s.level}:{})});save();$('#app').innerHTML=`<h2>Résultat ${expired?'– temps écoulé':''}</h2><div class="panel"><div class="metric ${scoreClass(score,s.qs.length)}">${score}/${s.qs.length} · ${pct(score,s.qs.length)} %</div>${s.level?`<p class="${score*5>=s.qs.length*4?'good':'bad'}">${score*5>=s.qs.length*4?(levelGroups.every((_,i)=>levelPassed(i))?'Parcours terminé !':'Niveau validé ! Tu peux continuer librement.'):'Seuil non atteint. Tu peux réessayer.'}</p><button class="primary" onclick="go('levels')">Retour aux niveaux</button>`:s.mode==='exam'?`<button class="primary" onclick="go('tests')">Nouveau test</button>`:'<button class="primary" onclick="go(\'setup\')">Nouveau QCM</button>'}</div>${s.results.map(r=>`<div class="panel"><strong>${esc(findQuestion(r)?.q || "Question archivée")}</strong>${feedback(r)}</div>`).join('')}`}
+function errors(){let last=new Map();S.answers.filter(r=>r.id).forEach(r=>last.set(r.id,r));let wrong=[...last.values()].filter(r=>!r.ok);$('#app').innerHTML=`<h2>Mes erreurs</h2><div class="panel"><p>${wrong.length} question(s) de cette application à retravailler.</p><button class="primary" ${wrong.length?'':'disabled'} onclick="redo()">Rejouer mes erreurs</button><p>Les erreurs historiques sont prises en compte par thème dans le mode intelligent.</p></div>${wrong.map(r=>`<div class="panel"><strong>${esc(findQuestion(r)?.q || "Question archivée")}</strong>${feedback(r)}</div>`).join('')}`};function redo(){let m=new Map();S.answers.filter(r=>r.id).forEach(r=>m.set(r.id,r));begin([...D.qs,...exercises].filter(q=>m.has(q.id)&&!m.get(q.id).ok),'classic',0)}
+function history(){ $('#app').innerHTML=`<h2>Historique</h2><div class="panel"><table><thead><tr><th>Session</th><th>Score</th><th>Date</th></tr></thead><tbody>${[...S.history].reverse().map(h=>`<tr><td>${esc(h.title)}</td><td class="${scoreClass(h.score,h.total)}">${h.score}/${h.total} (${pct(h.score,h.total)} %)</td><td>${h.imported?'Import vérifié':new Date(h.date).toLocaleDateString('fr-CH')}</td></tr>`).join('')}</tbody></table></div>`}
+function flash(){let a=D.cards.filter(c=>cardFilter==='all'||String(c[0])===cardFilter);card=card%a.length;let c=a[card];$('#app').innerHTML=`<h2>Flashcards</h2><select id="cf" onchange="cardFilter=this.value;card=0;flipped=false;flash()">${topicOpts()}</select><div class="panel" style="margin-top:15px;text-align:center;min-height:180px"><small>${card+1}/${a.length} · ${esc(D.topics[c[0]])}</small><h2 style="margin:25px 0">${esc(flipped?c[2]:c[1])}</h2><button onclick="flipped=!flipped;flash()">${flipped?'Masquer':'Retourner'}</button></div><button onclick="card++;flipped=false;flash()">Suivante →</button>`;$('#cf').value=cardFilter}
+function backup(){ $('#app').innerHTML=`<h2>Sauvegarde</h2><div class="panel"><p>Les résultats sont sauvegardés localement. Pour changer de navigateur ou d’appareil, exportez puis importez ce fichier.</p><button class="primary" onclick="exportData()">Exporter mes progrès</button><p><label>Importer une sauvegarde JSON (remplace les résultats locaux)</label><input type="file" accept=".json,application/json" onchange="importData(this.files[0])"></p></div>`}function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='aps-study-demo-progres.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function importData(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.history)||!Array.isArray(x.answers)||!x.history.every(h=>typeof h.title==='string'&&Number.isInteger(h.score)&&Number.isInteger(h.total)&&h.score>=0&&h.total>=h.score)||!x.answers.every(a=>Number.isInteger(a.t)&&a.t>=0&&a.t<D.topics.length&&typeof a.ok==='boolean'&&(!a.id||D.qs.some(q=>q.id===a.id)||exercises.some(q=>q.id===a.id)&&Array.isArray(a.chosen))))throw Error();if(confirm('Remplacer les résultats actuels ?')){S=x;save();home()}}catch{alert('Sauvegarde invalide.')}}home();</script></html>
