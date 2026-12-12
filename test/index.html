@@ -833,7 +833,7 @@ function selectQuestions(questions,count,adaptive=false){
     const order=(seen.get(a.id)??-1)-(seen.get(b.id)??-1);
     return order || (adaptive?priority[a.t]-priority[b.t]:0);
   }).slice(0,count);
-}function go(v){if(session&&session.active&&v!=='quiz'&&!confirm('Quitter la série en cours ? Les réponses de cette série seront perdues.'))return;if(v!=='quiz'){pauseQcmTime();session=null;clearInterval(timer);S=readProgress()??S};document.body.classList.remove('quiz-mode');navUpdate(v);({home,setup,errors,history,flash,courses,backup,revise,bilan,more,levels,tests}[v]||home)();window.scrollTo(0,0)}
+}function go(v){if(session&&session.active&&v!=='quiz'&&!confirm('Quitter la série en cours ? Les réponses de cette série seront perdues.'))return;if(v!=='quiz'){if(v!=='backup')pendingGoogle=null;pauseQcmTime();session=null;clearInterval(timer);S=readProgress()??S};document.body.classList.remove('quiz-mode');navUpdate(v);({home,setup,errors,history,flash,courses,backup,revise,bilan,more,levels,tests}[v]||home)();window.scrollTo(0,0)}
 const tabs=[['home','Accueil','<path d="M3 10l9-7 9 7v10H3z M9 20v-7h6v7"/>'],['revise','Révision','<path d="M4 4h16v16H4z M8 9h8 M8 13h8 M8 17h4"/>'],['tests','Test','<path d="M5 4h14v17H5z M9 2h6v4H9z M8 13l3 3 5-6"/>'],['bilan','Bilan','<path d="M4 20V4 M4 20h16 M8 16v-5 M13 16V7 M18 16V4"/>'],['more','Plus','<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>']];
 function navUpdate(v){let group=['setup','revise','levels'].includes(v)?'revise':['errors','history','bilan'].includes(v)?'bilan':['flash','courses','backup','more'].includes(v)?'more':v;$('#nav').innerHTML=tabs.map(([id,label,svg])=>`<button class="${group===id?'active':''}" ${group===id?'aria-current="page"':''} onclick="go('${id}')"><svg aria-hidden="true" viewBox="0 0 24 24">${svg}</svg>${label}</button>`).join('')}
 const levelGroups=[[1,12,13,15,17,21,23,24,29,31,33,35,36],[6,7,9,11,14,16,18,19,20,25,26,27,28,32,34],[2,3,4,5,8,10,22,30]];
@@ -1048,4 +1048,158 @@ function errors(){let last=new Map();S.answers.filter(r=>r.id).forEach(r=>last.s
 function history(){ $('#app').innerHTML=`<h2>Historique</h2><div class="panel"><table><thead><tr><th>Session</th><th>Score</th><th>Temps QCM</th><th>Date</th></tr></thead><tbody>${[...S.history].reverse().map(h=>`<tr><td>${esc(h.title)}</td><td class="${scoreClass(h.score,h.total)}">${h.score}/${h.total} (${pct(h.score,h.total)} %)</td><td>${Number.isSafeInteger(h.qcmMs)&&h.qcmMs>=0?formatQcmTime(h.qcmMs):'—'}</td><td>${h.imported?'Import vérifié':new Date(h.date).toLocaleDateString('fr-CH')}</td></tr>`).join('')}</tbody></table></div>`}
 function flash(){let a=D.cards.filter(c=>cardFilter==='all'||cardFilter==='aps3'&&c[0]<12||cardFilter==='aps1'&&c[0]>=12||String(c[0])===cardFilter);card=card%a.length;let c=a[card];$('#app').innerHTML=`<h2>Flashcards</h2><select id="cf" onchange="cardFilter=this.value;card=0;flipped=false;flash()">${topicOpts()}</select><div class="panel" style="margin-top:15px;text-align:center;min-height:180px"><small>${card+1}/${a.length} · ${esc(D.topics[c[0]])}</small><h2 style="margin:25px 0">${esc(flipped?c[2]:c[1])}</h2><button onclick="flipped=!flipped;flash()">${flipped?'Masquer':'Retourner'}</button></div><button onclick="card++;flipped=false;flash()">Suivante →</button>`;$('#cf').value=cardFilter}
 function courses(){ $('#app').innerHTML=`<h2>Mes cours</h2><div class="panel"><p>Les fiches s’ouvrent dans un nouvel onglet.</p><p><a href="../APS3.pdf" target="_blank">APS3 – fiches enrichies (12 chapitres)</a></p><p><a href="../APS1.pdf" target="_blank">APS1 – fiches de révision (4 chapitres)</a></p></div><div class="grid">${D.topics.map((t,i)=>`<div class="panel"><span class="pill">${i<12?'APS3':'APS1'}</span><h3>${esc(t)}</h3><a href="../${i<12?'APS3':'APS1'}.pdf#page=${(i<12?i:i-12)*2+1}" target="_blank">Lire la fiche</a></div>`).join('')}</div>`}
-function backup(){ $('#app').innerHTML=`<h2>Sauvegarde</h2><div class="panel"><p>Les résultats sont sauvegardés localement. Pour changer de navigateur ou d’appareil, exportez puis importez ce fichier.</p><button class="primary" onclick="exportData()">Exporter mes progrès</button><p><strong>Copie de sécurité GitHub (manuelle)</strong></p><p>1. Exportez le fichier JSON daté ci-dessus. 2. Connectez-vous à GitHub et déposez-le dans un dossier de sauvegarde du dépôt privé APS, uniquement si vous acceptez que ses collaborateurs puissent lire vos résultats. Ne déposez jamais ce fichier dans le dépôt public aps-study-demo. 3. Vérifiez que le fichier est présent avant de supprimer une copie locale.</p><p><a href="https://github.com/RATPI007/--tude-APS" target="_blank" rel="noopener noreferrer">Ouvrir le dépôt privé APS</a></p><p>La sauvegarde GitHub est manuelle : aucun résultat ni identifiant GitHub n’est transmis automatiquement par cette application. Les données TEST restent distinctes de la production.</p><p><label>Importer une sauvegarde JSON (remplace les résultats locaux)</label><input type="file" accept=".json,application/json" onchange="importData(this.files[0])"></p></div>`}function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='aps-study-test-progres-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function importData(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.history)||!Array.isArray(x.answers)||!x.history.every(h=>typeof h.title==='string'&&Number.isInteger(h.score)&&Number.isInteger(h.total)&&h.score>=0&&h.total>=h.score)||!x.answers.every(a=>Number.isInteger(a.t)&&a.t>=0&&a.t<16&&typeof a.ok==='boolean'&&(!a.id||D.qs.some(q=>q.id===a.id)||exercises.some(q=>q.id===a.id)&&Array.isArray(a.chosen))))throw Error();if(x.qcmTimeByDay!==undefined && (!x.qcmTimeByDay || typeof x.qcmTimeByDay!=='object' || Array.isArray(x.qcmTimeByDay) || !Object.entries(x.qcmTimeByDay).every(([day,ms])=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isSafeInteger(ms)&&ms>=0)))throw Error();if(confirm('Remplacer les résultats actuels ?')){S=x;if(!save())alert('Sauvegarde locale indisponible.');home()}}catch{alert('Sauvegarde invalide.')}}home();</script></html>
+const testBackupConfig = null; // Set apiOrigin and googleClientId when the TEST API is deployed.
+let backupSession=null;
+let pendingGoogle=null;
+let googleScript=null;
+let backupBusy=false;
+
+async function backupRequest(path,{method='GET',body,token}={}){
+  const endpoint=new URL(testBackupConfig.apiOrigin);
+  if(endpoint.protocol!=='https:'||endpoint.username||endpoint.password||endpoint.href!==endpoint.origin+'/'){
+    throw Error('Adresse du service de sauvegarde invalide.');
+  }
+  const headers={};
+  if(body!==undefined) headers['Content-Type']='application/json';
+  if(token) headers.Authorization='Bearer '+token;
+  const response=await fetch(new URL(path,endpoint),{
+    method,headers,body:body===undefined?undefined:JSON.stringify(body),
+    credentials:'omit',cache:'no-store',redirect:'error'
+  });
+  if(!response.ok){
+    const error=Error({
+      401:'Connexion refusée ou expirée. Vérifie le compte Google et le code.',
+      409:'Une autre sauvegarde a changé les données distantes. Restaure-la avant de réessayer.',
+      429:'Trop de tentatives. Réessaie plus tard.'
+    }[response.status]??'La sauvegarde distante est indisponible.');
+    error.status=response.status;
+    throw error;
+  }
+  return response.status===204?null:response.json();
+}
+
+function backupStatus(message){
+  const status=$('#test-backup-status');
+  if(status) status.textContent=message;
+}
+
+function googleIdentity(){
+  if(window.google?.accounts?.id) return Promise.resolve(window.google.accounts.id);
+  googleScript??=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://accounts.google.com/gsi/client';
+    script.async=true;
+    script.onload=()=>{
+      const identity=window.google?.accounts?.id;
+      if(identity) resolve(identity);
+      else reject(Error('La connexion Google est indisponible.'));
+    };
+    script.onerror=()=>reject(Error('La connexion Google est indisponible.'));
+    document.head.append(script);
+  }).catch(error=>{googleScript=null;throw error;});
+  return googleScript;
+}
+
+async function runBackupAction(action){
+  if(backupBusy) return;
+  backupBusy=true;
+  try {await action();}
+  catch(error){
+    if(error.status===401 && backupSession){
+      backupSession=null;
+      if($('#test-backup-status')) backup();
+    }
+    backupStatus(error instanceof TypeError?'Impossible de joindre le service de sauvegarde.':error.message);
+  } finally {backupBusy=false;}
+}
+
+function prepareGoogleBackup(){
+  if(backupBusy) return;
+  const input=$('#test-access-code');
+  if(!input?.value) return backupStatus('Saisis le code de test.');
+  pendingGoogle=null;
+  const code=input.value;
+  input.value='';
+  const mount=$('#test-google-button');
+  mount.replaceChildren();
+  return runBackupAction(async()=>{
+    const [{nonce},identity]=await Promise.all([backupRequest('/challenge'),googleIdentity()]);
+    if($('#test-google-button')!==mount) return;
+    pendingGoogle={nonce,code};
+    identity.initialize({
+      client_id:testBackupConfig.googleClientId,nonce,auto_select:false,
+      callback:({credential})=>{
+        if(pendingGoogle?.nonce!==nonce || $('#test-google-button')!==mount) return;
+        const code=pendingGoogle.code;
+        pendingGoogle=null;
+        mount.replaceChildren();
+        return runBackupAction(async()=>{
+          const {token}=await backupRequest('/login',{method:'POST',body:{credential,nonce,code}});
+          const {version}=await backupRequest('/progress/test',{token});
+          backupSession={token,version};
+          if($('#test-backup-status')){
+            backup();
+            backupStatus('Compte Google connecté.');
+          }
+        });
+      }
+    });
+    identity.renderButton(mount,{theme:'outline',size:'large'});
+    backupStatus('Choisis ton compte Google.');
+  });
+}
+
+function saveTestBackup(){
+  if(!backupSession || backupBusy || !confirm('Sauvegarder les progrès de test affichés dans le compte connecté ?')) return;
+  return runBackupAction(async()=>{
+    const progress=readProgress()??S;
+    const {version}=await backupRequest('/progress/test',{
+      method:'PUT',token:backupSession.token,body:{progress,version:backupSession.version}
+    });
+    backupSession.version=version;
+    backupStatus('Progrès de test sauvegardés.');
+  });
+}
+
+function restoreTestBackup(){
+  if(!backupSession) return;
+  return runBackupAction(async()=>{
+    const {progress,version}=await backupRequest('/progress/test',{token:backupSession.token});
+    if(progress===null) return backupStatus('Aucune sauvegarde pour ce compte.');
+    if(!validProgress(progress)) throw Error('La sauvegarde distante est illisible.');
+    if(!$('#test-backup-status') || !confirm('Remplacer les progrès de test de cet appareil par la sauvegarde ?')) return;
+    const previous=S;
+    S=progress;
+    if(!save()){
+      S=previous;
+      throw Error('La sauvegarde locale est indisponible.');
+    }
+    backupSession.version=version;
+    backupStatus('Progrès de test restaurés.');
+  });
+}
+
+function logoutTestBackup(){
+  if(!backupSession || backupBusy) return;
+  const token=backupSession.token;
+  backupSession=null;
+  pendingGoogle=null;
+  window.google?.accounts?.id?.disableAutoSelect();
+  backup();
+  return runBackupAction(async()=>{
+    await backupRequest('/logout',{method:'POST',token});
+    backupStatus('Compte Google déconnecté.');
+  });
+}
+
+function testBackupPanel(){
+  return `<section class="panel">
+    <h3>Connexion Google · Sauvegarde TEST</h3>
+    ${!testBackupConfig?'<p>La connexion sera disponible une fois le service de sauvegarde activé.</p>':backupSession?
+      '<p>Compte Google connecté.</p><div class="row"><button onclick="saveTestBackup()">Sauvegarder mes progrès TEST</button><button onclick="restoreTestBackup()">Restaurer mes progrès TEST</button><button onclick="logoutTestBackup()">Se déconnecter</button></div>':
+      '<label for="test-access-code">Code de test</label><input id="test-access-code" type="password" maxlength="128" autocomplete="off"><p><button onclick="prepareGoogleBackup()">Préparer la connexion Google</button></p><div id="test-google-button"></div>'}
+    <p id="test-backup-status" role="status"></p>
+  </section>`;
+}
+function validProgress(x){if(!x)return false;if(!Array.isArray(x.history)||!Array.isArray(x.answers)||!x.history.every(h=>typeof h.title==='string'&&Number.isInteger(h.score)&&Number.isInteger(h.total)&&h.score>=0&&h.total>=h.score)||!x.answers.every(a=>Number.isInteger(a.t)&&a.t>=0&&a.t<16&&typeof a.ok==='boolean'&&(!a.id||D.qs.some(q=>q.id===a.id)||exercises.some(q=>q.id===a.id)&&Array.isArray(a.chosen))))return false;if(x.qcmTimeByDay!==undefined && (!x.qcmTimeByDay || typeof x.qcmTimeByDay!=='object' || Array.isArray(x.qcmTimeByDay) || !Object.entries(x.qcmTimeByDay).every(([day,ms])=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isSafeInteger(ms)&&ms>=0)))return false;return true;}
+function backup(){ $('#app').innerHTML=`<h2>Sauvegarde</h2>${testBackupPanel()}<div> class="panel"><p>Les résultats sont sauvegardés localement. Pour changer de navigateur ou d’appareil, exportez puis importez ce fichier.</p><button class="primary" onclick="exportData()">Exporter mes progrès</button><p><strong>Copie de sécurité GitHub (manuelle)</strong></p><p>1. Exportez le fichier JSON daté ci-dessus. 2. Connectez-vous à GitHub et déposez-le dans un dossier de sauvegarde du dépôt privé APS, uniquement si vous acceptez que ses collaborateurs puissent lire vos résultats. Ne déposez jamais ce fichier dans le dépôt public aps-study-demo. 3. Vérifiez que le fichier est présent avant de supprimer une copie locale.</p><p><a href="https://github.com/RATPI007/--tude-APS" target="_blank" rel="noopener noreferrer">Ouvrir le dépôt privé APS</a></p><p>L’export manuel reste disponible. Les sauvegardes de test et les progrès de la version validée sont séparés.</p><p><label>Importer une sauvegarde JSON (remplace les résultats locaux)</label><input type="file" accept=".json,application/json" onchange="importData(this.files[0])"></p></div>`}function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='aps-study-test-progres-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function importData(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!validProgress(x))throw Error();if(confirm('Remplacer les résultats actuels ?')){S=x;if(!save())alert('Sauvegarde locale indisponible.');home()}}catch{alert('Sauvegarde invalide.')}}home();</script></html>
