@@ -1402,7 +1402,7 @@ async function syncNow(){
 }
 let refreshTask=null;
 function redrawProgress(){
-  if(!cloudReady||session?.active)return;
+  if(!cloudReady||session?.active||document.activeElement?.matches('input,textarea,select')||document.querySelector('.v32task[open]'))return;
   const render={home,bilan,chapters,history,errors,levels}[currentView];
   if(render)render();
 }
@@ -1451,7 +1451,7 @@ function loadCloud(){return cloudAction(async()=>{
 function logoutCloud(){return cloudAction(async()=>{
   pauseQcmTime();await syncNow();
   if(dirty&&!confirm('Des progrès ne sont pas synchronisés. Ils restent enregistrés sur cet appareil. Se déconnecter ?'))return;
-  await cloud.logout();clearTimeout(syncTimer);clearInterval(timer);session=null;cloudReady=false;cloudUser=null;cloudAuthorized=false;dirty=false;blocked=false;key='aps-study-develop-v2-locked';rotationKey=key+'-qcm-rotation';S=emptyProgress();cloudMessage='Déconnecté.';gate();
+  await cloud.logout();if(typeof v32Home==='function'){v32Quote=null;v32QuoteAccount=null;}clearTimeout(syncTimer);clearInterval(timer);session=null;cloudReady=false;cloudUser=null;cloudAuthorized=false;dirty=false;blocked=false;key='aps-study-develop-v2-locked';rotationKey=key+'-qcm-rotation';S=emptyProgress();cloudMessage='Déconnecté.';gate();
 });}
 function testBackupPanel(){
   return '<section class="panel"><h3>Connexion Google</h3>'+
@@ -1618,12 +1618,12 @@ document.addEventListener('touchend',e=>{if(!a29Touch||!e.changedTouches.length)
 document.addEventListener('touchcancel',()=>a29Touch=null,{passive:true});
 const a29Notified=new Set();setInterval(()=>{if(!cloudReady||document.hidden)return;const now=new Date();for(const x of a29Rows()){const d=x.data;if(!d.reminder||!d.time||d.status==='Annulé'||d.status==='Terminé')continue;const day=a29ISO(now);if(!a29Occurs(x,day))continue;const delta=new Date(day+'T'+d.time).getTime()-now.getTime(),id=key+x.id+day;if(delta>=0&&delta<=Number(d.reminder)*60000&&!a29Notified.has(id)){a29Notified.add(id);const el=document.createElement('div');el.className='panel';el.setAttribute('role','status');el.textContent='Rappel : '+d.title+' à '+d.time;$('#app').prepend(el);}}},30000);
 
-const v32OldBilan=bilan; bilan=function(){v32OldBilan();const previous=$('#app').innerHTML;v27Home();const summary=$('#app').innerHTML;$('#app').innerHTML=previous+summary;}; home=v32Home;
+const v32OldBilan=bilan; bilan=function(){v32OldBilan();const previous=$('#app').innerHTML;v27Home();const summary=$('#app').innerHTML;$('#app').innerHTML=previous+summary;}; home=typeof v32Home==='function'?v32Home:home;
 gate();warmCloud();
 
 const APP_RELEASE=Number((document.title.match(/V(\d+)/)||[])[1])||Infinity;
 let updateCheckBusy=false,lastUpdateCheck=0;
-function updateSafe(){return !document.hidden&&!session?.active&&!cloudBusy&&!cloudLoading&&!refreshTask&&(!cloudUser||cloudReady)&&(!cloudReady||(['home','study','revise','tests','bilan','more'].includes(currentView)||currentView==='agenda'&&!document.querySelector('#a30dialog[open]')))}
+function updateSafe(){return !document.activeElement?.matches('input,textarea,select')&&!document.querySelector('.v32task[open]')&&!document.hidden&&!session?.active&&!cloudBusy&&!cloudLoading&&!refreshTask&&(!cloudUser||cloudReady)&&(!cloudReady||(['home','study','revise','tests','bilan','more'].includes(currentView)||currentView==='agenda'&&!document.querySelector('#a30dialog[open]')))}
 async function checkAppUpdate(force=false){
  if(updateCheckBusy||!updateSafe()||!navigator.onLine)return;
  if(!force&&Date.now()-lastUpdateCheck<60000)return;
