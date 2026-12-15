@@ -1,5 +1,10 @@
 # Historique
 
+## V41 — 2026-12-15
+- Calendrier et liste des événements plus compacts, filtres par catégorie.
+- Progression et séances existantes visibles dans le planning de réussite.
+- Indication de disponibilité des cours, recherche de créneaux alternatifs et correction des libellés APS.
+
 ## V40 — 2026-12-15
 - Calendrier mensuel limité aux semaines nécessaires.
 - Propositions de révision adaptées aux échéances et aux créneaux libres.

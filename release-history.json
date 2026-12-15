@@ -1,5 +1,15 @@
 [
   {
+    "release": 41,
+    "date": "2026-12-15",
+    "title": "Agenda compact et supports pédagogiques",
+    "items": [
+      "Calendrier et liste des événements plus compacts, filtres par catégorie.",
+      "Progression et séances existantes visibles dans le planning de réussite.",
+      "Indication de disponibilité des cours, recherche de créneaux alternatifs et correction des libellés APS."
+    ]
+  },
+  {
     "release": 40,
     "date": "2026-12-15",
     "title": "Calendrier et planning de réussite",
