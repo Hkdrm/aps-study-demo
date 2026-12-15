@@ -1,5 +1,9 @@
 # Historique
 
+## V42 — 2026-12-15
+- Tâche prioritaire dans l’agenda du 16 décembre : récupérer le calendrier officiel, le planning des cours, les modalités d’examen et les supports manquants.
+- La tâche peut être modifiée, terminée ou supprimée sans réapparition automatique.
+
 ## V41 — 2026-12-15
 - Calendrier et liste des événements plus compacts, filtres par catégorie.
 - Progression et séances existantes visibles dans le planning de réussite.

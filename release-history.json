@@ -1,5 +1,14 @@
 [
   {
+    "release": 42,
+    "date": "2026-12-15",
+    "title": "Documents officiels APS",
+    "items": [
+      "Tâche prioritaire dans l’agenda du 16 décembre : récupérer le calendrier officiel, le planning des cours, les modalités d’examen et les supports manquants.",
+      "La tâche peut être modifiée, terminée ou supprimée sans réapparition automatique."
+    ]
+  },
+  {
     "release": 41,
     "date": "2026-12-15",
     "title": "Agenda compact et supports pédagogiques",
