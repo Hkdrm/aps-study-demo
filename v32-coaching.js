@@ -66,3 +66,56 @@ function v35Recall(i,j,flip){if(!v32Student()||!V35_LESSONS[i]||![0,1].includes(
 function v35Next(i,j){if(j===0)v35Recall(i,1,false);else v35Review();}
 function v35Rate(i,j,r){if(!v32Student()||!V35_LESSONS[i]||![0,1].includes(j)||![0,1,2].includes(r))return;const old=v35Card(i,j);if(old.due>Date.now())return v35Next(i,j);const stage=r===2?Math.min(5,(old.stage||0)+1):r===1?Math.max(0,(old.stage||0)-1):0;const days=[0,1,3,7,14,30];const delay=r===0?10*60000:r===1?86400000:days[stage]*86400000;if(v32Save('skill35-'+i+'-'+j,{stage,due:Date.now()+delay,last:Date.now(),rating:r}))v35Next(i,j);}
 function v35Review(){if(!v32Student())return;const due=[];V35_LESSONS.forEach((m,i)=>[0,1].forEach(j=>{if(v35Due(i,j))due.push([i,j]);}));const fresh=[];V35_LESSONS.forEach((m,i)=>{if(v32Record('lesson35-'+i).practice)[0,1].forEach(j=>{if(!v35Card(i,j).due)fresh.push([i,j]);});});v33Shell('Ma mémoire','<section class="v33list" style="padding:14px"><h3>'+due.length+' rappels à faire</h3><p>Les cartes difficiles reviennent plus tôt. Les rappels réussis s’espacent progressivement à 1, 3, 7, 14 et 30 jours.</p>'+([...due,...fresh].length?'<button class="primary" onclick="v35Recall('+([...due,...fresh][0].join(','))+',false)">Réviser maintenant</button>':'<p>Aucun rappel en attente. Découvre une fiche ou entraîne-toi librement.</p>')+'</section><section class="v33list">'+V35_LESSONS.map((m,i)=>'<button class="v33row" onclick="v35Lesson('+i+')"><span class="v33label"><strong>'+esc(m[0])+'</strong><small>'+[0,1].map(j=>{const d=v35Card(i,j);return d.due?'Carte '+(j+1)+' : '+new Date(d.due).toLocaleDateString('fr-CH'):'Carte '+(j+1)+' : nouvelle';}).join(' · ')+'</small></span>'+v33Chevron()+'</button>').join('')+'</section>','digital33');}
+
+function v43DayData(today){
+ const rows=a29Rows(),current=[],late=[],missing=[];
+ for(const x of rows){
+  const d=x.data;if(!d.date||['Terminé','Annulé'].includes(d.status))continue;
+  const item={type:'event',id:x.id,date:today,title:d.title,sub:d.time||'Horaire libre'};
+  if(a29Occurs(x,today))current.push(item);
+  else if(d.date<today&&(!d.endDate||d.endDate<today)&&!d.repeat&&(d.planSource||d.resourceTask))late.push({...item,date:d.date,sub:d.date.split('-').reverse().join('/')});
+ }
+ for(let i=0;i<V32_GROUPS.length;i++)for(let j=0;j<V32_GROUPS[i][2].length;j++){
+  const d=v32Record(i+'-'+j),status=v32State(i,j);if(!d.due||['done','na','waiting','unknown'].includes(status))continue;
+  const item={type:'task',i,j,title:V32_GROUPS[i][2][j].split('|')[0],sub:d.due.split('-').reverse().join('/')};
+  if(d.due===today)current.push(item);else if(d.due<today)late.push(item);
+ }
+ const resource=rows.find(x=>x.data.resourceTask&&x.data.status!=='Terminé'&&x.data.status!=='Annulé');
+ if(resource)missing.push({type:'event',id:resource.id,date:resource.data.date,title:'Calendrier officiel et planning des cours',sub:'À récupérer'});
+ for(const m of ['2','4','5','6'])if(a41Support({module:m})==='Cours non intégrés')missing.push({type:resource?'event':'courses',id:resource?.id,date:resource?.data.date,title:'Supports APS '+m,sub:'Non intégrés'});
+ const next=rows.filter(x=>['Examen officiel','Rapport / travail à rendre','Examen blanc'].includes(x.data.kind)&&x.data.date>=today&&!['Annulé','Terminé'].includes(x.data.status)).sort((a,b)=>a.data.date.localeCompare(b.data.date))[0];
+ return {current,late,missing,next};
+}
+let v43Items=[];
+function v43OpenCategory(i,j){
+ v32Filter='all';v33CategoryIndex=i;go('category33');
+ if(Number.isInteger(j)){const el=document.querySelectorAll('.v32task')[j];if(el){el.open=true;el.scrollIntoView({block:'center'});}}
+}
+function v43Event(id,date){go('agenda');a29Choose(date);a30Show(id,date);}
+function v43Close(){document.getElementById('v43dialog')?.close();}
+function v43GoItem(i){
+ const item=v43Items[i];v43Close();if(!item)return;
+ if(item.type==='event')v43Event(item.id,item.date);else if(item.type==='task')v43OpenCategory(item.i,item.j);else go('courses');
+}
+function v43Popup(k){
+ const data=v43DayData(a29ISO(new Date())),titles={current:'Aujourd’hui',late:'À rattraper',missing:'Documents manquants'};
+ v43Items=data[k]||[];const dialog=document.getElementById('v43dialog');if(!dialog)return;
+ dialog.innerHTML='<div class="v43dialoghead"><strong>'+esc(titles[k])+'</strong><button aria-label="Fermer" onclick="v43Close()">×</button></div>'+ (v43Items.length?v43Items.map((x,i)=>'<button class="v33row" onclick="v43GoItem('+i+')"><span class="v33label"><strong>'+esc(x.title)+'</strong><small>'+esc(x.sub||'')+'</small></span>'+v33Chevron()+'</button>').join(''):'<p>Aucun élément.</p>');
+ if(!dialog.open)dialog.showModal();
+}
+function v43Next(){const x=v43DayData(a29ISO(new Date())).next;if(x)v43Event(x.id,x.data.date);else go('agenda');}
+function v43HomeEnhance(){
+ const app=document.getElementById('app'),root=app.querySelector('.v33dashboard');if(!root)return;
+ const today=a29ISO(new Date()),data=v43DayData(today),quotes=V32_QUOTES.filter(q=>q[2].startsWith('Coran')),q=quotes[Math.floor(Date.parse(today+'T00:00:00Z')/86400000)%quotes.length];
+ root.classList.add('v43home');
+ const quote=root.querySelector('.v33quote');if(quote)quote.innerHTML='<p>'+esc(q[1])+'</p><small>'+esc(q[2])+'</small>';
+ const aiTotal=V32_GROUPS[8][2].length,aiDone=V32_GROUPS[8][2].filter((_,j)=>v32State(8,j)==='done').length;
+ const heading=root.querySelector('h3'),old=heading?.nextElementSibling;
+ if(old){old.outerHTML='<section class="v33list v43ia"><button class="v33row" onclick="v43OpenCategory(8)">'+v33Icon('sparkles','purple')+'<span class="v33label"><strong>Intelligence artificielle</strong><small>'+aiDone+'/'+aiTotal+' apprentissages terminés</small><span class="v43bar"><i style="width:'+Math.round(aiDone/aiTotal*100)+'%"></i></span></span>'+v33Chevron()+'</button></section>';}
+ heading?.remove();
+ const ai=root.querySelector('.v43ia');if(ai)ai.insertAdjacentHTML('afterend','<div class="v43counts">'+[['current','calendar','green','Aujourd’hui'],['late','target','orange','À rattraper'],['missing','book','blue','Manquants']].map(([k,icon,color,label])=>'<button data-k="'+k+'" onclick="v43Popup(this.dataset.k)">'+v33Icon(icon,color)+'<strong>'+data[k].length+'</strong><small>'+label+'</small></button>').join('')+'</div>');
+ const next=data.next,delta=next?Math.round((Date.parse(next.data.date+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000):null;
+ const priority=root.querySelector('.v43counts')?.nextElementSibling,calendar=priority?.querySelectorAll('button')[1];
+ if(calendar)calendar.outerHTML='<button class="v33row" onclick="v43Next()">'+v33Icon('calendar','blue')+'<span class="v33label"><strong>Prochaine échéance</strong><small>'+esc(next?next.data.title+' · '+next.data.date.split('-').reverse().slice(0,2).join('/'):'Aucune échéance')+'</small></span>'+(next?'<small>J-'+delta+'</small>':'')+v33Chevron()+'</button>';
+ root.insertAdjacentHTML('beforeend','<dialog id="v43dialog" aria-label="Résumé"></dialog>');
+}

@@ -1,5 +1,11 @@
 # Historique
 
+## V43 — 2026-12-16
+- Intelligence artificielle en première priorité : accès direct aux 12 apprentissages existants.
+- Citation coranique quotidienne en français et référence.
+- Trois raccourcis compacts : aujourd’hui, retards et documents manquants, avec fenêtres et accès direct.
+- Prochaine échéance et rubriques existantes conservées.
+
 ## V42 — 2026-12-15
 - Tâche prioritaire dans l’agenda du 16 décembre : récupérer le calendrier officiel, le planning des cours, les modalités d’examen et les supports manquants.
 - La tâche peut être modifiée, terminée ou supprimée sans réapparition automatique.
