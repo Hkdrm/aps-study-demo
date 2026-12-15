@@ -1,5 +1,10 @@
 # Historique
 
+## V40 — 2026-12-15
+- Calendrier mensuel limité aux semaines nécessaires.
+- Propositions de révision adaptées aux échéances et aux créneaux libres.
+- Ajout volontaire des séances à l’agenda, suivi terminé et modification individuelle.
+
 ## V39 — 2026-12-15
 - Nouveau menu Nouveautés et historique dans Plus.
 - Accès à l’historique depuis le numéro de version.

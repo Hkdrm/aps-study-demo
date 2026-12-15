@@ -1,5 +1,15 @@
 [
   {
+    "release": 40,
+    "date": "2026-12-15",
+    "title": "Calendrier et planning de réussite",
+    "items": [
+      "Calendrier mensuel limité aux semaines nécessaires.",
+      "Propositions de révision adaptées aux échéances et aux créneaux libres.",
+      "Ajout volontaire des séances à l’agenda, suivi terminé et modification individuelle."
+    ]
+  },
+  {
     "release": 39,
     "date": "2026-12-15",
     "title": "Nouveautés et historique",
