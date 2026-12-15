@@ -1,5 +1,14 @@
 [
   {
+    "release": 44,
+    "date": "2026-12-16",
+    "title": "Origine des versions",
+    "origin": "HK",
+    "items": [
+      "Identification de l’origine des modifications : HK ou Youssef, dans l’historique des versions."
+    ]
+  },
+  {
     "release": 43,
     "date": "2026-12-16",
     "title": "Accueil compact et intelligence artificielle",
@@ -8,7 +17,8 @@
       "Citation coranique quotidienne en français et référence.",
       "Trois raccourcis compacts : aujourd’hui, retards et documents manquants, avec fenêtres et accès direct.",
       "Prochaine échéance et rubriques existantes conservées."
-    ]
+    ],
+    "origin": "HK"
   },
   {
     "release": 42,
@@ -17,7 +27,8 @@
     "items": [
       "Tâche prioritaire dans l’agenda du 16 décembre : récupérer le calendrier officiel, le planning des cours, les modalités d’examen et les supports manquants.",
       "La tâche peut être modifiée, terminée ou supprimée sans réapparition automatique."
-    ]
+    ],
+    "origin": "HK"
   },
   {
     "release": 41,
@@ -27,7 +38,8 @@
       "Calendrier et liste des événements plus compacts, filtres par catégorie.",
       "Progression et séances existantes visibles dans le planning de réussite.",
       "Indication de disponibilité des cours, recherche de créneaux alternatifs et correction des libellés APS."
-    ]
+    ],
+    "origin": "HK"
   },
   {
     "release": 40,
@@ -37,7 +49,8 @@
       "Calendrier mensuel limité aux semaines nécessaires.",
       "Propositions de révision adaptées aux échéances et aux créneaux libres.",
       "Ajout volontaire des séances à l’agenda, suivi terminé et modification individuelle."
-    ]
+    ],
+    "origin": "HK"
   },
   {
     "release": 39,
@@ -47,7 +60,8 @@
       "Nouveau menu Nouveautés et historique dans Plus.",
       "Accès à l’historique depuis le numéro de version.",
       "Versions dépliables, classées de la plus récente à la plus ancienne."
-    ]
+    ],
+    "origin": "HK"
   },
   {
     "release": 38,
@@ -56,7 +70,8 @@
     "items": [
       "Listes chronologiques des événements par jour, semaine et mois.",
       "Règles communes de collaboration et validation des prototypes."
-    ]
+    ],
+    "origin": "HK"
   },
   {
     "release": 37,
@@ -66,7 +81,8 @@
       "Ajout du calendrier officiel APS groupe A et des dates de résultats.",
       "Échéances des travaux et examens.",
       "Correction du numéro affiché dans l’application."
-    ]
+    ],
+    "origin": "Youssef"
   },
   {
     "release": 36,
@@ -76,6 +92,7 @@
       "Accueil IA plus compact et rappels conditionnels.",
       "Accès au parcours IA depuis l’accueil.",
       "Actualisation automatique de l’application."
-    ]
+    ],
+    "origin": "HK"
   }
 ]
