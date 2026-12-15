@@ -1,8 +1,20 @@
 # Historique
 
-## V38 — 2026-12-15
-- Agenda : listes chronologiques par jour, semaine et mois, dates existantes conservées.
-- Règles de collaboration et publication unique.
+## V39 — 2026-12-15
+- Nouveau menu Nouveautés et historique dans Plus.
+- Accès à l’historique depuis le numéro de version.
+- Versions dépliables, classées de la plus récente à la plus ancienne.
 
-## V37
-- Base existante : calendrier officiel et mécanisme de mise à jour.
+## V38 — 2026-12-15
+- Listes chronologiques des événements par jour, semaine et mois.
+- Règles communes de collaboration et validation des prototypes.
+
+## V37 — 2026-12-15
+- Ajout du calendrier officiel APS groupe A et des dates de résultats.
+- Échéances des travaux et examens.
+- Correction du numéro affiché dans l’application.
+
+## V36 — 2026-12-15
+- Accueil IA plus compact et rappels conditionnels.
+- Accès au parcours IA depuis l’accueil.
+- Actualisation automatique de l’application.

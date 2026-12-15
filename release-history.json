@@ -1,0 +1,41 @@
+[
+  {
+    "release": 39,
+    "date": "2026-12-15",
+    "title": "Nouveautés et historique",
+    "items": [
+      "Nouveau menu Nouveautés et historique dans Plus.",
+      "Accès à l’historique depuis le numéro de version.",
+      "Versions dépliables, classées de la plus récente à la plus ancienne."
+    ]
+  },
+  {
+    "release": 38,
+    "date": "2026-12-15",
+    "title": "Agenda et collaboration",
+    "items": [
+      "Listes chronologiques des événements par jour, semaine et mois.",
+      "Règles communes de collaboration et validation des prototypes."
+    ]
+  },
+  {
+    "release": 37,
+    "date": "2026-12-15",
+    "title": "Calendrier officiel",
+    "items": [
+      "Ajout du calendrier officiel APS groupe A et des dates de résultats.",
+      "Échéances des travaux et examens.",
+      "Correction du numéro affiché dans l’application."
+    ]
+  },
+  {
+    "release": 36,
+    "date": "2026-12-15",
+    "title": "Accueil et parcours IA",
+    "items": [
+      "Accueil IA plus compact et rappels conditionnels.",
+      "Accès au parcours IA depuis l’accueil.",
+      "Actualisation automatique de l’application."
+    ]
+  }
+]
