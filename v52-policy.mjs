@@ -2,12 +2,12 @@
 const DAY = 24 * 60 * 60 * 1000;
 const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const deadline = s => validDate(s) ? Date.parse(s + 'T23:59:59.999') : NaN;
-const resolved = (k,d) => k === 'events' ? ['Terminé','Annulé'].includes(d.status) : ['done','na'].includes(d.status);
-const task = (k,d,id) => k === 'coaching' ? /^\d+-\d+$/.test(id) : !!(d.task47 || d.planSource || d.resourceTask || d.kind === 'Rapport / travail à rendre' || d.request47);
+export const resolved = (k,d) => k === 'events' ? ['Terminé','Annulé'].includes(d.status) : ['done','na'].includes(d.status);
+export const task = (k,d,id) => k === 'coaching' ? /^\d+-\d+$/.test(id) : !!(d.task47 || d.planSource || d.resourceTask || d.kind === 'Rapport / travail à rendre' || d.request47);
 const due = (k,d) => k === 'coaching' ? d.due : d.deadline48 || d.endDate || d.date;
 const sorted = records => (Array.isArray(records) ? records : []).filter(r=>r && typeof r.id==='string' && Number.isFinite(Date.parse(r.at))).slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)) || String(a.rev).localeCompare(String(b.rev)));
 
-export function supervisionSnapshot(progress, now=Date.now(), titleFor=()=>null){
+export function supervisionSnapshot(progress, now=Date.now(), titleFor=()=>null,baseline=[]){
   const result={late:[],history:[],sessions:0,answered:0,weeklySessions:0};
   if(!progress || typeof progress!=='object') return result;
   result.sessions=Array.isArray(progress.history)?progress.history.length:0;
@@ -15,7 +15,9 @@ export function supervisionSnapshot(progress, now=Date.now(), titleFor=()=>null)
   result.weeklySessions=(Array.isArray(progress.history)?progress.history:[]).filter(h=>Date.parse(h?.date)>now-7*DAY&&Date.parse(h?.date)<=now).length;
   for(const kind of ['events','coaching']){
     const groups=new Map();
-    for(const r of sorted(progress.v28Records?.[kind])){
+    const actual=Array.isArray(progress.v28Records?.[kind])?progress.v28Records[kind]:[];
+    const defaults=kind==='events'?baseline.filter(b=>b?.id&&b?.data&&!actual.some(r=>r.id!==b.id&&r.data?.date===b.data.date&&r.data?.title===b.data.title)):[]; 
+    for(const r of sorted([...defaults,...actual])){
       const a=groups.get(r.id)||[];a.push(r);groups.set(r.id,a);
     }
     for(const [id, records] of groups){
@@ -36,7 +38,9 @@ export function supervisionSnapshot(progress, now=Date.now(), titleFor=()=>null)
       }
       if(started===null)continue;
       const remaining=Math.max(0,started+2*DAY-now);
-      result.late.push({kind,id,title:typeof data.title==='string'?data.title:titleFor(id)||'Tâche',due:due(kind,data),status:data.status||'todo',started,remaining,critical:remaining===0});
+      const plan=Date.parse(data.regularization52?.scheduledAt);
+      const planned=Number.isFinite(plan)&&plan>=started&&plan<=started+2*DAY;
+      result.late.push({kind,id,key:kind+':'+id,planned,scheduledAt:planned?plan:null,title:typeof data.title==='string'?data.title:titleFor(id)||'Tâche',due:due(kind,data),status:data.status||'todo',started,remaining,critical:remaining===0});
     }
     for(const r of sorted(progress.v28Records?.[kind])){
       if(Date.parse(r.at)>now||!task(kind,r.data||{},r.id))continue;
@@ -47,4 +51,15 @@ export function supervisionSnapshot(progress, now=Date.now(), titleFor=()=>null)
   result.late.sort((a,b)=>a.started-b.started);
   result.history.sort((a,b)=>b.at.localeCompare(a.at));
   return result;
+}
+
+export function restriction52(snapshot, overrides=[], now=Date.now()){
+ const live=new Set(overrides.filter(o=>o&&typeof o.taskKey==='string'&&Number.isFinite(o.expiresAt)&&o.expiresAt>now).map(o=>o.taskKey));
+ const pending=snapshot.late.filter(r=>!live.has(r.key));
+ const critical=pending.filter(r=>r.critical);
+ const unplanned=pending.filter(r=>!r.planned&&!r.critical);
+ return {level:critical.length?2:unplanned.length?1:0,pending,critical,unplanned};
+}
+export function validPlan52(row, scheduledAt, now=Date.now()){
+ return !!row&&!row.critical&&Number.isFinite(scheduledAt)&&scheduledAt>=now&&scheduledAt<=row.started+2*DAY;
 }
