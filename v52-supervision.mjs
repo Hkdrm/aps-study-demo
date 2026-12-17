@@ -1,6 +1,6 @@
 // V52, test branch. Never copies remote progress into S or local progress.
 // Identity check only controls navigation; Firestore rules are the authorization boundary.
-import {supervisionSnapshot} from './v52-policy.mjs';
+import {supervisionSnapshot,restriction52} from './v52-policy.mjs';
 const HK_FINGERPRINT='7c477a93b45d63e4bf5496fca3321fa3fcc6b03b49c42d2ba9d6fb09746ee27e';
 const hex = bytes => Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
 async function isHK(){
@@ -15,7 +15,7 @@ function titleFor(id){const [i,j]=id.split('-').map(Number);return V32_GROUPS[i]
 function renderSnapshot(root,snap){
  const fmt=at=>new Date(at).toLocaleString('fr-CH');
  const time=ms=>Math.ceil(ms/3600000)+' h';
- root.innerHTML='<section class="v33grid"><div class="v33tile"><small>Tâches en retard</small><strong>'+snap.late.length+'</strong></div><div class="v33tile"><small>Critiques (48 h)</small><strong>'+snap.late.filter(r=>r.critical).length+'</strong></div><div class="v33tile"><small>QCM · 7 derniers jours</small><strong>'+snap.weeklySessions+'</strong></div><div class="v33tile"><small>Sessions enregistrées</small><strong>'+snap.sessions+'</strong></div></section><h3>Retards</h3><section class="v33list">'+(snap.late.map(r=>'<div class="v32task"><strong>'+esc(r.title)+'</strong><p>Depuis le '+esc(fmt(r.started))+' · '+(r.critical?'Critique':esc(time(r.remaining))+' restantes')+'</p></div>').join('')||'<p>Aucun retard issu des échéances enregistrées.</p>')+'</section><h3>Évolutions des tâches</h3><section class="v33list">'+(snap.history.slice(0,50).map(r=>'<div class="v32task"><strong>'+esc(r.title)+'</strong><p>'+esc(r.status)+' · '+esc(fmt(r.at))+(r.due?' · '+esc(r.due):'')+'</p></div>').join('')||'<p>Aucun historique de tâche.</p>')+'</section><small>Lecture seule. Les informations reflètent les dernières données synchronisées ; le journal actuel n’est pas inviolable.</small>';
+ root.innerHTML='<section class="v33grid"><div class="v33tile"><small>Tâches en retard</small><strong>'+snap.late.length+'</strong></div><div class="v33tile"><small>Critiques (48 h)</small><strong>'+snap.late.filter(r=>r.critical).length+'</strong></div><div class="v33tile"><small>QCM · 7 derniers jours</small><strong>'+snap.weeklySessions+'</strong></div><div class="v33tile"><small>Sessions enregistrées</small><strong>'+snap.sessions+'</strong></div></section><h3>Retards</h3><section class="v33list">'+(snap.late.map(r=>'<div class="v32task"><strong>'+esc(r.title)+'</strong><p>Depuis le '+esc(fmt(r.started))+' · '+(r.critical?'Critique':esc(time(r.remaining))+' restantes'+(r.planned?' · planifiée':' · à programmer'))+'</p></div>').join('')||'<p>Aucun retard issu des échéances enregistrées.</p>')+'</section><h3>Évolutions des tâches</h3><section class="v33list">'+(snap.history.slice(0,50).map(r=>'<div class="v32task"><strong>'+esc(r.title)+'</strong><p>'+esc(r.status)+' · '+esc(fmt(r.at))+(r.due?' · '+esc(r.due):'')+'</p></div>').join('')||'<p>Aucun historique de tâche.</p>')+'</section><small>Lecture seule. Les informations reflètent les dernières données synchronisées ; l’historique des modifications historiques provient de la progression. Le journal V52 ci-dessous est distinct.</small>';
 }
 async function supervision(){
  if(!await isHK())return;
@@ -33,7 +33,36 @@ async function supervision(){
      if(n!==generation||!root.isConnected||!await isHK()||cloudUser?.uid!==owner)return;
      if(!remote.progress){root.textContent='Aucune progression enregistrée.';return}
      try{sessionStorage.setItem(targetKey,target)}catch{}
-     renderSnapshot(root,supervisionSnapshot(remote.progress,Date.now(),titleFor));
+     const snapshot=supervisionSnapshot(remote.progress,Date.now(),titleFor,[{...a42ResourceTask,at:'2026-12-15T00:00:00Z',rev:'baseline'}]);
+     renderSnapshot(root,snapshot);
+     const audited=await Promise.allSettled([cloud.loadAudit52(target),cloud.loadOverrides52(target)]);
+     if(n!==generation||!root.isConnected||!await isHK()||cloudUser?.uid!==owner)return;
+     const auditPanel=document.createElement('section');auditPanel.className='panel';root.append(auditPanel);
+     const heading=document.createElement('h3');heading.textContent='Journal et bilan hebdomadaire';auditPanel.append(heading);
+     if(audited[0].status!=='fulfilled'){
+       const note=document.createElement('p');note.textContent='Journal V52 indisponible. Vérifier les règles Firebase supplémentaires.';auditPanel.append(note);
+     }else{
+       const all=audited[0].value.recent,week=audited[0].value.weekly,count=t=>week.filter(x=>x.type===t).length;
+       const stats=document.createElement('p');stats.textContent='7 jours : '+count('open')+' ouvertures · '+count('plan')+' planifications · '+count('complete')+' régularisations · '+count('blocked')+' restrictions d’accès.';auditPanel.append(stats);
+       const entries=document.createElement('details'), summary=document.createElement('summary');summary.textContent='Historique V52 ('+all.length+' dernières entrées)';entries.append(summary);
+       for(const e of all){const line=document.createElement('p');line.textContent=new Date(e.at).toLocaleString('fr-CH')+' · '+({open:'Ouverture',view:'Activité',popup:'Rappel',restriction:'Niveau de restriction',blocked:'Accès restreint',plan:'Planification',complete:'Régularisation',task_update:'Tâche modifiée'}[e.type]||e.type)+(e.taskKey?' · '+(snapshot.late.find(x=>x.key===e.taskKey)?.title||titleFor(e.taskKey.split(':').at(-1))||'Tâche'):'')+(e.view?' · '+e.view:'')+(e.detail?' · '+e.detail:'');entries.append(line)}
+       auditPanel.append(entries);
+     }
+     const panel=document.createElement('section');panel.className='panel';root.append(panel);
+     const h=document.createElement('h3');h.textContent='Dérogations HK';panel.append(h);
+     if(audited[1].status!=='fulfilled'){const note=document.createElement('p');note.textContent='Dérogations indisponibles : règles Firebase supplémentaires nécessaires.';panel.append(note);return}
+     const overrides=audited[1].value,active=restriction52(snapshot,overrides);
+     const p=document.createElement('p');p.textContent=active.critical.length+' tâche(s) critique(s) non couvertes. Une dérogation ne change jamais l’échéance et ne valide pas la tâche.';panel.append(p);
+     for(const row of active.pending.filter(x=>!x.planned||x.critical)){
+       const f=document.createElement('form');const label=document.createElement('strong');label.textContent=row.title;f.append(label);
+       const reason=document.createElement('textarea');reason.placeholder='Justification obligatoire';reason.required=true;reason.maxLength=1000;f.append(reason);
+       const hours=document.createElement('select');for(const h of [1,4,12,24]){const opt=document.createElement('option');opt.value=String(h);opt.textContent=h+' h';hours.append(opt)}f.append(hours);
+       const submit=document.createElement('button');submit.textContent='Autoriser temporairement';submit.className='primary';f.append(submit);
+       f.onsubmit=async e=>{e.preventDefault();if(!reason.value.trim()||!await isHK()||cloudUser?.uid!==owner||!root.isConnected)return;submit.disabled=true;try{await cloud.grantOverride52(target,row.key,reason.value,Number(hours.value));await fetchReport()}catch{submit.disabled=false;alert('Impossible d’enregistrer la dérogation.')}};
+       panel.append(f);
+     }
+     const hist=document.createElement('details'), label=document.createElement('summary');label.textContent='Historique des dérogations';hist.append(label);
+     for(const o of overrides){const p=document.createElement('p');p.textContent=new Date(o.at).toLocaleString('fr-CH')+' · '+(snapshot.late.find(x=>x.key===o.taskKey)?.title||'Tâche')+' · '+(o.expiresAt>Date.now()?'Active':'Expirée')+' · '+o.reason;hist.append(p)}panel.append(hist);
    }catch(e){if(n===generation&&root.isConnected&&cloudUser?.uid===owner)root.textContent='Accès refusé ou connexion indisponible. Vérifie l’identifiant et les règles Firebase.'}
  }
  form.onsubmit=e=>{e.preventDefault();fetchReport()};
