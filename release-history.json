@@ -1,5 +1,15 @@
 [
   {
+    "release": 45,
+    "date": "2026-12-17",
+    "title": "Agenda de la semaine",
+    "origin": "HK",
+    "items": [
+      "Ouverture sur la semaine en cours et les activités restantes du jour.",
+      "Deux vues, Semaine et Mois. Les tâches en retard sont regroupées dans une rubrique repliable."
+    ]
+  },
+  {
     "release": 44,
     "date": "2026-12-16",
     "title": "Origine des versions",
