@@ -53,5 +53,22 @@ export function projectStudent(progress,groups,lessons,today,baseline=[],occurs=
   const due=d.request47?d.deadline48||d.date:d.endDate||d.date||'',status=d.status==='Terminé'?'done':'todo';
   priorities.push({title:d.title,due,status,group:status==='done'?6:due<today&&due?0:due===today?1:due?4:5,rank:2,ai:false,family:['Karim','Parents'].includes(d.request47)?d.request47:''});
  }
- return {ai,aiDone,skills,experiences:skills.filter(x=>x.practice).length,mastered:skills.filter(x=>x.mastered===2).length,current,late,missing,next,priorities,groups:groups.map((g,i)=>({title:g[0],total:g[2].length,tasks:tasks.filter(x=>x.i===i),done:tasks.filter(x=>x.i===i&&x.status==='done').length})),events,grades:grades.map(x=>({...x.data,recordId:x.id})),formation, vacation:data('vacation'), goal:data('goal'),weeklyGoals:data('weekly-goals'),coaching:records.coaching||[]};
+ return {ai,aiDone,skills,experiences:skills.filter(x=>x.practice).length,mastered:skills.filter(x=>x.mastered===2).length,current,late,missing,next,priorities,groups:groups.map((g,i)=>({title:g[0],total:g[2].length,tasks:tasks.filter(x=>x.i===i),done:tasks.filter(x=>x.i===i&&x.status==='done').length})),events,grades:grades.map(x=>({...x.data,recordId:x.id})),formation,modules:modules.map(x=>({id:x.id,name:x.data.name})), vacation:data('vacation'), goal:data('goal'),weeklyGoals:data('weekly-goals'),coaching:records.coaching||[]};
+}
+
+// Calculated from synchronized school records only, not device notification state.
+export function pedagogicalNotices57(model,progress,today,examRows=[]){
+ const rows=[],seen=new Set(),add=(key,title,body,view,priority=false,date='')=>{if(!seen.has(key)){seen.add(key);rows.push({key,title,body,view,priority,date})}};
+ const end=new Date(today+'T12:00:00Z');end.setUTCDate(end.getUTCDate()+7);const horizon=end.toISOString().slice(0,10);
+ for(const t of model.late)add('late:'+t.title,'À rattraper',t.title,'tasks33',true,t.due||t.date||'');
+ for(const t of model.current)add('day:'+t.title,'Aujourd’hui',t.title,'agenda',true,t.date||today);
+ for(const x of model.events){const d=x.data;if(!d.date||['Annulé','Terminé'].includes(d.status))continue;
+ if(d.date>=today&&d.date<=horizon&&['Examen officiel','Examen blanc','Rapport / travail à rendre','Révision','QCM'].includes(d.kind))add('up:'+x.id,'Échéance à venir',d.title,'agenda',true,d.date);
+ if(d.pending48)add('pending:'+x.id,'Tâche à programmer',d.title,'agenda',true,d.deadline48||d.date);}
+ for(const r of examRows)if(!r.note&&!r.future&&r.expected&&r.expected<=today)add('grade:'+r.id,'Note à renseigner',r.title,'bilan',true,r.expected);
+ const cutoff=new Date(today+'T12:00:00Z');cutoff.setUTCDate(cutoff.getUTCDate()-30);const since=cutoff.toISOString().slice(0,10);
+ for(const r of model.coaching||[]){if(!r.deleted&&r.data?.status==='done'&&r.at?.slice(0,10)>=since&&/^\d+-\d+$/.test(r.id)){const [i,j]=r.id.split('-').map(Number),task=model.groups[i]?.tasks.find(t=>t.j===j);if(task?.status==='done')add('task:'+r.id,'Tâche terminée',task.title,'tasks33',false,r.at.slice(0,10))}}
+ for(const x of model.events){const d=x.data;if(x.at?.slice(0,10)>=since&&d.status==='Terminé'&&(d.task47||d.planSource||d.resourceTask||d.kind==='Rapport / travail à rendre'))add('event:'+x.id,'Tâche terminée',d.title,'agenda',false,x.at.slice(0,10))}
+ for(const q of (progress.history||[]).slice(-30))if(q.total>0&&String(q.date||'').slice(0,10)>=since)add('qcm:'+q.date,'Résultat du QCM',String(q.title||'Session')+' · '+q.score+'/'+q.total,'bilan',false,String(q.date).slice(0,10));
+ return rows.sort((a,b)=>Number(b.priority)-Number(a.priority)||String(b.date).localeCompare(String(a.date)));
 }
