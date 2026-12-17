@@ -2,7 +2,7 @@
 // Identity check only controls navigation; Firestore rules are the authorization boundary.
 import {supervisionSnapshot,restriction52} from './v52-policy.mjs';
 import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs';
-import {projectStudent} from './v53-student-view.mjs';
+import {projectStudent,pedagogicalNotices57} from './v53-student-view.mjs';
 const HK_FINGERPRINT='7c477a93b45d63e4bf5496fca3321fa3fcc6b03b49c42d2ba9d6fb09746ee27e';
 const hex = bytes => Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
 async function isHK(){
@@ -111,7 +111,7 @@ function switch53(view){
  return '<section class="v53switch" aria-label="Sélection de la vue"><button type="button" id="v53ownhome" aria-pressed="'+(view==='own')+'">Mon espace HK</button><button type="button" id="v53studenthome" aria-pressed="'+(view==='student')+'">Vue Youssef</button></section>';
 }
 function bindSwitch55(host){const a=host.querySelector('#v53ownhome'),b=host.querySelector('#v53studenthome');
- if(a)a.onclick=()=>{ownHome53=true;mirrorMode55=false;remote55=null;originalGo55('home')};
+ if(a)a.onclick=()=>{ownHome53=true;mirrorMode55=false;remote55=null;document.getElementById('box57')?.remove?.();originalGo55('home')};
  if(b)b.onclick=()=>{ownHome53=false;originalGo55('home')};
 }
 function action55(k,label,icon,color,sub,extra=''){
@@ -159,8 +159,40 @@ async function enhanceHKHome53(host,run){
  if(run!==homeGeneration53||!host.isConnected||currentView!=='home'||cloudUser?.uid!==owner||!await isHK())return;
  if(!r.progress){host.innerHTML=switch53('student')+'<p>Aucune progression synchronisée.</p>';bindSwitch55(host);return}
  rememberTarget(owner,target,...storage53());remote55=r.progress;
- const m=mirror53(remote55);host.innerHTML=switch53('student')+homeMarkup55(m,quote,'Youssef',true);bindSwitch55(host);bindHome55(host,m,true);
+ const m=mirror53(remote55);badge57();host.innerHTML=switch53('student')+homeMarkup55(m,quote,'Youssef',true);bindSwitch55(host);bindHome55(host,m,true);
  }catch{if(run===homeGeneration53&&host.isConnected&&cloudUser?.uid===owner){host.innerHTML=switch53('student')+'<p>Impossible de charger la progression de Youssef.</p><button id="refresh55">Réessayer</button>';bindSwitch55(host);host.querySelector('#refresh55').onclick=()=>home()}}
+}
+let mirrorDate57=new Date(),mirrorAgendaMode57='week',mirrorFilter57='all';
+function mirrorAgenda57(container,m){
+ container.innerHTML=agendaMarkup57(m.events,mirrorDate57,mirrorAgendaMode57,mirrorFilter57,true);
+ for(const b of container.querySelectorAll('[data-agenda-action57]'))b.onclick=()=>{
+  const a=b.dataset.agendaAction57;
+  if(a==='a29Shift(-1)'||a==='a29Shift(1)'){const n=a==='a29Shift(-1)'?-1:1;mirrorDate57=mirrorAgendaMode57==='month'?new Date(mirrorDate57.getFullYear(),mirrorDate57.getMonth()+n,1,12):a29Add(mirrorDate57,n*7);return mirrorAgenda57(container,m)}
+  const mode=a.match(/^a29SetMode\('(week|month)'\)$/);if(mode){mirrorAgendaMode57=mode[1];return mirrorAgenda57(container,m)}
+  const choose=a.match(/^a29Choose\('(\d{4}-\d{2}-\d{2})'(,false)?\)$/);if(choose){mirrorDate57=a29Parse(choose[1]);mirrorAgendaMode57='week';if(choose[2])mirrorFilter57='all';return mirrorAgenda57(container,m)}
+  const filter=a.match(/^a41SetFilter\('(all|exams|revision|work)'\)$/);if(filter){mirrorFilter57=filter[1];return mirrorAgenda57(container,m)}
+  if(a==='a30Show(this.dataset.id,this.dataset.day)'||a==='open47(this.dataset.id)'){const x=m.events.find(r=>r.id===b.dataset.id);if(x)mirrorEvent57(container,x,b.dataset.day||x.data.date);return}
+  if(a==='a40OpenPlan()'){const d=container.querySelector('#a30dialog'),body=container.querySelector('#a30body');body.innerHTML='<div class="a29top"><h3>Mon planning de réussite</h3><button type="button" data-close57>×</button></div>'+a41PlanList(m.events.filter(x=>x.data.planSource&&x.data.status!=='Annulé'));body.querySelector('[data-close57]').onclick=()=>d.close();d.showModal()}
+ };
+}
+function mirrorEvent57(container,x,day){
+ const d=x.data,dialog=container.querySelector('#a30dialog'),body=container.querySelector('#a30body');
+ const item=(l,v)=>v?'<div class="a30item"><small>'+esc(l)+'</small><div>'+esc(v)+'</div></div>':'';
+ body.innerHTML='<div class="a29top"><small>Détails de l’événement · Lecture seule</small><button type="button" data-close57 aria-label="Fermer">×</button></div><div class="a30heading" style="border-left:5px solid '+a29Color(d.kind)+'"><h2>'+esc(d.title)+'</h2><small>'+esc(d.kind)+'</small></div>'+item('Demandé par',d.request47)+item('Date limite',date55(d.deadline48))+item('Commentaire',d.comment47)+item('Date',date55(day))+item('Horaire',d.allDay?'Journée entière':(d.time||'Heure non précisée')+(d.endTime?' – '+d.endTime:''))+item('Date de fin',date55(d.endDate))+item('Lieu',d.location)+item('Statut',d.status||'Prévu')+item('Rappel',d.reminder?d.reminder+' min avant':'')+item('Supports',a41Support(d))+item('Description',d.description)+'<div class="a30actions"><button type="button" data-close57>Fermer</button></div>';
+ for(const b of body.querySelectorAll('[data-close57]'))b.onclick=()=>dialog.close();dialog.showModal();dialog.scrollTop=0;
+}
+function notices57(){
+ if(!mirrorMode55||!remote55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized)return [];
+ const m=mirror53(remote55),today=a29ISO(new Date());return pedagogicalNotices57(m,remote55,today,examStatus54(m.events,m.grades,today));
+}
+function badge57(){const b=document.getElementById('bell57');if(!b)return;const list=notices57();b.querySelector('b').textContent=String(list.filter(x=>x.priority).length||'');b.onclick=showNotices57}
+function showNotices57(){
+ if(!mirrorMode55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized)return;
+ const list=notices57();let box=document.getElementById('box57');if(!box){box=document.createElement('dialog');box.id='box57';document.body.append(box)}
+ box.innerHTML='<div class="a29top"><strong>Notifications · Youssef</strong><button type="button" id="close57">×</button></div><p><small>Rappels et activités pédagogiques synchronisés. La lecture et les alertes de son appareil restent personnelles.</small></p>'+(list.length?list.map((x,i)=>'<button class="item" data-notice57="'+i+'"><strong>'+esc(x.title)+'</strong><small>'+esc(x.body)+(x.date?' · '+esc(date55(x.date)):'')+'</small></button>').join(''):'<p>Aucun rappel ou événement récent.</p>');
+ box.querySelector('#close57').onclick=()=>box.close();
+ for(const b of box.querySelectorAll('[data-notice57]'))b.onclick=()=>{const n=list[Number(b.dataset.notice57)];box.close();if(n){if(n.view==='agenda'&&n.date){mirrorDate57=a29Parse(n.date);mirrorAgendaMode57='week'}mirrorPage55(n.view)}};
+ if(!box.open)box.showModal();
 }
 function mirrorPage55(view,refresh=true){
  if(!mirrorMode55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized){mirrorMode55=false;remote55=null;return originalGo55('home')}
@@ -170,21 +202,23 @@ function mirrorPage55(view,refresh=true){
  currentView='mirror55:'+view;navUpdate(['agenda','bilan','study','more'].includes(view)?view:'home');
  app.innerHTML='<div class="v33wrap v33dashboard v53mirror">'+switch53('student')+'<small>Youssef · Lecture seule</small><div id="mirror55page"></div></div>';bindSwitch55(app);
  const body=app.querySelector('#mirror55page');
- if(refresh){const owner=mirrorOwner55,target=readTarget(owner,...storage53());if(target)cloud.loadSupervision(target).then(async r=>{if(r.progress&&mirrorMode55&&cloudUser?.uid===owner&&currentView==='mirror55:'+view&&body.isConnected&&await isHK()){remote55=r.progress;mirrorPage55(view,false)}}).catch(()=>{})}
+ if(refresh){const owner=mirrorOwner55,target=readTarget(owner,...storage53());if(target)cloud.loadSupervision(target).then(async r=>{if(r.progress&&mirrorMode55&&cloudUser?.uid===owner&&currentView==='mirror55:'+view&&body.isConnected&&!body.querySelector('dialog[open]')&&await isHK()){remote55=r.progress;mirrorPage55(view,false)}}).catch(()=>{})}
  if(!remote55){body.textContent='Progression indisponible. Retour à l’accueil pour actualiser.';return}
- const m=mirror53(remote55);
+ const m=mirror53(remote55);badge57();
+ if(view==='agenda'){mirrorAgenda57(body,m);return}
  if(view==='bilan'){body.innerHTML=resultsBody55(m.events,m.grades,remote55,mirrorTab55,false);for(const b of body.querySelectorAll('[data-results55]'))b.onclick=()=>{mirrorTab55=b.dataset.results55;mirrorPage55('bilan',false)};return}
  let content='';
- if(view==='agenda'){const groups={};for(const x of m.events.slice().sort((a,b)=>String(a.data.date).localeCompare(String(b.data.date)))){const d=x.data;if(!d.date||d.status==='Annulé')continue;(groups[d.date.slice(0,7)]??=[]).push(d)}content=Object.entries(groups).map(([month,items])=>'<details class="v33list" '+(month===a29ISO(new Date()).slice(0,7)?'open':'')+'><summary>'+esc(month)+'</summary>'+items.map(d=>'<div class="v33row"><span class="v33label"><strong>'+esc(d.title)+'</strong><small>'+esc(date55(d.date)+' · '+(d.time||'Journée')+' · '+d.kind)+'</small></span></div>').join('')+'</details>').join('')}
- else if(view==='tasks33')content=m.groups.map(g=>'<details class="v33list"><summary>'+esc(g.title)+' · '+g.done+'/'+g.total+'</summary>'+items53(g.tasks)+'</details>').join('')+'<h3>Tâches de l’agenda</h3><section class="v33list">'+items53(m.priorities.filter(x=>x.i===undefined))+'</section>';
+ if(view==='tasks33')content=m.groups.map(g=>'<details class="v33list"><summary>'+esc(g.title)+' · '+g.done+'/'+g.total+'</summary>'+items53(g.tasks)+'</details>').join('')+'<h3>Tâches de l’agenda</h3><section class="v33list">'+items53(m.priorities.filter(x=>x.i===undefined))+'</section>';
  else if(view==='digital33')content='<section class="v33list">'+aiMarkup53(m,true)+'</section>';
  else if(['current','late','missing'].includes(view))content='<section class="v33list">'+items53(m[view])+'</section>';
  else if(view==='formation'){const f=m.formation;content='<section class="v33list">'+[['name','Formation'],['school','Établissement'],['location','Lieu'],['start','Début'],['end','Fin'],['schedule','Horaires'],['program','Programme'],['objectives','Objectifs'],['documents','Documents'],['evaluation','Évaluation']].map(([k,l])=>'<div class="v33row"><span class="v33label"><strong>'+l+'</strong><small>'+esc(f[k]||'À renseigner')+'</small></span></div>').join('')+'</section>'}
  else if(view==='goals33')content='<section class="v33list"><p>Objectif quotidien : '+esc(m.goal.goal||45)+' min de QCM</p>'+Object.entries(m.weeklyGoals).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>'<p>'+esc(k)+' · '+v+' min</p>').join('')+'</section>';
  else if(view==='vacances')content='<section class="v33list"><p>'+esc(m.vacation.start||'Dates à renseigner')+' — '+esc(m.vacation.end||'')+'</p></section>';
- else if(view==='study'||view==='review33')content=(view==='study'?stageNotice56():'')+resultsBody55(m.events,m.grades,remote55,'practice',false);
- else if(view==='more')content='<button id="supervision55" class="v33row">Supervision HK ›</button>';
+ else if(view==='study'){body.innerHTML=studyMarkup57([{id:'1',name:'APS 1'},{id:'3',name:'APS 3'},...m.modules]).replaceAll('onclick=','data-study57=');for(const b of body.querySelectorAll('[data-study57]'))b.onclick=()=>{mirrorTab55='practice';mirrorPage55('bilan')};return}
+ else if(view==='review33')content=resultsBody55(m.events,m.grades,remote55,'practice',false);
+ else if(view==='more')content=moreMarkup57().replaceAll('onclick=','data-more57=').split('<details class="panel"><summary>Détail des corrections')[0]+'<button id="supervision55" class="v33row">Supervision HK ›</button>';
  body.innerHTML='<h2>'+esc(title)+'</h2>'+content;
+ for(const b of body.querySelectorAll('[data-more57]')){const page=b.dataset.page;if(['backup','releaseHistory39','flash','courses','aiHistory34'].includes(page)){b.disabled=true;continue}b.onclick=()=>{if(page==='notify')showNotices57();else mirrorPage55(page==='stats49'?'tasks33':page)}}
  const sup=body.querySelector('#supervision55');if(sup)sup.onclick=()=>{mirrorMode55=false;supervision()};
 }
 home=function(){const result=originalHome(),host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){renderOwnOrStudent55(host);enhanceHKHome53(host,run).catch(()=>{})}return result};
