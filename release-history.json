@@ -1,5 +1,15 @@
 [
   {
+    "release": 51,
+    "date": "2026-12-17",
+    "origin": "HK",
+    "title": "Accueil et suivi du parcours IA",
+    "items": [
+      "Trois priorités maximum, avec échéances relatives et accès à toutes les tâches.",
+      "Le compteur IA prend en compte les exercices, les révisions de cartes et les validations. Sans activité enregistrée, le suivi commence le 15 décembre 2026."
+    ]
+  },
+  {
     "release": 49,
     "date": "2026-12-17",
     "origin": "HK",
