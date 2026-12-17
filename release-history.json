@@ -1,5 +1,15 @@
 [
   {
+    "release": 53,
+    "date": "2026-12-17",
+    "origin": "HK",
+    "title": "Supervision HK : identifiant mémorisé",
+    "items": [
+      "L’identifiant vérifié est mémorisé dans le navigateur pour le compte HK et la supervision s’actualise automatiquement à l’ouverture.",
+      "Le champ est masqué après vérification ; le bouton Modifier l’identifiant reste disponible."
+    ]
+  },
+  {
     "release": 52,
     "date": "2026-12-17",
     "origin": "HK",
