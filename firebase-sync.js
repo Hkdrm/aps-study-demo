@@ -20,6 +20,13 @@ export async function createSync(config) {
       await setDoc(doc(db,'inviteAttempts',uid()),{code,at:serverTimestamp()});
       await setDoc(member(),{active:true});
     },
+    async loadSupervision(target){
+      const owner=uid();
+      if(typeof target!=='string'||!target||target.length>128||target.includes('/'))throw Error('Compte invalide');
+      const snap=await getDocFromServer(doc(db,'users',target,'progress','production'));
+      if(uid()!==owner)throw Error('Compte modifié');
+      return snap.exists()?{progress:snap.data().progress??null}:{progress:null};
+    },
     async load(){
       const snap=await getDocFromServer(progress());
       return snap.exists()?snap.data():{version:0,progress:null};
