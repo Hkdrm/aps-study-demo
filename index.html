@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>APS Study V45</title><style>
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>APS Study V46</title><style>
 :root{color-scheme:dark;--bg:#101522;--panel:#1a2334;--muted:#a9b8d0;--accent:#65e1c5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f1f5ff;font:16px system-ui,sans-serif}header{padding:24px max(20px,calc((100vw - 1060px)/2));background:#151e2e;border-bottom:1px solid #34435a}h1{margin:0;font-size:29px}small,p{color:var(--muted)}nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}button,select,input{font:inherit}button,select{border:1px solid #40516b;border-radius:10px;background:#26354a;color:#fff;padding:12px 16px;cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10251f;font-weight:700;border-color:transparent}button:disabled{opacity:.5;cursor:default}main{max-width:1060px;margin:auto;padding:24px 18px}h2{margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.panel{background:var(--panel);border:1px solid #31405a;border-radius:15px;padding:20px;margin-bottom:14px}.metric{font-size:34px;color:var(--accent);font-weight:750}.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.bar{height:9px;background:#34435a;border-radius:10px;overflow:hidden;margin:8px 0}.bar i{display:block;background:var(--accent);height:100%}.opt{display:block;width:100%;text-align:left;margin:9px 0}.opt.sel{border:2px solid var(--accent);background:#24453f}.good{color:#8aebbc}.bad{color:#ffb0ae}.pill{font-size:13px;color:var(--accent);letter-spacing:.05em;text-transform:uppercase}.muted{color:var(--muted)}a{color:var(--accent)}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #34435a}label{display:block;margin:8px 0}select{max-width:100%}textarea{width:100%;min-height:140px;background:#101522;color:white;border:1px solid #40516b;padding:12px}footer{max-width:1060px;margin:auto;padding:16px;color:var(--muted);font-size:13px}@media(max-width:550px){main{padding:15px}header{padding:18px}button{padding:10px}td,th{padding:6px;font-size:13px}}
 
 .score-green{color:#22c55e}.score-yellow{color:#eab308}.score-orange{color:#f97316}.score-red{color:#ef4444}.score-none{color:var(--muted)}.bar i.score-green{background:#22c55e}.bar i.score-yellow{background:#eab308}.bar i.score-orange{background:#f97316}.bar i.score-red{background:#ef4444}
@@ -31,7 +31,11 @@ body:has(.v33wrap) main{padding:12px 14px}body:has(.v33wrap) footer{color:var(--
 .v33grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v33tile{display:grid;gap:4px;text-align:left;padding:10px 12px;min-height:82px}.v33tile strong{font-size:14px}.v33tile small{font-size:11px}.v33tile .v33icon{width:26px;height:26px;background:transparent;color:var(--v33blue)}.v33tile .v33icon.green{color:#248a3d}.v33tile .v33icon.orange{color:#f58b00}.v33tile .v33icon.purple{color:#af52de}
 .v33back,.v33link{justify-self:start;color:var(--v33blue);background:transparent;border:0;padding:3px 0}.v33wrap input,.v33wrap textarea,.v33wrap select{background:var(--v33bg)!important;color:var(--v33text)!important;border:1px solid var(--v33line)!important;max-width:100%;border-radius:9px}.v33wrap .primary{background:var(--v33blue);color:white;border:0}.v33wrap .bar{background:var(--v33line)}.v33wrap .bar i{background:var(--v33blue)}.v33formation strong{font-size:28px;color:#af52de}.v33tasklist details{padding:14px 0;border-color:var(--v33line)}.v33wrap form{margin:0}.v33wrap form label{display:block}.v33wrap textarea{min-height:85px}.v33wrap .panel{margin:0}.v33wrap .panel p{margin:8px 0}
 @media(max-height:760px){.v33dashboard{gap:8px}.v33dashboard .v33tile{min-height:70px;padding:8px 10px}.v33dashboard .v33row{padding:8px 0}.v33dashboard .v33quote{padding:8px 10px}.v33dashboard .v33greeting h2{font-size:23px}}
-#v34fab{position:fixed;right:15px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:18;width:46px;height:46px;border:0;border-radius:50%;background:#007aff;color:white;box-shadow:0 3px 12px #0003;padding:0;display:grid;place-items:center}#v34fab[hidden]{display:none!important}body.quiz-mode #v34fab{bottom:calc(90px + env(safe-area-inset-bottom,0px))}#v34dialog{width:min(480px,100% - 24px);max-height:88dvh;overflow:auto;border:1px solid var(--v33line,#38383a);border-radius:22px;background:var(--v33card,#1c1c1e);color:var(--v33text,#fff);padding:18px;box-shadow:0 12px 60px #0004}#v34dialog::backdrop{background:#0007}#v34dialog h2{font-size:21px;margin:0 0 4px}#v34dialog small,#v34dialog p{color:var(--v33sub,#aaa)}#v34dialog textarea{width:100%;min-height:150px;max-height:35dvh;resize:vertical;background:var(--v33bg,#101522);color:var(--v33text,#fff);border:1px solid var(--v33line,#38383a);border-radius:12px;padding:12px;font-size:16px}#v34dialog .v34head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}#v34dialog button{background:var(--v33bg,#26354a);color:var(--v33text,#fff);border:0}#v34dialog button.primary{background:#007aff;color:white}.v34actions{display:grid;gap:8px}.v34note{font-size:12px;line-height:1.45}.v34summary{display:grid;grid-template-columns:1fr 1fr;gap:8px}.v34summary>div{background:var(--v33card);border-radius:16px;padding:14px;display:grid;gap:4px}.v34summary strong{font-size:26px;color:var(--v33blue)}.v34filters{padding:12px;display:grid;gap:8px}.v34filters input,.v34filters select{display:block;width:100%;padding:10px}.v34record{padding:14px 0;overflow-wrap:anywhere}.v34record+.v34record{border-top:1px solid var(--v33line)}.v34record p{white-space:pre-wrap;margin:8px 0;color:var(--v33text)}.v34record button,.v34filters button{background:var(--v33bg);color:var(--v33blue);border:0}.v34empty{padding:14px 0}@media(max-width:550px){#v34dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}}.v43home .v33quote{padding:7px 10px;gap:2px}.v43home .v33quote p{margin:0;font-size:13px}.v43home .v33row{min-height:44px;padding:6px 0}.v43home .v33tile{min-height:58px;padding:7px 9px;gap:2px}.v43home .v33tile small{font-size:11px}.v43counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.v43counts button{display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:left;background:var(--v33card);color:var(--v33text);border:0;border-radius:12px;padding:7px;min-width:0;gap:2px}.v43counts button small{grid-column:1/-1;font-size:11px;white-space:nowrap}.v43counts button strong{text-align:right;font-size:19px}.v43bar{display:block;height:4px;background:var(--v33line);border-radius:8px;margin-top:4px;overflow:hidden}.v43bar i{display:block;height:100%;background:#af52de}.v43dialoghead{display:flex;align-items:center;justify-content:space-between;gap:8px}#v43dialog{width:min(420px,calc(100% - 24px));max-height:70dvh;overflow:auto;background:var(--v33card);color:var(--v33text);border:1px solid var(--v33line);border-radius:16px;padding:12px}#v43dialog::backdrop{background:#0006}#v43dialog .v33row{padding:8px 0;min-height:44px}</style><header><div class="pill">Espace de révision personnel</div><h1>APS Study <small><button type="button" style="font:inherit;color:#65e1c5;background:transparent;border:0;padding:2px" aria-label="Historique des versions, V45" onclick="go('releaseHistory39')">V45</button></small></h1><nav id="nav"></nav></header><main id="app"></main><footer>APS Study V45 · <span id="sync-indicator">Connexion requise</span></footer><script src="./v32-coaching.js?v=43"></script><script src="./v34-assistant.js?v=34"></script><script>
+#v34fab{position:fixed;right:15px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:18;width:46px;height:46px;border:0;border-radius:50%;background:#007aff;color:white;box-shadow:0 3px 12px #0003;padding:0;display:grid;place-items:center}#v34fab[hidden]{display:none!important}body.quiz-mode #v34fab{bottom:calc(90px + env(safe-area-inset-bottom,0px))}#v34dialog{width:min(480px,100% - 24px);max-height:88dvh;overflow:auto;border:1px solid var(--v33line,#38383a);border-radius:22px;background:var(--v33card,#1c1c1e);color:var(--v33text,#fff);padding:18px;box-shadow:0 12px 60px #0004}#v34dialog::backdrop{background:#0007}#v34dialog h2{font-size:21px;margin:0 0 4px}#v34dialog small,#v34dialog p{color:var(--v33sub,#aaa)}#v34dialog textarea{width:100%;min-height:150px;max-height:35dvh;resize:vertical;background:var(--v33bg,#101522);color:var(--v33text,#fff);border:1px solid var(--v33line,#38383a);border-radius:12px;padding:12px;font-size:16px}#v34dialog .v34head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}#v34dialog button{background:var(--v33bg,#26354a);color:var(--v33text,#fff);border:0}#v34dialog button.primary{background:#007aff;color:white}.v34actions{display:grid;gap:8px}.v34note{font-size:12px;line-height:1.45}.v34summary{display:grid;grid-template-columns:1fr 1fr;gap:8px}.v34summary>div{background:var(--v33card);border-radius:16px;padding:14px;display:grid;gap:4px}.v34summary strong{font-size:26px;color:var(--v33blue)}.v34filters{padding:12px;display:grid;gap:8px}.v34filters input,.v34filters select{display:block;width:100%;padding:10px}.v34record{padding:14px 0;overflow-wrap:anywhere}.v34record+.v34record{border-top:1px solid var(--v33line)}.v34record p{white-space:pre-wrap;margin:8px 0;color:var(--v33text)}.v34record button,.v34filters button{background:var(--v33bg);color:var(--v33blue);border:0}.v34empty{padding:14px 0}@media(max-width:550px){#v34dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}}.v43home .v33quote{padding:7px 10px;gap:2px}.v43home .v33quote p{margin:0;font-size:13px}.v43home .v33row{min-height:44px;padding:6px 0}.v43home .v33tile{min-height:58px;padding:7px 9px;gap:2px}.v43home .v33tile small{font-size:11px}.v43counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.v43counts button{display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:left;background:var(--v33card);color:var(--v33text);border:0;border-radius:12px;padding:7px;min-width:0;gap:2px}.v43counts button small{grid-column:1/-1;font-size:11px;white-space:nowrap}.v43counts button strong{text-align:right;font-size:19px}.v43bar{display:block;height:4px;background:var(--v33line);border-radius:8px;margin-top:4px;overflow:hidden}.v43bar i{display:block;height:100%;background:#af52de}.v43dialoghead{display:flex;align-items:center;justify-content:space-between;gap:8px}#v43dialog{width:min(420px,calc(100% - 24px));max-height:70dvh;overflow:auto;background:var(--v33card);color:var(--v33text);border:1px solid var(--v33line);border-radius:16px;padding:12px}#v43dialog::backdrop{background:#0006}#v43dialog .v33row{padding:8px 0;min-height:44px}</style><header><style>
+#bell46{float:right;position:relative;background:#263950;color:#fff;border:0;padding:9px;border-radius:14px;line-height:0}#bell46 b:not(:empty){position:absolute;right:-5px;top:-5px;background:#dc3654;color:white;font:700 12px/19px system-ui;min-width:19px;border-radius:20px;padding:0 4px}
+#box46{background:#f5f7fc;color:#182c48;width:min(440px,96vw);max-height:88dvh;border:0;padding:18px;border-radius:22px;font:15px system-ui;box-sizing:border-box}#box46::backdrop{background:#0a14268c}#box46 button{font:600 14px system-ui;background:none;color:#235db9;border:0;padding:10px 6px;width:auto;min-height:42px;margin:0}#box46 .r{display:flex;align-items:center;justify-content:space-between;gap:6px}#box46 strong{font-size:21px}#box46 .tabs46{background:#e4eaf4;padding:4px;border-radius:14px;margin:12px 0}#box46 .tabs46 button{flex:1}#box46 .sel,#box46 section{background:white;border-radius:12px}#box46 .item{display:flex;width:100%;color:#182c48;text-align:left;gap:9px;align-items:center;padding:14px 10px;border-radius:12px;margin:4px 0;background:white}#box46 .fresh{background:#e5efff;box-shadow:inset 3px 0 #2b70db}#box46 span{flex:1}#box46 small{display:block;color:#516782;font:13px/1.45 system-ui;margin-top:3px}#box46 time{font:12px system-ui;color:#52698a}#box46 input{width:21px;height:21px;accent-color:#147452;margin:0}#box46 label{cursor:pointer}#box46 p{color:#465d7c;font-size:14px}
+</style>
+<button id="bell46" hidden aria-label="Notifications" onclick="notice46.open()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17h16l-2-4V9a6 6 0 1 0-12 0v4zM10 20q2 3 4 0"/></svg><b></b></button><div class="pill">Espace de révision personnel</div><h1>APS Study <small><button type="button" style="font:inherit;color:#65e1c5;background:transparent;border:0;padding:2px" aria-label="Historique des versions, V46" onclick="go('releaseHistory39')">V46</button></small></h1><nav id="nav"></nav></header><main id="app"></main><footer>APS Study V46 · <span id="sync-indicator">Connexion requise</span></footer><script src="./v32-coaching.js?v=43"></script><script src="./v34-assistant.js?v=34"></script><script>
 const D={
   "topics": [
     "Premiers secours",
@@ -1723,7 +1727,7 @@ new MutationObserver(()=>v34Refresh()).observe(document.getElementById('app'),{c
 
 const APP_RELEASE=Number((document.title.match(/V(\d+)/)||[])[1])||Infinity;
 let updateCheckBusy=false,lastUpdateCheck=0;
-function updateSafe(){return !document.querySelector('#v34dialog[open],#v43dialog[open]')&& !document.activeElement?.matches('input,textarea,select')&&!document.querySelector('.v32task[open]')&&!document.hidden&&!session?.active&&!cloudBusy&&!cloudLoading&&!refreshTask&&(!cloudUser||cloudReady)&&(!cloudReady||(['home','study','revise','tests','bilan','more'].includes(currentView)||currentView==='agenda'&&!document.querySelector('#a30dialog[open]')))}
+function updateSafe(){return !document.querySelector('#box46[open],#v34dialog[open],#v43dialog[open]')&& !document.activeElement?.matches('input,textarea,select')&&!document.querySelector('.v32task[open]')&&!document.hidden&&!session?.active&&!cloudBusy&&!cloudLoading&&!refreshTask&&(!cloudUser||cloudReady)&&(!cloudReady||(['home','study','revise','tests','bilan','more'].includes(currentView)||currentView==='agenda'&&!document.querySelector('#a30dialog[open]')))}
 async function checkAppUpdate(force=false){
  if(updateCheckBusy||!updateSafe()||!navigator.onLine)return;
  if(!force&&Date.now()-lastUpdateCheck<60000)return;
@@ -1752,4 +1756,100 @@ window.addEventListener('online',scheduleAppUpdate);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleAppUpdate()});
 setInterval(()=>checkAppUpdate(),300000);
 scheduleAppUpdate();
+let releases46=[{"release":46,"date":"2026-12-17","title":"Centre de notifications"},{"release":45,"date":"2026-12-17","title":"Agenda de la semaine"},{"release":44,"date":"2026-12-16","title":"Origine des versions"},{"release":43,"date":"2026-12-16","title":"Accueil compact et intelligence artificielle"},{"release":42,"date":"2026-12-15","title":"Documents officiels APS"},{"release":41,"date":"2026-12-15","title":"Agenda compact et supports pédagogiques"},{"release":40,"date":"2026-12-15","title":"Calendrier et planning de réussite"},{"release":39,"date":"2026-12-15","title":"Nouveautés et historique"},{"release":38,"date":"2026-12-15","title":"Agenda et collaboration"},{"release":37,"date":"2026-12-15","title":"Calendrier officiel"},{"release":36,"date":"2026-12-15","title":"Accueil et parcours IA"}];
+async function versions46(){
+try{const res=await fetch(new URL('release-history.json',location.href),{cache:'no-store'});if(!res.ok)return;
+const catalog=await res.json();if(Array.isArray(catalog)&&catalog.some(x=>x.release===APP_RELEASE))releases46=catalog.filter(x=>Number.isInteger(x.release)&&x.release<=APP_RELEASE&&typeof x.title==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.date))
+}catch{}}
+versions46();
+const notice46=(()=>{
+const bell=document.getElementById('bell46'),box=document.createElement('dialog');box.id='box46';box.setAttribute('aria-label','Notifications');document.body.append(box);
+const labels=['Nouvelles versions','Tâches ajoutées','Tâches terminées','Rappels de révision et d’examen','Résultats des QCM','Agenda','Mode silencieux de 21 h à 8 h'];
+let owner='',state,list=[],mode=0,first=true,storageOK=true;
+function save(){try{localStorage.setItem('aps-notices46-'+owner,JSON.stringify(state))}catch{storageOK=false}}
+function badge(){const n=list.filter(x=>!x.read).length;bell.querySelector('b').textContent=n||'';bell.setAttribute('aria-label','Notifications, '+n+' non lues')}
+function tick(){
+const uid=cloudReady&&cloudAuthorized&&cloudUser?.uid||'';
+if(uid!==owner){box.close();box.innerHTML='';owner=uid;list=[];mode=0;first=true;storageOK=true;state=null}
+bell.hidden=!uid||!!session?.active;if(!uid)return;
+if(!state){try{state=JSON.parse(localStorage.getItem('aps-notices46-'+uid))}catch{storageOK=false}state??={pref:labels.map(()=>true),seen:{},sent:{},start:Date.now()}}
+const now=new Date(),today=a29ISO(now),cut=+now-30*86400000,prev=JSON.stringify(state),rows=[];
+function add(id,k,at,title,body,view,target='',day=''){
+const t=Date.parse(at);if(!Number.isFinite(t)||t<cut||t>+now||!state.pref[k])return;
+rows.push({id,k,t,title,body,view,target,day,read:!!state.seen[id]})}
+for(const v of releases46){add('v'+v.release,0,v.date+'T00:00:00','APS Study V'+v.release,v.title,'releaseHistory39')}
+const events=a29Rows();
+state.catalog??={};const baseline=!state.initialized;
+V32_GROUPS.forEach((g,i)=>g[2].forEach((line,j)=>{
+const title=line.split('|')[0],id=i+'-'+j;
+if(!Object.hasOwn(state.catalog,title))state.catalog[title]=baseline?0:+now;
+if(state.catalog[title]>=cut&&v32Record(id).status!=='done')add('task'+id+state.catalog[title],1,new Date(state.catalog[title]).toISOString(),'Nouvelle tâche',title,'tasks33',id);
+}));state.initialized=true;
+for(const x of events){
+const d=x.data,task=d.planSource||d.resourceTask||d.kind==='Rapport / travail à rendre';
+if(d.status==='Annulé')continue;
+if(d.status==='Terminé'){if(task)add('done'+x.rev+x.id,2,x.at,'Tâche terminée',d.title,'agenda',x.id,d.date);continue}
+const prior=(S.v28Records?.events||[]).some(y=>y.id===x.id&&y.at<x.at);
+add('event'+x.id+x.rev,task?1:5,x.at,task?(prior?'Tâche modifiée':'Nouvelle tâche'):(prior?'Événement modifié':'Nouvel événement'),d.title+' · '+d.date.split('-').reverse().join('/'),'agenda',x.id,d.date);
+const exam=/^Examen/.test(d.kind);
+if(exam||['Révision','QCM'].includes(d.kind)){
+const day=exam?a29ISO(a29Add(now,7)):today;if(!a29Occurs(x,day))continue;
+const at=new Date(day+'T'+(d.time||'09:00'));if(exam)at.setDate(at.getDate()-7);else at.setMinutes(at.getMinutes()-30);
+if(Number.isFinite(+at)&&+now-at<(exam?86400000:1800000))add('rem'+x.id+day+d.time,3,at.toISOString(),exam?'Examen dans 7 jours':'Révision à '+(d.time||'09:00'),d.title,'agenda',x.id,day)
+}}
+for(const x of v28Rows('coaching')){
+if(!/^\d+-\d+$/.test(x.id))continue;
+const [i,j]=x.id.split('-'),title=V32_GROUPS[i]?.[2]?.[j]?.split('|')[0];if(!title)continue;
+if(x.data.status==='done')add('coach'+x.rev,2,x.at,'Tâche terminée',title,'tasks33',x.id);
+else if(x.data.due)add('coach'+x.rev,1,x.at,'Tâche planifiée',title,'tasks33',x.id)
+}
+for(const h of S.history||[])if(h.total)add('q'+h.date,4,h.date,'Résultat du QCM · '+Math.round(100*h.score/h.total)+' %',h.title+' · '+h.score+'/'+h.total,'history');
+list=rows.sort((a,b)=>b.t-a.t);
+for(const x of list){
+if(first&&x.t<state.start&&x.id!=='v'+APP_RELEASE&&x.k!==3&&state.seen[x.id]===undefined)state.seen[x.id]=x.t;
+x.read=!!state.seen[x.id];
+if(!first&&!x.read&&!state.sent[x.id]&&x.k===3&&state.browser&&window.Notification?.permission==='granted'&&!(state.pref[6]&&(now.getHours()>=21||now.getHours()<8))){
+try{new Notification('APS Study',{body:x.title,tag:x.id});state.sent[x.id]=x.t}catch{state.browser=false}}
+}
+for(const map of [state.seen,state.sent])for(const k in map)if(map[k]<cut)delete map[k];
+first=false;if(prev!==JSON.stringify(state))save();badge()
+}
+function draw(){
+const n=list.filter(x=>!x.read).length;
+let html='<div class="r"><strong>'+(mode===2?'Préférences':'Notifications')+'</strong><button data-a="settings">'+(mode===2?'Retour':'Réglages')+'</button><button aria-label="Fermer" data-a="close">✕</button></div>';
+if(mode===2){
+html+='<p>Sur cet appareil · '+esc(cloudUser.email||'Mon compte')+'</p>'+labels.map((t,i)=>'<label class="item"><span>'+t+'</span><input type="checkbox" data-i="'+i+'" '+(state.pref[i]?'checked':'')+'></label>').join('')+'<p>Le mode silencieux concerne les alertes du navigateur. Les notifications restent visibles dans la cloche.</p>';
+if(window.Notification&&Notification.permission!=='denied')html+='<button data-a="browser">'+(state.browser?'Désactiver':'Activer')+' les rappels du navigateur</button>';
+html+='<small>Les rappels nécessitent une page active et un navigateur compatible. Aucun envoi après fermeture.</small>'
+}else{
+html+='<div class="r tabs46"><button data-a="all" class="'+(!mode?'sel':'')+'">Toutes</button><button data-a="new" class="'+(mode?'sel':'')+'">Non lues ('+n+')</button></div>'+(n?'<button data-a="read">Tout marquer comme lu</button>':'');
+let group='';const now=new Date();
+list.forEach((x,i)=>{if(mode&&x.read)return;const d=new Date(x.t),day=a29ISO(d);
+if(day!==group){group=day;html+='<p>'+(day===a29ISO(now)?'Aujourd’hui':day===a29ISO(a29Add(now,-1))?'Hier':a29Fmt(d,{day:'numeric',month:'long'}))+'</p>'}
+html+='<button class="item '+(!x.read?'fresh':'')+'" data-a="item" data-id="'+esc(x.id)+'"><span>'+esc(x.title)+'<small>'+esc(x.body)+'</small></span><time>'+(x.k===0?'›':d.toTimeString().slice(0,5))+'</time></button>'});
+if(!group)html+='<p>'+(mode?'Tout est lu.':'Aucune notification.')+'</p>';html+='<small>Historique des 30 derniers jours · Ce compte</small>'
+}
+box.innerHTML=html+(storageOK?'':'<p>Stockage local indisponible. Les réglages sont temporaires.</p>')
+}
+box.onchange=e=>{if(owner!==cloudUser?.uid||!cloudReady)return;state.pref[e.target.dataset.i]=e.target.checked;save();tick();draw()};
+box.onclick=async e=>{
+const b=e.target.closest('button');if(!b||owner!==cloudUser?.uid||!cloudReady)return;
+const a=b.dataset.a;
+if(a==='close')return box.close();
+if(a==='settings')mode=mode===2?0:2;
+if(a==='all')mode=0;if(a==='new')mode=1;
+if(a==='browser'){const old=state;try{old.browser=!old.browser&&await Notification.requestPermission()==='granted';if(old!==state)return;if(old.browser)new Notification('APS Study',{body:'Rappels activés sur cet appareil.'})}catch{old.browser=false;alert('Ce navigateur ne permet pas les rappels sur cet appareil.')}if(old!==state)return}
+if(a==='read')for(const x of list)state.seen[x.id]=x.t;
+if(a==='item'){
+const x=list.find(y=>y.id===b.dataset.id);if(!x)return;state.seen[x.id]=x.t;save();tick();box.close();go(x.view);
+if(x.view==='agenda'){a29Choose(x.day);a30Show(x.target,x.day)}
+if(x.view==='tasks33'){const [i,j]=x.target.split('-').map(Number);v33Category(i);v32Task(i,j)}
+return}
+save();tick();draw()
+};
+function refresh(){try{tick()}catch{bell.hidden=true;box.close()}}
+new MutationObserver(refresh).observe(document.getElementById('app'),{childList:true});
+setInterval(refresh,15000);window.addEventListener('focus',refresh);refresh();
+return {open(){refresh();if(!bell.hidden){mode=0;draw();box.showModal()}}}
+})();
 </script></html>
