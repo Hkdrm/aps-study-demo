@@ -1,8 +1,8 @@
 // V53, supervision. Never copies remote progress into S or local progress.
 // Identity check only controls navigation; Firestore rules are the authorization boundary.
-import {supervisionSnapshot,restriction52} from './v52-policy.mjs?v=59';
-import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs?v=59';
-import * as studentView58 from './v53-student-view.mjs?v=59';
+import {supervisionSnapshot,restriction52} from './v52-policy.mjs?v=60';
+import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs?v=60';
+import * as studentView58 from './v53-student-view.mjs?v=60';
 const {projectStudent}=studentView58;
 const pedagogicalNotices57=studentView58.pedagogicalNotices57||(()=>[]);
 const HK_FINGERPRINT='7c477a93b45d63e4bf5496fca3321fa3fcc6b03b49c42d2ba9d6fb09746ee27e';
@@ -139,7 +139,12 @@ function bindHome55(host,m,mirror){
   return go(k);
  };
 }
-function ownHeader53(host){host.querySelector('.v33greeting h2')?.replaceChildren('Salam Karim !');const sw=document.createElement('div');sw.innerHTML=switch53('own');host.prepend(sw);bindSwitch55(host)}
+function ownHeader53(host){
+ const quote=host.querySelector('.v33quote')?.outerHTML||'';
+ host.innerHTML=switch53('own')+'<div class="v33greeting"><h2>Salam Karim !</h2><small>'+esc(new Date().toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</small></div>'+quote+'<section class="v33list"><button class="v33row" data-hk60="supervision">'+v33Icon('target','green')+'<span class="v33label"><strong>Supervision HK</strong><small>Suivi pédagogique et gestion</small></span><span class="v33chevron">›</span></button></section><h3>Gestion</h3><section class="v33list">'+[['agenda','calendar','blue','Agenda','Consulter et gérer mon agenda'],['tasks33','tasks','blue','Mes tâches','Accéder à mes tâches'],['bilan','formation','purple','Résultats','Consulter mes résultats'],['study','book','blue','Étudier et ressources','Accéder aux contenus pédagogiques'],['more','review','green','Plus','Notifications, compte et paramètres']].map(([v,i,c,t,d])=>'<button type="button" class="v33row" data-hk60="'+v+'">'+v33Icon(i,c)+'<span class="v33label"><strong>'+t+'</strong><small>'+d+'</small></span><span class="v33chevron">›</span></button>').join('')+'</section>';
+ bindSwitch55(host);
+ for(const b of host.querySelectorAll('[data-hk60]'))b.onclick=()=>{const v=b.dataset.hk60;if(v==='supervision')return supervision();go(v)};
+}
 function renderOwnOrStudent55(host){
  const quote=host.querySelector('.v33quote')?.outerHTML||'';
  const m=mirror53(S);
@@ -154,7 +159,7 @@ async function enhanceHKHome53(host,run){
  if(mirrorOwner55!==owner){mirrorOwner55=owner;ownHome53=false;remote55=null}
  if(ownHome53){mirrorMode55=false;ownHeader53(host);return}
  const target=readTarget(owner,...storage53());
- if(!target){mirrorMode55=false;ownHeader53(host);const b=document.createElement('button');b.className='v33row';b.textContent='Configurer la supervision de Youssef ›';b.onclick=()=>supervision();host.prepend(b);return}
+ if(!target){mirrorMode55=false;ownHeader53(host);return}
  mirrorMode55=true;remote55=null;host.classList.add('v53mirror');host.innerHTML=switch53('student')+'<p>Chargement de la progression synchronisée…</p>';bindSwitch55(host);
  try{
  const r=await cloud.loadSupervision(target);
