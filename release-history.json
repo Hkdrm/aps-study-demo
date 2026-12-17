@@ -1,5 +1,15 @@
 [
   {
+    "release": 58,
+    "date": "2026-12-18",
+    "origin": "HK",
+    "title": "Stabilité de l’interface",
+    "items": [
+      "Correction du chargement après mise à jour.",
+      "Indicateurs de progression et actualisation améliorés."
+    ]
+  },
+  {
     "release": 57,
     "date": "2026-12-17",
     "origin": "HK",
