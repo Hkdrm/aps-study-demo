@@ -30,7 +30,7 @@ function overview53(m){
 function renderSnapshot(root,snap,mirror){
  const fmt=at=>new Date(at).toLocaleString('fr-CH');
  const time=ms=>Math.ceil(ms/3600000)+' h';
- root.innerHTML=overview53(mirror)+examList54(mirror.events,mirror.grades,a29ISO(new Date()))+'<h3>Notes officielles</h3><section class="v33list">'+(mirror.grades.map(g=>'<div class="v33row"><span class="v33label"><strong>'+esc(g.title||('APS '+g.module))+'</strong><small>'+esc(g.date||'')+' · '+esc(g.grade||'')+(g.score!=null&&g.score!==''?' · '+esc(String(g.score)+' / '+String(g.max||'?')):'')+'</small></span></div>').join('')||'<p>Aucune note officielle enregistrée.</p>')+'</section><h3>Résultats et retards</h3><section class="v33grid"><div class="v33tile"><small>Tâches en retard</small><strong>'+snap.late.length+'</strong></div><div class="v33tile"><small>Critiques (48 h)</small><strong>'+snap.late.filter(r=>r.critical).length+'</strong></div><div class="v33tile"><small>QCM · 7 derniers jours</small><strong>'+snap.weeklySessions+'</strong></div><div class="v33tile"><small>Sessions enregistrées</small><strong>'+snap.sessions+'</strong></div></section><h3>Retards</h3><section class="v33list">'+(snap.late.map(r=>'<div class="v32task"><strong>'+esc(r.title)+'</strong><p>Depuis le '+esc(fmt(r.started))+' · '+(r.critical?'Critique':esc(time(r.remaining))+' restantes'+(r.planned?' · planifiée':' · à programmer'))+'</p></div>').join('')||'<p>Aucun retard issu des échéances enregistrées.</p>')+'</section><h3>Évolutions des tâches</h3><section class="v33list">'+(snap.history.slice(0,50).map(r=>'<div class="v32task"><strong>'+esc(r.title)+'</strong><p>'+esc(r.status)+' · '+esc(fmt(r.at))+(r.due?' · '+esc(r.due):'')+'</p></div>').join('')||'<p>Aucun historique de tâche.</p>')+'</section><small>Lecture seule. Les informations reflètent les dernières données synchronisées ; l’historique des modifications historiques provient de la progression. Le journal V52 ci-dessous est distinct.</small>';
+ root.innerHTML=overview53(mirror)+examList54(mirror.events,mirror.grades,a29ISO(new Date()))+'<h3>Résultats et retards</h3><section class="v33grid"><div class="v33tile"><small>Tâches en retard</small><strong>'+snap.late.length+'</strong></div><div class="v33tile"><small>Critiques (48 h)</small><strong>'+snap.late.filter(r=>r.critical).length+'</strong></div><div class="v33tile"><small>QCM · 7 derniers jours</small><strong>'+snap.weeklySessions+'</strong></div><div class="v33tile"><small>Sessions enregistrées</small><strong>'+snap.sessions+'</strong></div></section><h3>Retards</h3><section class="v33list">'+(snap.late.map(r=>'<div class="v32task"><strong>'+esc(r.title)+'</strong><p>Depuis le '+esc(fmt(r.started))+' · '+(r.critical?'Critique':esc(time(r.remaining))+' restantes'+(r.planned?' · planifiée':' · à programmer'))+'</p></div>').join('')||'<p>Aucun retard issu des échéances enregistrées.</p>')+'</section><h3>Évolutions des tâches</h3><section class="v33list">'+(snap.history.slice(0,50).map(r=>'<div class="v32task"><strong>'+esc(r.title)+'</strong><p>'+esc(r.status)+' · '+esc(fmt(r.at))+(r.due?' · '+esc(r.due):'')+'</p></div>').join('')||'<p>Aucun historique de tâche.</p>')+'</section><small>Lecture seule. Les informations reflètent les dernières données synchronisées ; l’historique des modifications historiques provient de la progression. Le journal V52 ci-dessous est distinct.</small>';
 }
 async function supervision(section=''){
  if(!await isHK())return;
@@ -105,38 +105,88 @@ more=function(){
  }).catch(()=>{});
 };
 
-const originalHome=home;
-let ownHome53=false,homeGeneration53=0;
+const originalHome=home, originalGo55=go;
+let ownHome53=false,homeGeneration53=0,mirrorOwner55='',remote55=null,mirrorMode55=false,mirrorTab55='official';
 function switch53(view){
  return '<section class="v53switch" aria-label="Sélection de la vue"><button type="button" id="v53ownhome" aria-pressed="'+(view==='own')+'">Mon espace HK</button><button type="button" id="v53studenthome" aria-pressed="'+(view==='student')+'">Vue Youssef</button></section>';
 }
-function ownHeader53(host){
- const greeting=host.querySelector('.v33greeting h2');if(greeting)greeting.textContent='Salam Karim !';
- const sw=document.createElement('div');sw.innerHTML=switch53('own');host.prepend(sw);
- host.querySelector('#v53studenthome').onclick=()=>{ownHome53=false;home()};
+function bindSwitch55(host){const a=host.querySelector('#v53ownhome'),b=host.querySelector('#v53studenthome');
+ if(a)a.onclick=()=>{ownHome53=true;mirrorMode55=false;remote55=null;originalGo55('home')};
+ if(b)b.onclick=()=>{ownHome53=false;originalGo55('home')};
+}
+function action55(k,label,icon,color,sub,extra=''){
+ return '<button class="v33row" data-h55="'+k+'">'+v33Icon(icon,color)+'<span class="v33label"><strong>'+esc(label)+'</strong><small>'+esc(sub)+'</small></span>'+extra+'<span class="v33chevron" aria-hidden="true">›</span></button>';
+}
+function homeMarkup55(m,quote,who,mirror){
+ const today=a29ISO(new Date()),[label,color]=ai51(today,m.coaching,m.aiDone,m.ai.length),next=m.next,delta=next?gap51(next.date,today):0,counts=[['current','calendar','green','Aujourd’hui'],['late','target','orange','À rattraper'],['missing','book','blue','Manquants']];
+ const d=m.formation,fields=['name','school','dates','schedule','program','objectives','documents','evaluation'],count=fields.filter(k=>k==='school'?d.school&&d.location:k==='dates'?d.start&&d.end:!!String(d[k]||'').trim()).length;
+ const total=m.groups.reduce((a,g)=>a+g.total,0),done=m.groups.reduce((a,g)=>a+g.done,0),cards=[['tasks','blue','Mes tâches',done+'/'+total+' terminées','tasks33'],['target','green','Mes objectifs','Ma journée','goals33'],['sun','orange','Vacances',m.vacation.start?'Dates renseignées':'À organiser','vacances'],['review','purple','Mon bilan','Cette semaine','review33']];
+ const rows=priorities51(m.priorities,today);
+ return '<div class="v33greeting"><h2>Salam '+esc(who)+' !</h2><small>'+esc(new Date().toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(mirror?' · Lecture seule':'')+'</small></div>'+quote+'<section class="v33list v43ia"><button class="v33row" data-h55="ai">'+v33Icon('sparkles','purple')+'<span class="v33label"><strong>Intelligence artificielle</strong><small>'+m.aiDone+'/'+m.ai.length+' apprentissages terminés</small><small class="tag51 '+esc(color)+'">'+esc(label)+'</small><span class="v43bar"><i style="width:'+Math.round(100*m.aiDone/Math.max(1,m.ai.length))+'%"></i></span></span><span class="v33chevron">›</span></button></section><div class="v43counts">'+counts.map(([k,i,c,l])=>'<button data-h55="'+k+'">'+v33Icon(i,c)+'<strong>'+m[k].length+'</strong><small>'+l+'</small></button>').join('')+'</div><section class="v33list focus51"><div class="head51"><strong>Mes priorités</strong><button class="v33link" data-h55="tasks33">Toutes les tâches ›</button></div>'+rows.map((r,i)=>{const n=r.delta,l=n===null?'En cours':n===0?'Aujourd’hui':n<0?'J+'+(-n):'J-'+n;return '<button class="row51" data-h55="priority" data-i="'+i+'"><span>'+esc(r.title)+(r.family?' · '+esc(r.family):'')+'</span><b class="tag51 '+(n<0?'late':n===1?'soon':'')+'">'+l+'</b></button>'}).join('')+'</section><section class="v33list">'+action55('formation','Préparer ma formation','formation','purple',count===8?'Dossier renseigné':(8-count)+' informations à renseigner')+action55('next','Prochaine échéance','calendar','blue',next?next.title+' · '+next.date.split('-').reverse().slice(0,2).join('/'):'Aucune échéance',next?'<small>J-'+delta+'</small>':'')+'</section><div class="v33grid">'+cards.map(([i,c,t,b,v])=>'<button class="v33tile" data-h55="'+v+'">'+v33Icon(i,c)+'<strong>'+esc(t)+'</strong><small>'+esc(b)+'</small></button>').join('')+'</div><dialog id="v43dialog" aria-label="Résumé"></dialog>';
+}
+function bindHome55(host,m,mirror){
+ const priorities=priorities51(m.priorities,a29ISO(new Date()));
+ for(const b of host.querySelectorAll('[data-h55]'))b.onclick=()=>{
+  const k=b.dataset.h55;
+  if(mirror){if(k==='priority'||k==='ai'||['current','late','missing'].includes(k))return mirrorPage55(k==='ai'?'digital33':k==='priority'?'tasks33':k);
+   return mirrorPage55(k==='next'?'agenda':k)}
+  if(k==='ai')return v43OpenCategory(8);
+  if(['current','late','missing'].includes(k))return v43Popup(k);
+  if(k==='next')return v43Next();
+  if(k==='priority'){const r=priorities[Number(b.dataset.i)];if(r?.i!==undefined)return v43OpenCategory(r.i,r.j);const x=m.events.find(x=>x.data.title===r?.title);if(x)return open47(x.id);return go('tasks33')}
+  return go(k);
+ };
+}
+function ownHeader53(host){host.querySelector('.v33greeting h2')?.replaceChildren('Salam Karim !');const sw=document.createElement('div');sw.innerHTML=switch53('own');host.prepend(sw);bindSwitch55(host)}
+function renderOwnOrStudent55(host){
+ const quote=host.querySelector('.v33quote')?.outerHTML||'';
+ const m=mirror53(S);
+ host.classList.add('v43home');host.innerHTML=homeMarkup55(m,quote,'Youssef',false);bindHome55(host,m,false);
 }
 async function enhanceHKHome53(host,run){
- if(!host||!await isHK()||run!==homeGeneration53||!host.isConnected||currentView!=='home')return;
+ if(!host)return;
+ const quote=host.querySelector('.v33quote')?.outerHTML||'';
+ if(!await isHK()){mirrorMode55=false;remote55=null;return}
+ if(run!==homeGeneration53||!host.isConnected||currentView!=='home')return;
  const owner=cloudUser.uid;
- if(ownHome53){ownHeader53(host);return}
+ if(mirrorOwner55!==owner){mirrorOwner55=owner;ownHome53=false;remote55=null}
+ if(ownHome53){mirrorMode55=false;ownHeader53(host);return}
  const target=readTarget(owner,...storage53());
- const greeting=host.querySelector('.v33greeting h2');if(greeting)greeting.textContent='Salam Karim !';
- if(!target){const b=document.createElement('button');b.className='v33row';b.textContent='Configurer la supervision de Youssef ›';b.onclick=()=>supervision();host.prepend(b);return}
- const loading=document.createElement('section');loading.className='v33list';loading.textContent='Chargement de l’accueil de Youssef…';host.prepend(loading);
+ if(!target){mirrorMode55=false;ownHeader53(host);const b=document.createElement('button');b.className='v33row';b.textContent='Configurer la supervision de Youssef ›';b.onclick=()=>supervision();host.prepend(b);return}
+ mirrorMode55=true;remote55=null;host.classList.add('v53mirror');host.innerHTML=switch53('student')+'<p>Chargement de la progression synchronisée…</p>';bindSwitch55(host);
  try{
-  const remote=await cloud.loadSupervision(target);
-  if(run!==homeGeneration53||!host.isConnected||currentView!=='home'||cloudUser?.uid!==owner||!await isHK())return;
-  rememberTarget(owner,target,...storage53());
-  if(!remote.progress){loading.textContent='Aucune progression de Youssef enregistrée.';return}
-  const m=mirror53(remote.progress),snap=supervisionSnapshot(remote.progress,Date.now(),titleFor,[{...a42ResourceTask,at:'2026-12-15T00:00:00Z',rev:'baseline'}]),priorities=priorities51(m.priorities,a29ISO(new Date()));
-  const quote=host.querySelector('.v33quote')?.outerHTML||'';
-  host.classList.add('v53mirror');
-  host.innerHTML=switch53('student')+'<div class="v33greeting"><h2>Youssef</h2><small>Vue de supervision HK · lecture seule</small></div>'+quote+'<section class="v33list" id="v53homeia"><button type="button" class="v33link" id="v53homeaidetail">Détail du parcours ›</button>'+aiMarkup53(m)+'</section><div class="v43counts"><button class="v53detail"><strong>'+m.current.length+'</strong><small>Aujourd’hui</small></button><button class="v53detail"><strong>'+m.late.length+'</strong><small>À rattraper</small></button><button class="v53detail"><strong>'+m.missing.length+'</strong><small>Manquants</small></button></div><section class="v33list"><div class="head51"><strong>Ses priorités</strong><button class="v33link" id="v53all">Tout le suivi ›</button></div>'+items53(priorities)+'</section><section class="v33list"><div class="v32task"><strong>Prochaine échéance</strong><p>'+esc(m.next?m.next.title+' · '+m.next.date:'Aucune échéance')+'</p></div></section><div class="v33grid"><button class="v33tile v53detail"><small>QCM · 7 jours</small><strong>'+snap.weeklySessions+'</strong></button><button class="v33tile v53detail"><small>Sessions enregistrées</small><strong>'+snap.sessions+'</strong></button></div><button class="primary" id="v53refreshhome">Actualiser</button>';
-  host.querySelector('#v53homeaidetail').onclick=()=>supervision('ai');host.querySelector('#v53all').onclick=()=>supervision();
-  for(const b of host.querySelectorAll('.v53detail'))b.onclick=()=>supervision();
-  host.querySelector('#v53refreshhome').onclick=()=>home();
-  host.querySelector('#v53ownhome').onclick=()=>{ownHome53=true;home()};
- }catch{if(run===homeGeneration53&&host.isConnected&&cloudUser?.uid===owner){loading.textContent='Impossible d’actualiser la progression de Youssef. ';const b=document.createElement('button');b.className='v33link';b.textContent='Ouvrir la supervision ›';b.onclick=()=>supervision();loading.append(b)}}
+ const r=await cloud.loadSupervision(target);
+ if(run!==homeGeneration53||!host.isConnected||currentView!=='home'||cloudUser?.uid!==owner||!await isHK())return;
+ if(!r.progress){host.innerHTML=switch53('student')+'<p>Aucune progression synchronisée.</p>';bindSwitch55(host);return}
+ rememberTarget(owner,target,...storage53());remote55=r.progress;
+ const m=mirror53(remote55);host.innerHTML=switch53('student')+homeMarkup55(m,quote,'Youssef',true);bindSwitch55(host);bindHome55(host,m,true);
+ }catch{if(run===homeGeneration53&&host.isConnected&&cloudUser?.uid===owner){host.innerHTML=switch53('student')+'<p>Impossible de charger la progression de Youssef.</p><button id="refresh55">Réessayer</button>';bindSwitch55(host);host.querySelector('#refresh55').onclick=()=>home()}}
 }
-home=function(){const result=originalHome();const run=++homeGeneration53;enhanceHKHome53(document.querySelector('#app .v33dashboard'),run).catch(()=>{});return result};
-if(currentView==='home'&&cloudReady){const run=++homeGeneration53;enhanceHKHome53(document.querySelector('#app .v33dashboard'),run).catch(()=>{})}
+function mirrorPage55(view,refresh=true){
+ if(!mirrorMode55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized){mirrorMode55=false;remote55=null;return originalGo55('home')}
+ if(view==='home')return originalGo55('home');
+ const app=document.getElementById('app');if(!app)return;
+ const title={agenda:'Agenda',bilan:'Résultats',tasks33:'Mes tâches',digital33:'Intelligence artificielle',formation:'Ma formation',goals33:'Mes objectifs',vacances:'Vacances',review33:'Mon bilan',current:'Aujourd’hui',late:'À rattraper',missing:'Manquants',study:'Étudier',more:'Plus'}[view]||'Suivi';
+ currentView='mirror55:'+view;navUpdate(['agenda','bilan','study','more'].includes(view)?view:'home');
+ app.innerHTML='<div class="v33wrap v33dashboard v53mirror">'+switch53('student')+'<small>Youssef · Lecture seule</small><div id="mirror55page"></div></div>';bindSwitch55(app);
+ const body=app.querySelector('#mirror55page');
+ if(refresh){const owner=mirrorOwner55,target=readTarget(owner,...storage53());if(target)cloud.loadSupervision(target).then(async r=>{if(r.progress&&mirrorMode55&&cloudUser?.uid===owner&&currentView==='mirror55:'+view&&body.isConnected&&await isHK()){remote55=r.progress;mirrorPage55(view,false)}}).catch(()=>{})}
+ if(!remote55){body.textContent='Progression indisponible. Retour à l’accueil pour actualiser.';return}
+ const m=mirror53(remote55);
+ if(view==='bilan'){body.innerHTML=resultsBody55(m.events,m.grades,remote55,mirrorTab55,false);for(const b of body.querySelectorAll('[data-results55]'))b.onclick=()=>{mirrorTab55=b.dataset.results55;mirrorPage55('bilan',false)};return}
+ let content='';
+ if(view==='agenda'){const groups={};for(const x of m.events.slice().sort((a,b)=>String(a.data.date).localeCompare(String(b.data.date)))){const d=x.data;if(!d.date||d.status==='Annulé')continue;(groups[d.date.slice(0,7)]??=[]).push(d)}content=Object.entries(groups).map(([month,items])=>'<details class="v33list" '+(month===a29ISO(new Date()).slice(0,7)?'open':'')+'><summary>'+esc(month)+'</summary>'+items.map(d=>'<div class="v33row"><span class="v33label"><strong>'+esc(d.title)+'</strong><small>'+esc(date55(d.date)+' · '+(d.time||'Journée')+' · '+d.kind)+'</small></span></div>').join('')+'</details>').join('')}
+ else if(view==='tasks33')content=m.groups.map(g=>'<details class="v33list"><summary>'+esc(g.title)+' · '+g.done+'/'+g.total+'</summary>'+items53(g.tasks)+'</details>').join('')+'<h3>Tâches de l’agenda</h3><section class="v33list">'+items53(m.priorities.filter(x=>x.i===undefined))+'</section>';
+ else if(view==='digital33')content='<section class="v33list">'+aiMarkup53(m,true)+'</section>';
+ else if(['current','late','missing'].includes(view))content='<section class="v33list">'+items53(m[view])+'</section>';
+ else if(view==='formation'){const f=m.formation;content='<section class="v33list">'+[['name','Formation'],['school','Établissement'],['location','Lieu'],['start','Début'],['end','Fin'],['schedule','Horaires'],['program','Programme'],['objectives','Objectifs'],['documents','Documents'],['evaluation','Évaluation']].map(([k,l])=>'<div class="v33row"><span class="v33label"><strong>'+l+'</strong><small>'+esc(f[k]||'À renseigner')+'</small></span></div>').join('')+'</section>'}
+ else if(view==='goals33')content='<section class="v33list"><p>Objectif quotidien : '+esc(m.goal.goal||45)+' min de QCM</p>'+Object.entries(m.weeklyGoals).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>'<p>'+esc(k)+' · '+v+' min</p>').join('')+'</section>';
+ else if(view==='vacances')content='<section class="v33list"><p>'+esc(m.vacation.start||'Dates à renseigner')+' — '+esc(m.vacation.end||'')+'</p></section>';
+ else if(view==='study'||view==='review33')content=resultsBody55(m.events,m.grades,remote55,'practice',false);
+ else if(view==='more')content='<button id="supervision55" class="v33row">Supervision HK ›</button>';
+ body.innerHTML='<h2>'+esc(title)+'</h2>'+content;
+ const sup=body.querySelector('#supervision55');if(sup)sup.onclick=()=>{mirrorMode55=false;supervision()};
+}
+home=function(){const result=originalHome(),host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){renderOwnOrStudent55(host);enhanceHKHome53(host,run).catch(()=>{})}return result};
+go=function(view,...args){if(mirrorMode55&&cloudUser?.uid===mirrorOwner55&&view!=='home')return mirrorPage55(view);return originalGo55(view,...args)};
+if(currentView==='home'&&cloudReady){const host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){renderOwnOrStudent55(host);enhanceHKHome53(host,run).catch(()=>{})}}
