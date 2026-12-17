@@ -21,13 +21,13 @@ export function projectStudent(progress,groups,lessons,today,baseline=[],occurs=
  }
  const tasks=groups.flatMap((g,i)=>g[2].map((line,j)=>{
   const d=data(i+'-'+j),status=state(i,j);
-  return {i,j,title:line.split('|')[0],status,due:d.due||'',ai:i===8,at:byId.get(i+'-'+j)?.at||''};
+  return {i,j,title:line.split('|')[0],status,due:d.due||'',ai:i===8,comment:d.comment||'',at:byId.get(i+'-'+j)?.at||'',timing:taskTiming61(records.timing49,'c:'+i+'-'+j,(records.coaching||[]).filter(r=>r.id===i+'-'+j))};
  }));
  const ai=tasks.filter(x=>x.ai),aiDone=ai.filter(x=>x.status==='done').length;
  const skills=lessons.map((lesson,i)=>{
    const practice=typeof data('lesson35-'+i).practice==='string'&&!!data('lesson35-'+i).practice.trim();
    const mastered=[0,1].filter(j=>(Number(data('skill35-'+i+'-'+j).stage)||0)>=5).length;
-   return {title:lesson[0],practice,mastered,status:mastered===2?'Consolidée':practice?'En consolidation':'À découvrir'};
+   return {title:lesson[0],practice,practiceText:practice?data('lesson35-'+i).practice:'',practiceAt:byId.get('lesson35-'+i)?.at||'',mastered,status:mastered===2?'Consolidée':practice?'En consolidation':'À découvrir'};
  });
  const raw=Array.isArray(records.events)?records.events:[],events=latestRows(raw);
  for(const x of baseline){
@@ -51,9 +51,9 @@ export function projectStudent(progress,groups,lessons,today,baseline=[],occurs=
  const priorities=tasks.filter(t=>!['na','unknown'].includes(t.status)).map(t=>({...t,group:t.status==='done'?6:t.due&&t.due<today?0:t.due===today?1:t.status==='blocked'?2:t.status==='confirm'?3:t.due?4:5,rank:t.status==='doing'?0:t.ai?1:2,family:''}));
  for(const x of events){const d=x.data;if(!d.title||!(d.planSource||d.resourceTask||d.task47||d.kind==='Rapport / travail à rendre')||d.status==='Annulé')continue;
   const due=d.request47?d.deadline48||d.date:d.endDate||d.date||'',status=d.status==='Terminé'?'done':'todo';
-  priorities.push({title:d.title,due,status,group:status==='done'?6:due<today&&due?0:due===today?1:due?4:5,rank:2,ai:false,family:['Karim','Parents'].includes(d.request47)?d.request47:''});
+  priorities.push({title:d.title,due,status,comment:d.comment47||'',description:d.description||'',timing:taskTiming61(records.timing49,'e:'+x.id,(records.events||[]).filter(r=>r.id===x.id).map(r=>({...r,data:{...r.data,status:r.data?.status==='Terminé'?'done':r.data?.status}}))),group:status==='done'?6:due<today&&due?0:due===today?1:due?4:5,rank:2,ai:false,family:['Karim','Parents'].includes(d.request47)?d.request47:''});
  }
- return {ai,aiDone,skills,experiences:skills.filter(x=>x.practice).length,mastered:skills.filter(x=>x.mastered===2).length,current,late,missing,next,priorities,groups:groups.map((g,i)=>({title:g[0],total:g[2].length,tasks:tasks.filter(x=>x.i===i),done:tasks.filter(x=>x.i===i&&x.status==='done').length})),events,grades:grades.map(x=>({...x.data,recordId:x.id})),formation,modules:modules.map(x=>({id:x.id,name:x.data.name})), vacation:data('vacation'), goal:data('goal'),weeklyGoals:data('weekly-goals'),coaching:records.coaching||[]};
+ return {ai,aiDone,skills,experiences:skills.filter(x=>x.practice).length,mastered:skills.filter(x=>x.mastered===2).length,current,late,missing,next,priorities,groups:groups.map((g,i)=>({title:g[0],total:g[2].length,tasks:tasks.filter(x=>x.i===i),done:tasks.filter(x=>x.i===i&&x.status==='done').length})),events,grades:grades.map(x=>({...x.data,recordId:x.id})),formation,modules:modules.map(x=>({id:x.id,name:x.data.name})), vacation:data('vacation'), goal:data('goal'),weeklyGoals:data('weekly-goals'),coaching:records.coaching||[],history:Array.isArray(progress?.history)?progress.history:[],qcmTimeByDay:progress?.qcmTimeByDay||{}};
 }
 
 // Calculated from synchronized school records only, not device notification state.
@@ -71,4 +71,12 @@ export function pedagogicalNotices57(model,progress,today,examRows=[]){
  for(const x of model.events){const d=x.data;if(x.at?.slice(0,10)>=since&&d.status==='Terminé'&&(d.task47||d.planSource||d.resourceTask||d.kind==='Rapport / travail à rendre'))add('event:'+x.id,'Tâche terminée',d.title,'agenda',false,x.at.slice(0,10))}
  for(const q of (progress.history||[]).slice(-30))if(q.total>0&&String(q.date||'').slice(0,10)>=since)add('qcm:'+q.date,'Résultat du QCM',String(q.title||'Session')+' · '+q.score+'/'+q.total,'bilan',false,String(q.date).slice(0,10));
  return rows.sort((a,b)=>Number(b.priority)-Number(a.priority)||String(b.date).localeCompare(String(a.date)));
+}
+
+export function taskTiming61(records,key,history=[],now=Date.now()){
+ const timing=latestRows(records).filter(r=>r.data.key===key&&['view','start','pause'].includes(r.data.action)&&Number.isFinite(Date.parse(r.at))&&Date.parse(r.at)<=now).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+ let firstOpened=null,firstStarted=null,run=null,work=0,sessions=0,completed=null,done=false;const timeline=[];
+ for(const r of timing){const t=Date.parse(r.at),a=r.data.action;if(a==='view'){if(firstOpened===null){firstOpened=t;timeline.push({at:t,label:'Ouverture'})}}else if(a==='start'&&run===null){run=t;firstStarted??=t;timeline.push({at:t,label:'Démarrage du chronomètre'})}else if(a==='pause'&&run!==null&&t>=run){work+=t-run;sessions++;run=null;timeline.push({at:t,label:'Pause du chronomètre'})}}
+ for(const r of [...history].filter(r=>r&&Number.isFinite(Date.parse(r.at))&&Date.parse(r.at)<=now).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))){const t=Date.parse(r.at),status=r.deleted?'':r.data?.status;if(status==='done'&&!done){completed=t;timeline.push({at:t,label:'Tâche terminée'});done=true}else if(status!=='done'&&done){done=false;completed=null;timeline.push({at:t,label:'Tâche rouverte'})}}
+ return {ms:sessions?work:null,sessions,firstOpened,firstStarted,completed,activeSince:run,timeline:timeline.sort((a,b)=>a.at-b.at)};
 }
