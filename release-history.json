@@ -1,5 +1,15 @@
 [
   {
+    "release": 48,
+    "date": "2026-12-17",
+    "origin": "HK",
+    "title": "Tâches à programmer",
+    "items": [
+      "Karim ou Parents indiquent la date limite. Youssef choisit ensuite son créneau.",
+      "Les demandes sans créneau restent visibles dans À programmer."
+    ]
+  },
+  {
     "release": 47,
     "date": "2026-12-17",
     "origin": "HK",
