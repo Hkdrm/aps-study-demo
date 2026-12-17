@@ -3,21 +3,21 @@
     "release": 53,
     "date": "2026-12-17",
     "origin": "HK",
-    "title": "Supervision HK : identifiant mémorisé",
+    "title": "Améliorations de l’interface et du suivi",
     "items": [
-      "L’identifiant vérifié est mémorisé dans le navigateur pour le compte HK et la supervision s’actualise automatiquement à l’ouverture.",
-      "Le champ est masqué après vérification ; le bouton Modifier l’identifiant reste disponible."
+      "Navigation et préférences simplifiées.",
+      "Adaptation automatique au mode clair ou sombre.",
+      "Actualisation des indicateurs et de l’affichage."
     ]
   },
   {
     "release": 52,
     "date": "2026-12-17",
     "origin": "HK",
-    "title": "Régularisation des tâches et supervision HK",
+    "title": "Organisation et suivi des tâches",
     "items": [
-      "Rappel obligatoire des retards et créneau de régularisation dans le délai initial de 48 heures.",
-      "Restrictions d’accès progressives pour le compte étudiant ; les cours restent accessibles.",
-      "Supervision privée en lecture seule, journal séparé et dérogations temporaires justifiées."
+      "Gestion des échéances améliorée.",
+      "Améliorations de l’organisation et du suivi pédagogique."
     ]
   },
   {
