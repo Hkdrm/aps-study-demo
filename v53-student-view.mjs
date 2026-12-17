@@ -1,0 +1,58 @@
+// Read-only projection of the student dashboard. Never reads or writes global S.
+export function latestRows(records){
+ const map=new Map();
+ for(const r of Array.isArray(records)?records:[]){
+   if(!r||typeof r.id!=='string'||!r.data)continue;
+   const prev=map.get(r.id);
+   if(!prev||String(r.at)+String(r.rev)>String(prev.at)+String(prev.rev))map.set(r.id,r);
+ }
+ return [...map.values()].filter(r=>!r.deleted);
+}
+export function projectStudent(progress,groups,lessons,today,baseline=[],occurs=()=>false){
+ const records=progress?.v28Records||{},coaching=latestRows(records.coaching),byId=new Map(coaching.map(r=>[r.id,r]));
+ const data=id=>byId.get(id)?.data||{},formation=latestRows(records.formation).find(r=>r.id==='main')?.data||{},grades=latestRows(records.grades),modules=latestRows(records.modules);
+ function state(i,j){
+  const d=data(i+'-'+j),v=data('vacation');
+  if(d.status)return d.status;
+  if(i===3&&[[0,v.start&&v.end],[1,v.plans],[6,v.goals],[7,v.return]].some(([n,ok])=>j===n&&ok))return 'confirm';
+  if(i===5&&j===0&&formation.name&&formation.school&&formation.start&&formation.end)return 'confirm';
+  if(i===1&&j===0&&modules.length)return 'confirm';
+  if(i===2&&j<2)return grades.some(x=>String(x.data.module)===(j===0?'1':'3'))?'confirm':'waiting';
+  return 'todo';
+ }
+ const tasks=groups.flatMap((g,i)=>g[2].map((line,j)=>{
+  const d=data(i+'-'+j),status=state(i,j);
+  return {i,j,title:line.split('|')[0],status,due:d.due||'',ai:i===8,at:byId.get(i+'-'+j)?.at||''};
+ }));
+ const ai=tasks.filter(x=>x.ai),aiDone=ai.filter(x=>x.status==='done').length;
+ const skills=lessons.map((lesson,i)=>{
+   const practice=typeof data('lesson35-'+i).practice==='string'&&!!data('lesson35-'+i).practice.trim();
+   const mastered=[0,1].filter(j=>(Number(data('skill35-'+i+'-'+j).stage)||0)>=5).length;
+   return {title:lesson[0],practice,mastered,status:mastered===2?'Consolidée':practice?'En consolidation':'À découvrir'};
+ });
+ const raw=Array.isArray(records.events)?records.events:[],events=latestRows(raw);
+ for(const x of baseline){
+  const d=x.data;
+  if(!raw.some(y=>y.id===x.id)&&!events.some(y=>y.data.date===d.date&&y.data.kind===d.kind&&y.data.module===d.module&&(y.data.title===d.title||x.id.startsWith('official-2026-12-'))))events.push({id:x.id,data:{...d}});
+ }
+ const current=[],late=[],missing=[];
+ for(const x of events){
+  const d=x.data;if(!d.date||['Terminé','Annulé'].includes(d.status))continue;
+  const item={title:d.title,sub:d.time||'Horaire libre',date:d.date};
+  if(occurs(x,today))current.push(item);
+  else if(d.date<today&&(!d.endDate||d.endDate<today)&&!d.repeat&&(d.planSource||d.resourceTask))late.push(item);
+ }
+ for(const t of tasks){
+  if(!t.due||['done','na','waiting','unknown'].includes(t.status))continue;
+  if(t.due===today)current.push(t);else if(t.due<today)late.push(t);
+ }
+ if(events.some(x=>x.data.resourceTask&&!['Terminé','Annulé'].includes(x.data.status)))missing.push({title:'Calendrier officiel et planning des cours'});
+ for(const m of [2,4,5,6])missing.push({title:'Supports APS '+m});
+ const next=events.filter(x=>['Examen officiel','Rapport / travail à rendre','Examen blanc'].includes(x.data.kind)&&x.data.date>=today&&!['Annulé','Terminé'].includes(x.data.status)).sort((a,b)=>a.data.date.localeCompare(b.data.date))[0]?.data||null;
+ const priorities=tasks.map(t=>({...t,group:t.status==='done'?6:t.due&&t.due<today?0:t.due===today?1:t.status==='blocked'?2:t.status==='confirm'?3:t.due?4:5,rank:t.status==='doing'?0:t.ai?1:2,family:''}));
+ for(const x of events){const d=x.data;if(!d.title||!(d.planSource||d.resourceTask||d.task47||d.kind==='Rapport / travail à rendre')||d.status==='Annulé')continue;
+  const due=d.request47?d.deadline48||d.date:d.endDate||d.date||'',status=d.status==='Terminé'?'done':'todo';
+  priorities.push({title:d.title,due,status,group:status==='done'?6:due<today&&due?0:due===today?1:due?4:5,rank:2,ai:false,family:['Karim','Parents'].includes(d.request47)?d.request47:''});
+ }
+ return {ai,aiDone,skills,experiences:skills.filter(x=>x.practice).length,mastered:skills.filter(x=>x.mastered===2).length,current,late,missing,next,priorities,groups:groups.map((g,i)=>({title:g[0],total:g[2].length,tasks:tasks.filter(x=>x.i===i),done:tasks.filter(x=>x.i===i&&x.status==='done').length})),grades:grades.map(x=>x.data),coaching:records.coaching||[]};
+}
