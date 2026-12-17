@@ -1,8 +1,10 @@
 // V53, supervision. Never copies remote progress into S or local progress.
 // Identity check only controls navigation; Firestore rules are the authorization boundary.
-import {supervisionSnapshot,restriction52} from './v52-policy.mjs';
-import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs';
-import {projectStudent,pedagogicalNotices57} from './v53-student-view.mjs';
+import {supervisionSnapshot,restriction52} from './v52-policy.mjs?v=58';
+import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs?v=58';
+import * as studentView58 from './v53-student-view.mjs?v=58';
+const {projectStudent}=studentView58;
+const pedagogicalNotices57=studentView58.pedagogicalNotices57||(()=>[]);
 const HK_FINGERPRINT='7c477a93b45d63e4bf5496fca3321fa3fcc6b03b49c42d2ba9d6fb09746ee27e';
 const hex = bytes => Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
 async function isHK(){
@@ -122,7 +124,7 @@ function homeMarkup55(m,quote,who,mirror){
  const d=m.formation,fields=['name','school','dates','schedule','program','objectives','documents','evaluation'],count=fields.filter(k=>k==='school'?d.school&&d.location:k==='dates'?d.start&&d.end:!!String(d[k]||'').trim()).length;
  const total=m.groups.reduce((a,g)=>a+g.total,0),done=m.groups.reduce((a,g)=>a+g.done,0),cards=[['tasks','blue','Mes tâches',done+'/'+total+' terminées','tasks33'],['target','green','Mes objectifs','Ma journée','goals33'],['sun','orange','Vacances',m.vacation.start?'Dates renseignées':'À organiser','vacances'],['review','purple','Mon bilan','Cette semaine','review33']];
  const rows=priorities51(m.priorities,today);
- return '<div class="v33greeting"><h2>Salam '+esc(who)+' !</h2><small>'+esc(new Date().toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(mirror?' · Lecture seule':'')+'</small></div>'+quote+'<section class="v33list v43ia"><button class="v33row" data-h55="ai">'+v33Icon('sparkles','purple')+'<span class="v33label"><strong>Intelligence artificielle</strong><small>'+m.aiDone+'/'+m.ai.length+' apprentissages terminés</small><small class="tag51 '+esc(color)+'">'+esc(label)+'</small><span class="v43bar"><i style="width:'+Math.round(100*m.aiDone/Math.max(1,m.ai.length))+'%"></i></span></span><span class="v33chevron">›</span></button></section><div class="v43counts">'+counts.map(([k,i,c,l])=>'<button data-h55="'+k+'">'+v33Icon(i,c)+'<strong>'+m[k].length+'</strong><small>'+l+'</small></button>').join('')+'</div><section class="v33list focus51"><div class="head51"><strong>Mes priorités</strong><button class="v33link" data-h55="tasks33">Toutes les tâches ›</button></div>'+rows.map((r,i)=>{const n=r.delta,l=n===null?'En cours':n===0?'Aujourd’hui':n<0?'J+'+(-n):'J-'+n;return '<button class="row51" data-h55="priority" data-i="'+i+'"><span>'+esc(r.title)+(r.family?' · '+esc(r.family):'')+'</span><b class="tag51 '+(n<0?'late':n===1?'soon':'')+'">'+l+'</b></button>'}).join('')+'</section><section class="v33list">'+action55('formation','Ancienne rubrique : formation','formation','purple','Stage à organiser dans Étudier · '+(count===8?'dossier renseigné':(8-count)+' informations à renseigner'))+action55('next','Prochaine échéance','calendar','blue',next?next.title+' · '+next.date.split('-').reverse().slice(0,2).join('/'):'Aucune échéance',next?'<small>J-'+delta+'</small>':'')+'</section><div class="v33grid">'+cards.map(([i,c,t,b,v])=>'<button class="v33tile" data-h55="'+v+'">'+v33Icon(i,c)+'<strong>'+esc(t)+'</strong><small>'+esc(b)+'</small></button>').join('')+'</div><dialog id="v43dialog" aria-label="Résumé"></dialog>';
+ return '<div class="v33greeting"><h2>Salam '+esc(who)+' !</h2><small>'+esc(new Date().toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(mirror?' · Lecture seule':'')+'</small></div>'+quote+'<section class="v33list v43ia"><button class="v33row" data-h55="ai">'+v33Icon('sparkles','purple')+'<span class="v33label"><strong>Intelligence artificielle</strong><small>'+m.aiDone+'/'+m.ai.length+' apprentissages terminés</small><small class="tag51 '+esc(color)+'">'+esc(label)+'</small><span class="v43bar"><i style="width:'+Math.round(100*m.aiDone/Math.max(1,m.ai.length))+'%"></i></span></span><span class="v33chevron">›</span></button><div class="v33grid"><div class="v33tile"><small>Expériences réalisées</small><strong>'+m.experiences+'/'+m.skills.length+'</strong></div><div class="v33tile"><small>Compétences consolidées</small><strong>'+m.mastered+'/'+m.skills.length+'</strong></div></div></section><div class="v43counts">'+counts.map(([k,i,c,l])=>'<button data-h55="'+k+'">'+v33Icon(i,c)+'<strong>'+m[k].length+'</strong><small>'+l+'</small></button>').join('')+'</div><section class="v33list focus51"><div class="head51"><strong>Mes priorités</strong><button class="v33link" data-h55="tasks33">Toutes les tâches ›</button></div>'+rows.map((r,i)=>{const n=r.delta,l=n===null?'En cours':n===0?'Aujourd’hui':n<0?'J+'+(-n):'J-'+n;return '<button class="row51" data-h55="priority" data-i="'+i+'"><span>'+esc(r.title)+(r.family?' · '+esc(r.family):'')+'</span><b class="tag51 '+(n<0?'late':n===1?'soon':'')+'">'+l+'</b></button>'}).join('')+'</section><section class="v33list">'+action55('formation','Ancienne rubrique : formation','formation','purple','Stage à organiser dans Étudier · '+(count===8?'dossier renseigné':(8-count)+' informations à renseigner'))+action55('next','Prochaine échéance','calendar','blue',next?next.title+' · '+next.date.split('-').reverse().slice(0,2).join('/'):'Aucune échéance',next?'<small>J-'+delta+'</small>':'')+'</section><div class="v33grid">'+cards.map(([i,c,t,b,v])=>'<button class="v33tile" data-h55="'+v+'">'+v33Icon(i,c)+'<strong>'+esc(t)+'</strong><small>'+esc(b)+'</small></button>').join('')+'</div><dialog id="v43dialog" aria-label="Résumé"></dialog>';
 }
 function bindHome55(host,m,mirror){
  const priorities=priorities51(m.priorities,a29ISO(new Date()));
@@ -159,7 +161,7 @@ async function enhanceHKHome53(host,run){
  if(run!==homeGeneration53||!host.isConnected||currentView!=='home'||cloudUser?.uid!==owner||!await isHK())return;
  if(!r.progress){host.innerHTML=switch53('student')+'<p>Aucune progression synchronisée.</p>';bindSwitch55(host);return}
  rememberTarget(owner,target,...storage53());remote55=r.progress;
- const m=mirror53(remote55);badge57();host.innerHTML=switch53('student')+homeMarkup55(m,quote,'Youssef',true);bindSwitch55(host);bindHome55(host,m,true);
+ const m=mirror53(remote55);host.innerHTML=switch53('student')+homeMarkup55(m,quote,'Youssef',true)+'<section class="v33list"><button type="button" id="supervisor58" class="v33row">Supervision HK ›</button><button type="button" id="refresh58" class="v33row">Actualiser les données de Youssef</button><small>Dernière lecture synchronisée : '+esc(new Date().toLocaleString('fr-CH'))+'</small></section>';bindSwitch55(host);bindHome55(host,m,true);host.querySelector('#supervisor58').onclick=()=>{mirrorMode55=false;supervision()};host.querySelector('#refresh58').onclick=()=>home();try{badge57()}catch{}
  }catch{if(run===homeGeneration53&&host.isConnected&&cloudUser?.uid===owner){host.innerHTML=switch53('student')+'<p>Impossible de charger la progression de Youssef.</p><button id="refresh55">Réessayer</button>';bindSwitch55(host);host.querySelector('#refresh55').onclick=()=>home()}}
 }
 let mirrorDate57=new Date(),mirrorAgendaMode57='week',mirrorFilter57='all';
@@ -204,7 +206,7 @@ function mirrorPage55(view,refresh=true){
  const body=app.querySelector('#mirror55page');
  if(refresh){const owner=mirrorOwner55,target=readTarget(owner,...storage53());if(target)cloud.loadSupervision(target).then(async r=>{if(r.progress&&mirrorMode55&&cloudUser?.uid===owner&&currentView==='mirror55:'+view&&body.isConnected&&!body.querySelector('dialog[open]')&&await isHK()){remote55=r.progress;mirrorPage55(view,false)}}).catch(()=>{})}
  if(!remote55){body.textContent='Progression indisponible. Retour à l’accueil pour actualiser.';return}
- const m=mirror53(remote55);badge57();
+ const m=mirror53(remote55);try{badge57()}catch{}
  if(view==='agenda'){mirrorAgenda57(body,m);return}
  if(view==='bilan'){body.innerHTML=resultsBody55(m.events,m.grades,remote55,mirrorTab55,false);for(const b of body.querySelectorAll('[data-results55]'))b.onclick=()=>{mirrorTab55=b.dataset.results55;mirrorPage55('bilan',false)};return}
  let content='';
@@ -221,6 +223,6 @@ function mirrorPage55(view,refresh=true){
  for(const b of body.querySelectorAll('[data-more57]')){const page=b.dataset.page;if(['backup','releaseHistory39','flash','courses','aiHistory34'].includes(page)){b.disabled=true;continue}b.onclick=()=>{if(page==='notify')showNotices57();else mirrorPage55(page==='stats49'?'tasks33':page)}}
  const sup=body.querySelector('#supervision55');if(sup)sup.onclick=()=>{mirrorMode55=false;supervision()};
 }
-home=function(){const result=originalHome(),host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){renderOwnOrStudent55(host);enhanceHKHome53(host,run).catch(()=>{})}return result};
+home=function(){const result=originalHome(),host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){try{renderOwnOrStudent55(host)}catch{}enhanceHKHome53(host,run).catch(()=>{})}return result};
 go=function(view,...args){if(mirrorMode55&&cloudUser?.uid===mirrorOwner55&&view!=='home')return mirrorPage55(view);return originalGo55(view,...args)};
 if(currentView==='home'&&cloudReady){const host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){renderOwnOrStudent55(host);enhanceHKHome53(host,run).catch(()=>{})}}
