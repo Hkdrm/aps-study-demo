@@ -54,5 +54,5 @@ export function projectStudent(progress,groups,lessons,today,baseline=[],occurs=
   const due=d.request47?d.deadline48||d.date:d.endDate||d.date||'',status=d.status==='Terminé'?'done':'todo';
   priorities.push({title:d.title,due,status,group:status==='done'?6:due<today&&due?0:due===today?1:due?4:5,rank:2,ai:false,family:['Karim','Parents'].includes(d.request47)?d.request47:''});
  }
- return {ai,aiDone,skills,experiences:skills.filter(x=>x.practice).length,mastered:skills.filter(x=>x.mastered===2).length,current,late,missing,next,priorities,groups:groups.map((g,i)=>({title:g[0],total:g[2].length,tasks:tasks.filter(x=>x.i===i),done:tasks.filter(x=>x.i===i&&x.status==='done').length})),grades:grades.map(x=>x.data),coaching:records.coaching||[]};
+ return {ai,aiDone,skills,experiences:skills.filter(x=>x.practice).length,mastered:skills.filter(x=>x.mastered===2).length,current,late,missing,next,priorities,groups:groups.map((g,i)=>({title:g[0],total:g[2].length,tasks:tasks.filter(x=>x.i===i),done:tasks.filter(x=>x.i===i&&x.status==='done').length})),events,grades:grades.map(x=>x.data),coaching:records.coaching||[]};
 }
