@@ -1,6 +1,7 @@
-// V52, test branch. Never copies remote progress into S or local progress.
+// V53, supervision. Never copies remote progress into S or local progress.
 // Identity check only controls navigation; Firestore rules are the authorization boundary.
 import {supervisionSnapshot,restriction52} from './v52-policy.mjs';
+import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs';
 const HK_FINGERPRINT='7c477a93b45d63e4bf5496fca3321fa3fcc6b03b49c42d2ba9d6fb09746ee27e';
 const hex = bytes => Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
 async function isHK(){
@@ -9,8 +10,7 @@ async function isHK(){
   const hash=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id)));
   return cloudReady&&cloudAuthorized&&cloudUser?.uid===id&&hash===HK_FINGERPRINT;
 }
-const targetKey='aps-supervision-target-v52';
-function getTarget(){try{return sessionStorage.getItem(targetKey)||''}catch{return ''}}
+const storage53=()=>{let p,s;try{p=localStorage}catch{}try{s=sessionStorage}catch{}return [p,s]};
 function titleFor(id){const [i,j]=id.split('-').map(Number);return V32_GROUPS[i]?.[2]?.[j]?.split('|')[0]||null;}
 function renderSnapshot(root,snap){
  const fmt=at=>new Date(at).toLocaleString('fr-CH');
@@ -20,19 +20,25 @@ function renderSnapshot(root,snap){
 async function supervision(){
  if(!await isHK())return;
  const owner=cloudUser.uid;
- v33Shell('Supervision HK','<button class="v33link" id="v52back">‹ Retour</button><section class="panel"><form id="v52targetform"><label>Identifiant Firebase de Youssef<input id="v52target" required autocomplete="off" spellcheck="false" maxlength="128"></label><button class="primary">Actualiser</button></form><small>Accès individuel en lecture seule. L’identifiant est conservé uniquement pour cette session de navigateur.</small></section><div id="v52report" role="status"></div>');
+ v33Shell('Supervision HK','<button class="v33link" id="v52back">‹ Retour</button><section class="panel"><div id="v53remembered" hidden><div class="row" style="justify-content:space-between;align-items:center"><strong>Youssef</strong><button type="button" class="primary" id="v53refresh">Actualiser</button></div><small id="v53rememberednote"></small><button type="button" class="v33link" id="v53forget">Modifier l’identifiant</button></div><form id="v52targetform"><label>Identifiant Firebase de Youssef<input id="v52target" required autocomplete="off" spellcheck="false" maxlength="128"></label><button class="primary">Enregistrer et actualiser</button><small>À saisir une seule fois sur cet appareil. L’identité est vérifiée par Firebase avant enregistrement.</small></form></section><div id="v52report" role="status"></div>');
  const root=document.getElementById('v52report'), form=document.getElementById('v52targetform'), input=document.getElementById('v52target');
- document.getElementById('v52back').onclick=()=>go('more'); input.value=getTarget();
+ document.getElementById('v52back').onclick=()=>go('more');
+ const remembered=document.getElementById('v53remembered'),note=document.getElementById('v53rememberednote'),refresh=document.getElementById('v53refresh'),forget=document.getElementById('v53forget');
+ function showSaved(persistent){form.hidden=true;remembered.hidden=false;note.textContent=persistent?'Identifiant mémorisé sur cet appareil.':'Identifiant disponible pour cette session.'}
+ input.value=readTarget(owner,...storage53());
  let generation=0;
+ refresh.onclick=()=>fetchReport();
+ forget.onclick=()=>{generation++;forgetTarget(owner,...storage53());input.value='';remembered.hidden=true;form.hidden=false;root.textContent='';input.focus()};
+ if(input.value){form.hidden=true;remembered.hidden=false;note.textContent='Vérification de l’identifiant enregistré…'}
  async function fetchReport(){
    const n=++generation, target=input.value.trim();
-   if(!await isHK()||cloudUser?.uid!==owner||!root.isConnected)return;
+   if(!target||!await isHK()||cloudUser?.uid!==owner||!root.isConnected||n!==generation)return;
    root.textContent='Chargement…';
    try{
      const remote=await cloud.loadSupervision(target);
      if(n!==generation||!root.isConnected||!await isHK()||cloudUser?.uid!==owner)return;
+     const persisted=rememberTarget(owner,target,...storage53());showSaved(persisted);
      if(!remote.progress){root.textContent='Aucune progression enregistrée.';return}
-     try{sessionStorage.setItem(targetKey,target)}catch{}
      const snapshot=supervisionSnapshot(remote.progress,Date.now(),titleFor,[{...a42ResourceTask,at:'2026-12-15T00:00:00Z',rev:'baseline'}]);
      renderSnapshot(root,snapshot);
      const audited=await Promise.allSettled([cloud.loadAudit52(target),cloud.loadOverrides52(target)]);
