@@ -1,5 +1,15 @@
 [
   {
+    "release": 46,
+    "date": "2026-12-17",
+    "origin": "HK",
+    "title": "Centre de notifications",
+    "items": [
+      "Cloche, compteur et historique sur 30 jours pour les données du compte connecté.",
+      "Préférences et lectures conservées sur cet appareil. Rappels facultatifs dans les navigateurs compatibles avec la page active."
+    ]
+  },
+  {
     "release": 45,
     "date": "2026-12-17",
     "title": "Agenda de la semaine",
