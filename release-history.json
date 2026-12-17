@@ -1,5 +1,15 @@
 [
   {
+    "release": 49,
+    "date": "2026-12-17",
+    "origin": "HK",
+    "title": "Mon organisation",
+    "items": [
+      "Menu Plus réorganisé, statistiques par demandeur et bilan hebdomadaire.",
+      "Les ouvertures de tâches sont enregistrées sur le compte. Le chronomètre démarre manuellement et continue jusqu’à la pause ou la fin de la tâche."
+    ]
+  },
+  {
     "release": 48,
     "date": "2026-12-17",
     "origin": "HK",
