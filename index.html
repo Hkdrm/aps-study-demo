@@ -1450,7 +1450,7 @@ function gate(){v34Refresh();
 }
 function warmCloud(){
   if(cloud||cloudLoading)return;
-  cloudLoading=import('./firebase-sync.js?v=4-prod-2').then(m=>m.createSync({
+  cloudLoading=import('./firebase-sync.js?v=52-test').then(m=>m.createSync({
     apiKey:'AIzaSyA-WBiZuJsC_gSIJu8hwx_1P6OJ3W-aERc',
     authDomain:'aps-study-89baa.firebaseapp.com',projectId:'aps-study-89baa',
     storageBucket:'aps-study-89baa.firebasestorage.app',messagingSenderId:'726729584692',
@@ -2094,4 +2094,4 @@ new MutationObserver(refresh).observe(document.getElementById('app'),{childList:
 setInterval(refresh,15000);window.addEventListener('focus',refresh);refresh();
 return {open(){refresh();if(!bell.hidden){mode=0;draw();box.showModal()}}}
 })();
-</script></html>
+</script><script type="module" src="./v52-supervision.mjs"></script></html>
