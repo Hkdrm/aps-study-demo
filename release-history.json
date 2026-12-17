@@ -1,5 +1,16 @@
 [
   {
+    "release": 61,
+    "date": "2026-12-18",
+    "origin": "HK",
+    "title": "Présentation du suivi pédagogique",
+    "items": [
+      "Organisation des résultats et des statistiques.",
+      "Consultation détaillée des apprentissages et exercices.",
+      "Affichage des durées enregistrées."
+    ]
+  },
+  {
     "release": 60,
     "date": "2026-12-18",
     "origin": "HK",
