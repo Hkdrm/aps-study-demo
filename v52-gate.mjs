@@ -86,7 +86,7 @@ function renderPopup(p){
  if(!rows.length)return;
  dialog.replaceChildren();
  const heading=document.createElement('h2');heading.textContent=p.level===2?'Régularisation obligatoire':'Tâches à planifier';dialog.append(heading);
- const info=document.createElement('p');info.textContent=p.level===2?'Le délai initial de 48 h est dépassé. Termine les tâches pour retrouver les fonctions restreintes. Les cours restent accessibles.':'Choisis un créneau avant la limite initiale de 48 h pour retrouver l’accès normal. Les reports ne repoussent pas la limite.';dialog.append(info);
+ const info=document.createElement('p');info.textContent=p.level===2?'Le délai initial de 48 h est dépassé. Termine les tâches pour retrouver les fonctions restreintes. Les cours restent accessibles.':'Choisis un créneau avant la limite initiale de 48 h pour retrouver l’accès normal. Les reports ne repoussent pas la limite.';info.textContent+=' Les actions de suivi, reports et régularisations sont journalisés.';dialog.append(info);
  for(const row of rows){
    const form=document.createElement('form');const title=document.createElement('strong');title.textContent=row.title;form.append(title);
    const line=document.createElement('small');line.textContent='Limite : '+new Date(row.started+48*3600000).toLocaleString('fr-CH');form.append(line);
@@ -118,7 +118,7 @@ go=function(view,...args){
    if(!allowed(view,p.level)){record('blocked','',String(view));check(true);return}
    if(view!==currentView)record('view','',String(view));
  }
- const result=rawGo(view,...args);if(isStudent())queueMicrotask(()=>check());return result;
+ const result=rawGo(view,...args);if(isStudent()){if(view==='backup'){const app=document.getElementById('app');const note=document.createElement('p');note.textContent='Suivi pédagogique : les ouvertures, actions, reports et régularisations sont journalisés.';app?.append(note)}queueMicrotask(()=>check())}return result;
 };
 begin=function(...args){if(isStudent()&&policy().level){record('blocked','','qcm');check(true);return}return rawBegin(...args)};
 startOfficial=function(...args){if(isStudent()&&policy().level){record('blocked','','exam');check(true);return}return rawOfficial(...args)};
