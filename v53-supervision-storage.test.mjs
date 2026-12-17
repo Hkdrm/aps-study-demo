@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs';
+const mock=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
+const p=mock(),s=mock(),s2=mock(),id='fixtureStudent';
+s.setItem('aps-supervision-target-v52',id);assert.equal(readTarget('hk',p,s),id);
+assert.equal(rememberTarget('hk',id,p,s),true);
+assert.equal(readTarget('hk',p,s2),id);
+assert.equal(readTarget('other',p,s2),'');
+assert.equal(s.getItem('aps-supervision-target-v52'),null);
+assert.equal(rememberTarget('hk','bad/path',p,s),false);
+assert.equal(readTarget('hk',p,s2),id);
+forgetTarget('hk',p,s);assert.equal(readTarget('hk',p,s2),'');
+const blocked={getItem(){throw Error()},setItem(){throw Error()}};
+assert.equal(rememberTarget('hk',id,blocked,s),false);assert.equal(readTarget('hk',blocked,s),id);assert.equal(readTarget('hk',blocked,s2),'');
+console.log('11 assertions: migration, persistance, isolation, validation, oubli et repli session OK');
