@@ -1,5 +1,14 @@
 [
   {
+    "release": 60,
+    "date": "2026-12-18",
+    "origin": "HK",
+    "title": "Personnalisation de l’accueil",
+    "items": [
+      "Accueil adapté au profil et raccourcis de navigation simplifiés."
+    ]
+  },
+  {
     "release": 59,
     "date": "2026-12-18",
     "origin": "HK",
