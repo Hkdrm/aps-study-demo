@@ -1,5 +1,16 @@
 [
   {
+    "release": 47,
+    "date": "2026-12-17",
+    "origin": "HK",
+    "title": "Mes tâches et mes priorités",
+    "items": [
+      "Trois priorités sur l’accueil, tâches classées par échéance et onglet Terminées.",
+      "Commentaire obligatoire à la validation et motif en cas de blocage. Les informations préremplies restent à confirmer.",
+      "Agenda et tâches : choix du demandeur (Youssef, Karim ou Parents) et date limite obligatoire."
+    ]
+  },
+  {
     "release": 46,
     "date": "2026-12-17",
     "origin": "HK",
