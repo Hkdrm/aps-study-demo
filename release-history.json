@@ -1,5 +1,16 @@
 [
   {
+    "release": 55,
+    "date": "2026-12-17",
+    "origin": "HK",
+    "title": "Améliorations de l’interface et des résultats",
+    "items": [
+      "Présentation harmonisée de l’accueil.",
+      "Résultats reliés au calendrier annuel.",
+      "Modification simplifiée des notes existantes."
+    ]
+  },
+  {
     "release": 54,
     "date": "2026-12-17",
     "origin": "HK",
