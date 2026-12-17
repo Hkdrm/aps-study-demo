@@ -1,5 +1,15 @@
 [
   {
+    "release": 54,
+    "date": "2026-12-17",
+    "origin": "HK",
+    "title": "Améliorations des résultats",
+    "items": [
+      "Cohérence entre l’agenda et les résultats officiels.",
+      "Affichage des notes à renseigner."
+    ]
+  },
+  {
     "release": 53,
     "date": "2026-12-17",
     "origin": "HK",
