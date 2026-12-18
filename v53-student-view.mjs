@@ -13,10 +13,11 @@ export function projectStudent(progress,groups,lessons,today,baseline=[],occurs=
  const data=id=>byId.get(id)?.data||{},formation=latestRows(records.formation).find(r=>r.id==='main')?.data||{},grades=latestRows(records.grades),modules=latestRows(records.modules);
  function state(i,j){
   const d=data(i+'-'+j),v=data('vacation');
-  if(i===3&&[[0,v.start&&v.end],[1,v.plans],[6,v.goals],[7,v.return]].some(([n,ok])=>j===n&&ok))return 'done';
-  if(i===5&&j===0&&formation.name&&formation.school&&formation.start&&formation.end)return 'done';
-  if(i===1&&j===0&&modules.length)return 'done';
-  if(i===2&&j<2)return grades.some(x=>String(x.data.module)===(j===0?'1':'3'))?'done':'waiting';
+  if(d.status)return d.status;
+  if(i===3&&[[0,v.start&&v.end],[1,v.plans],[6,v.goals],[7,v.return]].some(([n,ok])=>j===n&&ok))return 'confirm';
+  if(i===5&&j===0&&formation.name&&formation.school&&formation.start&&formation.end)return 'confirm';
+  if(i===1&&j===0&&modules.length)return 'confirm';
+  if(i===2&&j<2)return grades.some(x=>String(x.data.module)===(j===0?'1':'3'))?'confirm':'waiting';
   return d.status||'todo';
  }
  const tasks=groups.flatMap((g,i)=>g[2].map((line,j)=>{
@@ -35,23 +36,25 @@ export function projectStudent(progress,groups,lessons,today,baseline=[],occurs=
   if(!raw.some(y=>y.id===x.id)&&!events.some(y=>y.data.date===d.date&&y.data.kind===d.kind&&y.data.module===d.module&&(y.data.title===d.title||x.id.startsWith('official-2026-12-'))))events.push({id:x.id,data:{...d}});
  }
  const current=[],late=[],missing=[];
+ const isTask=d=>!!(d.planSource||d.resourceTask||d.task47||d.request47||d.kind==='Rapport / travail à rendre');
+ const deadline=d=>d.request47?d.deadline48||d.date:d.endDate||d.date||'';
  for(const x of events){
   const d=x.data;if(!d.date||['Terminé','Annulé'].includes(d.status))continue;
-  const item={title:d.title,sub:d.time||'Horaire libre',date:d.date};
-  if(occurs(x,today))current.push(item);
-  else if(d.date<today&&(!d.endDate||d.endDate<today)&&!d.repeat&&(d.planSource||d.resourceTask))late.push(item);
+  const task=isTask(d),due=task?deadline(d):'',item={id:x.id,type:'event',title:d.title,sub:task?(d.pending48?'À programmer · ':'')+(due?'Échéance '+due.split('-').reverse().join('/'):'Sans échéance'):(d.time||'Horaire libre'),date:d.date,due};
+  if(task&&due&&due<today&&(!d.repeat||d.repeat==='none'))late.push(item);
+  else if(occurs(x,today)||task&&due===today)current.push(item);
  }
  for(const t of tasks){
   if(!t.due||['done','na','waiting','unknown'].includes(t.status))continue;
-  if(t.due===today)current.push(t);else if(t.due<today)late.push(t);
+  const item={...t,type:'task',sub:t.due.split('-').reverse().join('/')};if(t.due===today)current.push(item);else if(t.due<today)late.push(item);
  }
  if(events.some(x=>x.data.resourceTask&&!['Terminé','Annulé'].includes(x.data.status)))missing.push({title:'Calendrier officiel et planning des cours'});
  for(const m of [2,4,5,6])missing.push({title:'Supports APS '+m});
  const next=events.filter(x=>['Examen officiel','Rapport / travail à rendre','Examen blanc'].includes(x.data.kind)&&x.data.date>=today&&!['Annulé','Terminé'].includes(x.data.status)).sort((a,b)=>a.data.date.localeCompare(b.data.date))[0]?.data||null;
  const priorities=tasks.filter(t=>!['na','unknown'].includes(t.status)).map(t=>({...t,group:t.status==='done'?6:t.due&&t.due<today?0:t.due===today?1:t.status==='blocked'?2:t.status==='confirm'?3:t.due?4:5,rank:t.status==='doing'?0:t.ai?1:2,family:''}));
- for(const x of events){const d=x.data;if(!d.title||!(d.planSource||d.resourceTask||d.task47||d.kind==='Rapport / travail à rendre')||d.status==='Annulé')continue;
-  const due=d.request47?d.deadline48||d.date:d.endDate||d.date||'',status=d.status==='Terminé'?'done':'todo';
-  priorities.push({title:d.title,due,status,comment:d.comment47||'',description:d.description||'',timing:taskTiming61(records.timing49,'e:'+x.id,(records.events||[]).filter(r=>r.id===x.id).map(r=>({...r,data:{...r.data,status:r.data?.status==='Terminé'?'done':r.data?.status}}))),group:status==='done'?6:due<today&&due?0:due===today?1:due?4:5,rank:2,ai:false,family:['Karim','Parents'].includes(d.request47)?d.request47:''});
+ for(const x of events){const d=x.data;if(!d.title||!isTask(d)||d.status==='Annulé')continue;
+  const due=deadline(d),status=d.status==='Terminé'?'done':'todo';
+  priorities.push({id:x.id,type:'event',title:d.title,due,status,comment:d.comment47||'',description:d.description||'',timing:taskTiming61(records.timing49,'e:'+x.id,(records.events||[]).filter(r=>r.id===x.id).map(r=>({...r,data:{...r.data,status:r.data?.status==='Terminé'?'done':r.data?.status}}))),group:status==='done'?6:due<today&&due?0:due===today?1:due?4:5,rank:2,ai:false,family:['Karim','Parents'].includes(d.request47)?d.request47:''});
  }
  return {ai,aiDone,skills,experiences:skills.filter(x=>x.practice).length,mastered:skills.filter(x=>x.mastered===2).length,current,late,missing,next,priorities,groups:groups.map((g,i)=>({title:g[0],total:g[2].length,tasks:tasks.filter(x=>x.i===i),done:tasks.filter(x=>x.i===i&&x.status==='done').length})),events,grades:grades.map(x=>({...x.data,recordId:x.id})),formation,modules:modules.map(x=>({id:x.id,name:x.data.name})), vacation:data('vacation'), goal:data('goal'),weeklyGoals:data('weekly-goals'),coaching:records.coaching||[],history:Array.isArray(progress?.history)?progress.history:[],qcmTimeByDay:progress?.qcmTimeByDay||{}};
 }
