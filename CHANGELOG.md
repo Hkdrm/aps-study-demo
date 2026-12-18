@@ -1,43 +1,197 @@
 # Historique
 
+## V71 — 2026-12-18 — HK
+**Attribution de tâches et supervision familiale**
+- Création de tâches depuis Accueil, Tâches et Agenda, avec cinq catégories et échéance facultative.
+- Lecture et attribution autorisées pour les superviseurs désignés ; notes et historique protégés.
+- Tâches reçues dans l’espace étudiant, notification dans la cloche, planification et compte rendu.
+- Aucune suppression ni réinitialisation des données existantes.
+- Récupération manuelle des anciennes demandes du compte superviseur non retrouvées chez l’étudiant, sans duplication automatique.
+
+## V70 — 2026-12-18 — HK
+**Nouveau parcours Intelligence artificielle**
+- Huit modules en cartes, cinq notions par module, navigation Précédent/Suivant et exemples de prompts.
+- 240 situations de QCM : 10 questions par module, validation à 80 %, corrections et notions à revoir.
+- Examen final de 25 questions, historique des tentatives, modes étudiant et essai HK sans écriture sur le profil étudiant.
+- Conservation des anciennes expériences et données existantes.
+
+## V69 — 2026-12-18 — HK
+**Visibilité des tâches et accueil**
+- Tâches personnelles et demandes anciennes visibles dans les catégories et l’agenda.
+- Échéances et tâches à programmer incluses dans les compteurs du jour et du retard ; accès direct depuis l’accueil.
+- Aucune création, suppression ou modification des enregistrements existants.
+- Cloche de notifications rétablie dans la supervision HK.
+- Bouton d’information compact et carrousel des tâches ouvertes, automatique et manuel.
+
+## V68 — 2026-12-18 — HK
+**QCM identiques et mode essai**
+- Même catalogue et mêmes écrans QCM pour les chapitres et PDF APS1/APS3.
+- QCM libre, révision express, parcours et examens blancs accessibles en mode essai HK.
+- Réponses, résultats, temps et rotation des questions d’essai non sauvegardés ; historique étudiant inchangé.
+
+## V67 — 2026-12-18 — HK
+**Informations simplifiées et assistant IA**
+- Bouton d’information discret et explications courtes, sans prénom.
+- Assistant ChatGPT accessible aussi en supervision, avec contexte de la page et historique propre au compte.
+- Restrictions, données et historique existants conservés.
+
+## V66 — 2026-12-18 — HK
+**Accueil compact et journal d’activité**
+- Accueil optimisé pour l’iPhone, détails sur demande.
+- Supervision HK centrée sur le journal d’activité et ses filtres.
+- Conservation des droits, dérogations et données existantes.
+
+## V65 — 2026-12-18 — HK
+**Tâches et navigation**
+- Fenêtres de retard compactes avec informations à la demande.
+- Accès direct aux tâches et grille adaptative par catégorie.
+- Tâches de l’agenda et navigation horizontale harmonisées.
+
+## V64 — 2026-12-18 — HK
+**Suivi pédagogique et résultats**
+- Interface et navigation harmonisées.
+- Organisation chronologique des résultats.
+- Amélioration de la consultation.
+
+## V63 — 2026-12-18 — HK
+**Navigation et accès**
+- Accès inter-appareils amélioré.
+- Consultation des rubriques de révision et des résultats.
+
+## V62 — 2026-12-18 — HK
+**Harmonisation des espaces**
+- Présentation commune et navigation améliorée.
+- Notifications réservées au profil étudiant.
+
+## V61 — 2026-12-18 — HK
+**Présentation du suivi pédagogique**
+- Organisation des résultats et des statistiques.
+- Consultation détaillée des apprentissages et exercices.
+- Affichage des durées enregistrées.
+
+## V60 — 2026-12-18 — HK
+**Personnalisation de l’accueil**
+- Accueil adapté au profil et raccourcis de navigation simplifiés.
+
+## V59 — 2026-12-18 — HK
+**Harmonisation des rubriques**
+- Navigation et consultation simplifiées.
+- Accès aux informations pédagogiques et aux ressources.
+
+## V58 — 2026-12-18 — HK
+**Stabilité de l’interface**
+- Correction du chargement après mise à jour.
+- Indicateurs de progression et actualisation améliorés.
+
+## V57 — 2026-12-17 — HK
+**Harmonisation de la navigation**
+- Présentation commune du calendrier.
+- Améliorations des rappels pédagogiques et des menus.
+
+## V56 — 2026-12-17 — HK
+**Organisation des rubriques**
+- Clarification du parcours d’études et de son organisation.
+
+## V55 — 2026-12-17 — HK
+**Améliorations de l’interface et des résultats**
+- Présentation harmonisée de l’accueil.
+- Résultats reliés au calendrier annuel.
+- Modification simplifiée des notes existantes.
+
+## V54 — 2026-12-17 — HK
+**Améliorations des résultats**
+- Cohérence entre l’agenda et les résultats officiels.
+- Affichage des notes à renseigner.
+
+## V53 — 2026-12-17 — HK
+**Améliorations de l’interface et du suivi**
+- Navigation et préférences simplifiées.
+- Adaptation automatique au mode clair ou sombre.
+- Actualisation des indicateurs et de l’affichage.
+
+## V52 — 2026-12-17 — HK
+**Organisation et suivi des tâches**
+- Gestion des échéances améliorée.
+- Améliorations de l’organisation et du suivi pédagogique.
+
+## V51 — 2026-12-17 — HK
+**Accueil et suivi du parcours IA**
+- Trois priorités maximum, avec échéances relatives et accès à toutes les tâches.
+- Le compteur IA prend en compte les exercices, les révisions de cartes et les validations. Sans activité enregistrée, le suivi commence le 15 décembre 2026.
+
+## V49 — 2026-12-17 — HK
+**Mon organisation**
+- Menu Plus réorganisé, statistiques par demandeur et bilan hebdomadaire.
+- Les ouvertures de tâches sont enregistrées sur le compte. Le chronomètre démarre manuellement et continue jusqu’à la pause ou la fin de la tâche.
+
+## V48 — 2026-12-17 — HK
+**Tâches à programmer**
+- Karim ou Parents indiquent la date limite. Youssef choisit ensuite son créneau.
+- Les demandes sans créneau restent visibles dans À programmer.
+
+## V47 — 2026-12-17 — HK
+**Mes tâches et mes priorités**
+- Trois priorités sur l’accueil, tâches classées par échéance et onglet Terminées.
+- Commentaire obligatoire à la validation et motif en cas de blocage. Les informations préremplies restent à confirmer.
+- Agenda et tâches : choix du demandeur (Youssef, Karim ou Parents) et date limite obligatoire.
+
+## V46 — 2026-12-17 — HK
+**Centre de notifications**
+- Cloche, compteur et historique sur 30 jours pour les données du compte connecté.
+- Préférences et lectures conservées sur cet appareil. Rappels facultatifs dans les navigateurs compatibles avec la page active.
+
+## V45 — 2026-12-17 — HK
+**Agenda de la semaine**
+- Ouverture sur la semaine en cours et les activités restantes du jour.
+- Deux vues, Semaine et Mois. Les tâches en retard sont regroupées dans une rubrique repliable.
+
 ## V44 — 2026-12-16 — HK
+**Origine des versions**
 - Identification de l’origine des modifications : HK ou Youssef, dans l’historique des versions.
 
 ## V43 — 2026-12-16 — HK
+**Accueil compact et intelligence artificielle**
 - Intelligence artificielle en première priorité : accès direct aux 12 apprentissages existants.
 - Citation coranique quotidienne en français et référence.
 - Trois raccourcis compacts : aujourd’hui, retards et documents manquants, avec fenêtres et accès direct.
 - Prochaine échéance et rubriques existantes conservées.
 
 ## V42 — 2026-12-15 — HK
+**Documents officiels APS**
 - Tâche prioritaire dans l’agenda du 16 décembre : récupérer le calendrier officiel, le planning des cours, les modalités d’examen et les supports manquants.
 - La tâche peut être modifiée, terminée ou supprimée sans réapparition automatique.
 
 ## V41 — 2026-12-15 — HK
+**Agenda compact et supports pédagogiques**
 - Calendrier et liste des événements plus compacts, filtres par catégorie.
 - Progression et séances existantes visibles dans le planning de réussite.
 - Indication de disponibilité des cours, recherche de créneaux alternatifs et correction des libellés APS.
 
 ## V40 — 2026-12-15 — HK
+**Calendrier et planning de réussite**
 - Calendrier mensuel limité aux semaines nécessaires.
 - Propositions de révision adaptées aux échéances et aux créneaux libres.
 - Ajout volontaire des séances à l’agenda, suivi terminé et modification individuelle.
 
 ## V39 — 2026-12-15 — HK
+**Nouveautés et historique**
 - Nouveau menu Nouveautés et historique dans Plus.
 - Accès à l’historique depuis le numéro de version.
 - Versions dépliables, classées de la plus récente à la plus ancienne.
 
 ## V38 — 2026-12-15 — HK
+**Agenda et collaboration**
 - Listes chronologiques des événements par jour, semaine et mois.
 - Règles communes de collaboration et validation des prototypes.
 
 ## V37 — 2026-12-15 — Youssef
+**Calendrier officiel**
 - Ajout du calendrier officiel APS groupe A et des dates de résultats.
 - Échéances des travaux et examens.
 - Correction du numéro affiché dans l’application.
 
 ## V36 — 2026-12-15 — HK
+**Accueil et parcours IA**
 - Accueil IA plus compact et rappels conditionnels.
 - Accès au parcours IA depuis l’accueil.
 - Actualisation automatique de l’application.

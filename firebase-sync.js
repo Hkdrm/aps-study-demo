@@ -1,15 +1,28 @@
+import {validateAssignment71,mergeAssignments71} from './v71-assigned.mjs?v=71';
 // Draft V4 adapter. Pass the exact Web configuration from Firebase console.
 // No invitation secret or privileged credential is embedded in this module.
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getFirestore,doc,getDocFromServer,setDoc,runTransaction,serverTimestamp,collection,getDocs,query,orderBy,limit,Timestamp,addDoc,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {getFirestore,doc,getDocFromServer,setDoc,runTransaction,serverTimestamp,collection,getDocs,getDocsFromServer,query,orderBy,limit,Timestamp,addDoc,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 export async function createSync(config) {
   const app=initializeApp(config), auth=getAuth(app), db=getFirestore(app);
   await setPersistence(auth,browserLocalPersistence);
   function uid(){if(!auth.currentUser) throw Error('Connexion requise');return auth.currentUser.uid;}
   function member(){return doc(db,'authorizedUsers',uid());}
   function progress(){return doc(db,'users',uid(),'progress','production');}
+  async function assignmentRows(target){const owner=uid();const snap=await getDocsFromServer(collection(db,'users',target,'assignedTasks71'));if(uid()!==owner)throw Error('Compte modifié');return snap.docs.map(x=>({id:x.id,data:x.data()}));}
+  async function isStudent71(owner){const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(owner));return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')==='3e34fa8e96920d152f53f4e1e9157be4256a4ecc8cddecdb6d818fb98513082d';}
   return {
+    async supervisorAccess71(){const owner=uid();const snap=await getDocFromServer(doc(db,'supervisionAccess71',owner));if(uid()!==owner)throw Error('Compte modifié');const d=snap.data();return d?.role==='parent'&&typeof d.studentUid==='string'?{target:d.studentUid,role:'parent'}:null;},
+    async assignTask71(target,id,values){
+      const owner=uid(),data=validateAssignment71(values);
+      if(typeof target!=='string'||!target||target.includes('/')||!/^[-a-f0-9]{36}$/.test(id))throw Error('Tâche invalide');
+      const ref=doc(db,'users',target,'assignedTasks71',id);
+      if(uid()!==owner)throw Error('Compte modifié');
+      try{await setDoc(ref,{...data,createdBy:owner,at:serverTimestamp()});}
+      catch(err){const existing=await getDocFromServer(ref).catch(()=>null),d=existing?.data();if(!d||d.createdBy!==owner||Object.keys(data).some(k=>d[k]!==data[k]))throw err;}
+      if(uid()!==owner)throw Error('Compte modifié');
+    },
     observe: callback=>onAuthStateChanged(auth,callback),
     login:()=>signInWithPopup(auth,new GoogleAuthProvider()),
     logout:()=>signOut(auth),
@@ -48,11 +61,14 @@ export async function createSync(config) {
       if(typeof target!=='string'||!target||target.length>128||target.includes('/'))throw Error('Compte invalide');
       const snap=await getDocFromServer(doc(db,'users',target,'progress','production'));
       if(uid()!==owner)throw Error('Compte modifié');
-      return snap.exists()?{progress:snap.data().progress??null}:{progress:null};
+      const source=snap.exists()?snap.data().progress??null:null;
+      let rows=[];try{rows=await assignmentRows(target)}catch(e){if(e.code!=='permission-denied')throw e;}
+      return {progress:mergeAssignments71(source,rows)};
     },
     async load(){
-      const snap=await getDocFromServer(progress());
-      return snap.exists()?snap.data():{version:0,progress:null};
+      const owner=uid(),snap=await getDocFromServer(progress()),base=snap.exists()?snap.data():{version:0,progress:null};
+      if(await isStudent71(owner)){let rows=[];try{rows=await assignmentRows(owner)}catch(e){if(e.code!=='permission-denied')throw e;}if(uid()!==owner)throw Error('Compte modifié');return {...base,progress:mergeAssignments71(base.progress,rows)};}
+      return base;
     },
     async save(data,expectedVersion){
       const ref=progress();

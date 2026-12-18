@@ -1,5 +1,5 @@
 // V52 – visible, student-only workflow. No claim of server-enforced browser navigation.
-import {supervisionSnapshot,restriction52,validPlan52,resolved,popupModel64} from './v52-policy.mjs?v=67';
+import {supervisionSnapshot,restriction52,validPlan52,resolved,popupModel64} from './v52-policy.mjs?v=71';
 const STUDENT_FINGERPRINT='3e34fa8e96920d152f53f4e1e9157be4256a4ecc8cddecdb6d818fb98513082d';
 let actor='',student=false,roleGeneration=0,identityPending='',overrides=[],lastOverride=0,overrideLoading=false,opened='',lastPopup='',lastLevel=-1,auditBusy=false;
 const rawGo=go,rawWrite=v28Write,rawBegin=begin,rawOfficial=startOfficial;

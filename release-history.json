@@ -1,5 +1,18 @@
 [
   {
+    "release": 71,
+    "date": "2026-12-18",
+    "origin": "HK",
+    "title": "Attribution de tâches et supervision familiale",
+    "items": [
+      "Création de tâches depuis Accueil, Tâches et Agenda, avec cinq catégories et échéance facultative.",
+      "Lecture et attribution autorisées pour les superviseurs désignés ; notes et historique protégés.",
+      "Tâches reçues dans l’espace étudiant, notification dans la cloche, planification et compte rendu.",
+      "Aucune suppression ni réinitialisation des données existantes.",
+      "Récupération manuelle des anciennes demandes du compte superviseur non retrouvées chez l’étudiant, sans duplication automatique."
+    ]
+  },
+  {
     "release": 70,
     "date": "2026-12-18",
     "origin": "HK",

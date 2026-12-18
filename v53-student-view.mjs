@@ -37,7 +37,7 @@ export function projectStudent(progress,groups,lessons,today,baseline=[],occurs=
  }
  const current=[],late=[],missing=[];
  const isTask=d=>!!(d.planSource||d.resourceTask||d.task47||d.request47||d.kind==='Rapport / travail à rendre');
- const deadline=d=>d.request47?d.deadline48||d.date:d.endDate||d.date||'';
+ const deadline=d=>d.assigned71?d.deadline48||'':d.request47?d.deadline48||d.date:d.endDate||d.date||'';
  for(const x of events){
   const d=x.data;if(!d.date||['Terminé','Annulé'].includes(d.status))continue;
   const task=isTask(d),due=task?deadline(d):'',item={id:x.id,type:'event',title:d.title,sub:task?(d.pending48?'À programmer · ':'')+(due?'Échéance '+due.split('-').reverse().join('/'):'Sans échéance'):(d.time||'Horaire libre'),date:d.date,due};
@@ -54,7 +54,7 @@ export function projectStudent(progress,groups,lessons,today,baseline=[],occurs=
  const priorities=tasks.filter(t=>!['na','unknown'].includes(t.status)).map(t=>({...t,group:t.status==='done'?6:t.due&&t.due<today?0:t.due===today?1:t.status==='blocked'?2:t.status==='confirm'?3:t.due?4:5,rank:t.status==='doing'?0:t.ai?1:2,family:''}));
  for(const x of events){const d=x.data;if(!d.title||!isTask(d)||d.status==='Annulé')continue;
   const due=deadline(d),status=d.status==='Terminé'?'done':'todo';
-  priorities.push({id:x.id,type:'event',title:d.title,due,status,comment:d.comment47||'',description:d.description||'',timing:taskTiming61(records.timing49,'e:'+x.id,(records.events||[]).filter(r=>r.id===x.id).map(r=>({...r,data:{...r.data,status:r.data?.status==='Terminé'?'done':r.data?.status}}))),group:status==='done'?6:due<today&&due?0:due===today?1:due?4:5,rank:2,ai:false,family:['Karim','Parents'].includes(d.request47)?d.request47:''});
+  priorities.push({id:x.id,type:'event',title:d.title,due,status,comment:d.comment47||'',description:d.description||'',timing:taskTiming61(records.timing49,'e:'+x.id,(records.events||[]).filter(r=>r.id===x.id).map(r=>({...r,data:{...r.data,status:r.data?.status==='Terminé'?'done':r.data?.status}}))),group:status==='done'?6:due<today&&due?0:due===today?1:due?4:5,rank:2,ai:false,assigned71:!!d.assigned71,family:['Karim','Parents'].includes(d.request47)?d.request47:''});
  }
  return {ai,aiDone,skills,experiences:skills.filter(x=>x.practice).length,mastered:skills.filter(x=>x.mastered===2).length,current,late,missing,next,priorities,groups:groups.map((g,i)=>({title:g[0],total:g[2].length,tasks:tasks.filter(x=>x.i===i),done:tasks.filter(x=>x.i===i&&x.status==='done').length})),events,grades:grades.map(x=>({...x.data,recordId:x.id})),formation,modules:modules.map(x=>({id:x.id,name:x.data.name})), vacation:data('vacation'), goal:data('goal'),weeklyGoals:data('weekly-goals'),coaching:records.coaching||[],history:Array.isArray(progress?.history)?progress.history:[],qcmTimeByDay:progress?.qcmTimeByDay||{}};
 }
@@ -65,8 +65,8 @@ export function pedagogicalNotices57(model,progress,today,examRows=[]){
  const end=new Date(today+'T12:00:00Z');end.setUTCDate(end.getUTCDate()+7);const horizon=end.toISOString().slice(0,10);
  for(const t of model.late)add('late:'+t.title,'À rattraper',t.title,'tasks33',true,t.due||t.date||'');
  for(const t of model.current)add('day:'+t.title,'Aujourd’hui',t.title,'agenda',true,t.date||today);
- for(const x of model.events){const d=x.data;if(!d.date||['Annulé','Terminé'].includes(d.status))continue;
- if(d.date>=today&&d.date<=horizon&&['Examen officiel','Examen blanc','Rapport / travail à rendre','Révision','QCM'].includes(d.kind))add('up:'+x.id,'Échéance à venir',d.title,'agenda',true,d.date);
+ for(const x of model.events){const d=x.data;if(['Annulé','Terminé'].includes(d.status))continue;
+ if(d.date&&d.date>=today&&d.date<=horizon&&['Examen officiel','Examen blanc','Rapport / travail à rendre','Révision','QCM'].includes(d.kind))add('up:'+x.id,'Échéance à venir',d.title,'agenda',true,d.date);
  if(d.pending48)add('pending:'+x.id,'Tâche à programmer',d.title,'agenda',true,d.deadline48||d.date);}
  for(const r of examRows)if(!r.note&&!r.future&&r.expected&&r.expected<=today)add('grade:'+r.id,'Note à renseigner',r.title,'bilan',true,r.expected);
  const cutoff=new Date(today+'T12:00:00Z');cutoff.setUTCDate(cutoff.getUTCDate()-30);const since=cutoff.toISOString().slice(0,10);

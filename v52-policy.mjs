@@ -4,7 +4,7 @@ const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const deadline = s => validDate(s) ? Date.parse(s + 'T23:59:59.999') : NaN;
 export const resolved = (k,d) => k === 'events' ? ['Terminé','Annulé'].includes(d.status) : ['done','na'].includes(d.status);
 export const task = (k,d,id) => k === 'coaching' ? /^\d+-\d+$/.test(id) : !!(d.task47 || d.planSource || d.resourceTask || d.kind === 'Rapport / travail à rendre' || d.request47);
-const due = (k,d) => k === 'coaching' ? d.due : d.deadline48 || d.endDate || d.date;
+const due = (k,d) => k === 'coaching' ? d.due : d.assigned71 ? d.deadline48 || '' : d.deadline48 || d.endDate || d.date;
 const sorted = records => (Array.isArray(records) ? records : []).filter(r=>r && typeof r.id==='string' && Number.isFinite(Date.parse(r.at))).slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)) || String(a.rev).localeCompare(String(b.rev)));
 
 export function supervisionSnapshot(progress, now=Date.now(), titleFor=()=>null,baseline=[]){
