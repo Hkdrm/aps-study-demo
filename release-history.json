@@ -1,5 +1,15 @@
 [
   {
+    "release": 62,
+    "date": "2026-12-18",
+    "origin": "HK",
+    "title": "Harmonisation des espaces",
+    "items": [
+      "Présentation commune et navigation améliorée.",
+      "Notifications réservées au profil étudiant."
+    ]
+  },
+  {
     "release": 61,
     "date": "2026-12-18",
     "origin": "HK",
