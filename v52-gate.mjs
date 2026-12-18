@@ -1,5 +1,5 @@
 // V52 – visible, student-only workflow. No claim of server-enforced browser navigation.
-import {supervisionSnapshot,restriction52,validPlan52,resolved,popupModel64} from './v52-policy.mjs?v=64';
+import {supervisionSnapshot,restriction52,validPlan52,resolved,popupModel64} from './v52-policy.mjs?v=65';
 const STUDENT_FINGERPRINT='3e34fa8e96920d152f53f4e1e9157be4256a4ecc8cddecdb6d818fb98513082d';
 let actor='',student=false,roleGeneration=0,identityPending='',overrides=[],lastOverride=0,overrideLoading=false,opened='',lastPopup='',lastLevel=-1,auditBusy=false;
 const rawGo=go,rawWrite=v28Write,rawBegin=begin,rawOfficial=startOfficial;
@@ -84,21 +84,20 @@ function renderPopup(p){
  if(!isStudent()||!p.pending.length||session?.active)return;
  const model=popupModel64(p);if(!model)return;const {rows,title,info}=model;
  dialog.replaceChildren();
- const heading=document.createElement('h2');heading.textContent=title;dialog.append(heading);
- const message=document.createElement('p');message.textContent=info;dialog.append(message);
+ popupHeader65(dialog,model);
  for(const row of rows){
-   const form=document.createElement('form');const title=document.createElement('strong');title.textContent=row.title;form.append(title);
-   const line=document.createElement('small');line.textContent='Limite : '+new Date(row.started+48*3600000).toLocaleString('fr-CH');form.append(line);
-   const open=document.createElement('button');open.type='button';open.textContent='Ouvrir la tâche';open.onclick=()=>openTask(row);form.append(open);
+   dialog.append(popupTask65(row,()=>openTask(row)));
    if(!row.critical){
-     const label=document.createElement('label');label.textContent='Mon créneau de régularisation';
+     const panel=document.createElement('details');panel.className='popup65plan';
+     const summary=document.createElement('summary');summary.textContent='Planifier un créneau';panel.append(summary);
+     const form=document.createElement('form');
+     const label=document.createElement('label');label.textContent='Date et heure';
      const input=document.createElement('input');input.type='datetime-local';input.required=true;input.min=localDateTime(Date.now()+60000);input.max=localDateTime(row.started+48*3600000);label.append(input);form.append(label);
-     const submit=document.createElement('button');submit.type='submit';submit.className='primary';submit.textContent='Planifier';form.append(submit);
+     const submit=document.createElement('button');submit.type='submit';submit.className='primary';submit.textContent='Confirmer';form.append(submit);
      form.onsubmit=e=>{e.preventDefault();if(plan(row,Date.parse(input.value))){dialog.close();lastPopup='';check(true);if(!dialog.open)rawGo('agenda')}};
+     panel.append(form);dialog.append(panel);
    }
-   dialog.append(form);
  }
- const tasks=document.createElement('button');tasks.textContent='Aller à mes tâches';tasks.onclick=()=>{dialog.close();rawGo('tasks33')};dialog.append(tasks);
  if(!dialog.open)dialog.showModal();
 }
 function check(force=false){
