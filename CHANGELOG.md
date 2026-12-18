@@ -1,3 +1,8 @@
+## V73 — 2026-12-18 — HK
+- Correction du compteur : historique antérieur V72 lu, nouvelles actions non lues.
+- Rappels séparés et annonces de versions retirées des notifications.
+- Même politique de fusion sur appareil et Firebase, sans changer les permissions.
+
 ## V72 — 2026-12-18 — HK
 - Refonte pédagogique IA : définitions, exemples, glossaire et historique des acquis antérieurs.
 - Historique des notifications par compte, état de lecture synchronisé et rappels distincts.

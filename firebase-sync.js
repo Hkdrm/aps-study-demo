@@ -1,3 +1,4 @@
+import './v73-notice-policy.js?v=73';
 import {validateAssignment71,mergeAssignments71} from './v71-assigned.mjs?v=71';
 // Draft V4 adapter. Pass the exact Web configuration from Firebase console.
 // No invitation secret or privileged credential is embedded in this module.
@@ -71,12 +72,11 @@ export async function createSync(config) {
       return base;
     },
     async mergeNotices72(rows){
-      const owner=uid(),ref=progress(),cut=Date.now()-365*86400000;
+      const owner=uid(),ref=progress();
       return runTransaction(db,async tx=>{
         const snap=await tx.get(ref);if(uid()!==owner)throw Error('Compte modifié');
-        const old=snap.data()?.notices72||[],map=new Map();
-        for(const x of [...old,...rows]){if(typeof x?.id!=='string'||!Number.isFinite(x.t)||x.t<cut)continue;const p=map.get(x.id);map.set(x.id,p?{...p,read:p.read||x.read}:x)}
-        const result=[...map.values()].sort((a,b)=>b.t-a.t||a.id.localeCompare(b.id));
+        const old=snap.data()?.notices72||[];
+        const result=globalThis.apsNoticePolicy73.merge(old,rows);
         if(JSON.stringify(old)!==JSON.stringify(result)){
           if(new TextEncoder().encode(JSON.stringify({...snap.data(),notices72:result})).length>850000)throw Error('Historique local : taille de sauvegarde maximale');
           if(snap.exists())tx.update(ref,{notices72:result});

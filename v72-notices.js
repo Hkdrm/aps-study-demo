@@ -1,16 +1,9 @@
 /* V72 — notification history, separate per signed-in recipient. */
 (()=>{
 'use strict';
-const horizon=365*86400000;
-const clean=(x)=>({id:String(x.id||'').slice(0,220),t:Number(x.t),title:String(x.title||'').slice(0,180),body:String(x.body||'').slice(0,350),view:String(x.view||'').slice(0,60),target:String(x.target||'').slice(0,220),day:String(x.day||'').slice(0,10),k:Number(x.k)||0,read:!!x.read});
-function union(...sources){
- const map=new Map(),now=Date.now();
- for(const source of sources)for(const raw of source||[]){const x=clean(raw);if(!x.id||!Number.isFinite(x.t)||x.t<now-horizon||x.t>now+60000)continue;const old=map.get(x.id);map.set(x.id,old?{...old,read:old.read||x.read}:x)}
- return [...map.values()].sort((a,b)=>b.t-a.t||a.id.localeCompare(b.id));
-}
+const union=(...sources)=>globalThis.apsNoticePolicy73.merge(...sources);
 function historical(progress,versions,groups){
  const rows=[],add=(id,k,at,title,body,view,target='',day='')=>rows.push({id,k,t:Date.parse(at),title,body,view,target,day});
- for(const v of versions||[])add('v'+v.release,0,v.date+'T00:00:00','APS Study V'+v.release,v.title,'releaseHistory39');
  const events=[...(progress?.v28Records?.events||[])].sort((a,b)=>String(a.at).localeCompare(String(b.at))),prev=new Map();
  for(const r of events){const d=r.data||{},old=prev.get(r.id);prev.set(r.id,d);if(!d.title)continue;
  const task=!!(d.task47||d.assigned71||d.planSource||d.resourceTask||d.kind==='Rapport / travail à rendre'),last=old?.status;
@@ -30,13 +23,13 @@ function cache(){try{localStorage.setItem('aps-notices72-'+owner,JSON.stringify(
 function ensure(){const uid=cloudReady&&cloudAuthorized&&cloudUser?.uid||'';if(uid!==owner){owner=uid;rows=[];reminders=[];nav=null;bell=null;lastSync=0;syncError=false;dialog?.close();try{if(uid)rows=union(JSON.parse(localStorage.getItem('aps-notices72-'+uid)||'[]'))}catch{}}return uid}
 function badge(){if(bell){const n=rows.filter(x=>!x.read).length;bell.querySelector('b').textContent=n||'';bell.setAttribute('aria-label','Notifications · '+n+' non lues')}}
 async function sync(force=false){if(!ensure()||!cloud?.mergeNotices72)return;if(pending){if(force)again=true;return}if(!force&&Date.now()-lastSync<30000)return;pending=true;lastSync=Date.now();const uid=owner;try{const remote=await cloud.mergeNotices72(rows);if(owner===uid&&cloudUser?.uid===uid){rows=union(rows,remote);syncError=false;cache();badge();if(dialog?.open)draw()}}catch{if(owner===uid)syncError=true}finally{pending=false;if(again){again=false;sync(true)}}}
-function refresh(progress,live,btn,goTo,active=[]){if(!ensure())return;bell=btn;nav=goTo;reminders=active;const hist=historical(progress,releases46,V32_GROUPS),ids=new Set(hist.map(x=>x.id));rows=union(rows,hist,live.filter(x=>ids.has(x.id)||x.k===3||x.id?.startsWith('task')));cache();badge();sync()}
+function refresh(progress,live,btn,goTo,active=[]){if(!ensure())return;bell=btn;nav=goTo;reminders=active;const hist=historical(progress,[],V32_GROUPS),ids=new Set(hist.map(x=>x.id));rows=union(rows,hist,live.filter(x=>ids.has(x.id)||x.k===3||x.id?.startsWith('task')));cache();badge();sync()}
 function draw(){if(!dialog)return;const n=rows.filter(x=>!x.read).length;let html='<div class="a29top"><strong>Notifications</strong><button data-a="close" aria-label="Fermer">×</button></div><div class="r tabs46"><button data-a="all" class="'+(mode===0?'sel':'')+'">Toutes</button><button data-a="new" class="'+(mode===1?'sel':'')+'">Non lues ('+n+')</button><button data-a="rem" class="'+(mode===2?'sel':'')+'">Rappels ('+reminders.length+')</button></div>';
  if(bell?.id==='bell46')html+='<button data-a="settings">Réglages des rappels</button>';if(mode!==2&&n)html+='<button data-a="read">Tout marquer comme lu</button>';
  if(mode===2){html+=reminders.map((x,i)=>'<button class="item" data-r="'+i+'"><strong>'+esc(x.title)+'</strong><small>'+esc(x.body)+'</small></button>').join('')||'<p>Aucun rappel actif.</p>'}
  else{let group='';for(const x of rows){if(mode===1&&x.read)continue;const d=new Date(x.t),day=a29ISO(d);if(day!==group){group=day;html+='<p><small>'+esc(day===a29ISO(new Date())?'Aujourd’hui':day===a29ISO(a29Add(new Date(),-1))?'Hier':d.toLocaleDateString('fr-CH',{day:'numeric',month:'long',year:'numeric'}))+'</small></p>'}
  html+='<button class="item '+(!x.read?'fresh':'')+'" data-id="'+esc(x.id)+'"><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.body)+'</small></span><time>'+(!x.read?'● ':'')+esc(d.toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'}))+'</time></button>'}if(!group)html+='<p>'+ (mode===1?'Tout est lu.':'Aucune notification.')+'</p>'}
- dialog.innerHTML=html+'<small>Historique sur 12 mois · événements disponibles, rappels enregistrés à l’ouverture de l’application.</small>'+(syncError?'<p>Synchronisation indisponible : historique local conservé.</p>':'');
+ dialog.innerHTML=html+'<small>Historique sur 12 mois · seuls les nouveaux événements alimentent le compteur. Les rappels actifs restent dans Rappels.</small>'+(syncError?'<p>Synchronisation indisponible : historique local conservé.</p>':'');
 }
 function open(){if(!ensure()||!nav)return;if(!dialog){dialog=document.createElement('dialog');dialog.id='box72';dialog.className='notice72';document.body.append(dialog);dialog.onclick=e=>{const b=e.target.closest('button');if(!b||!ensure())return;const a=b.dataset.a;if(a==='close')return dialog.close();if(a==='settings'){dialog.close();notice46.settings();return}if(a==='all')mode=0;if(a==='new')mode=1;if(a==='rem')mode=2;if(a==='read'){rows=rows.map(x=>({...x,read:true}));cache();badge();sync(true)}if(b.dataset.id){const x=rows.find(r=>r.id===b.dataset.id);if(x){x.read=true;cache();badge();sync(true);dialog.close();nav(x);return}}if(b.dataset.r!==undefined){const x=reminders[Number(b.dataset.r)];if(x){dialog.close();nav(x);return}}draw()}}
  mode=0;draw();dialog.showModal();sync(true)}

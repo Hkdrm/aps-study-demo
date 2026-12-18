@@ -1,5 +1,16 @@
 [
   {
+    "release": 73,
+    "date": "2026-12-18",
+    "origin": "HK",
+    "title": "Notifications : compteur et historique",
+    "items": [
+      "Les notifications historiques antérieures à la V72 sont classées comme lues, sans effacer l’historique des tâches et QCM.",
+      "Les rappels actifs conservent leur espace séparé et ne gonflent plus le compteur de notifications non lues.",
+      "Les annonces de versions sont retirées de la cloche ; historique des versions toujours consultable."
+    ]
+  },
+  {
     "release": 72,
     "date": "2026-12-18",
     "origin": "HK",

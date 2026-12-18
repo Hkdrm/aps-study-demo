@@ -10,6 +10,7 @@ const p={history:[],answers:[],v28Records:{coaching:[{id:'lesson35-0',at:older,r
 const before=JSON.stringify(p);assert.equal(ai.legacy72(p,0)[0].done,true);assert.equal(ai.summary(p).legacyDone,1);assert.equal(ai.summary(p).done,1);assert.equal(ai.passed(p,0),false);assert.equal(ai.passed(p,1),true);assert.equal(JSON.stringify(p),before);
 assert.equal(ai.pool(0).length,30);assert.equal(ai.select(p,0).length,10);assert.equal(ai.select(p,8).length,25);
 const deleted={v28Records:{coaching:[{id:'lesson35-0',at:older,rev:'a',data:{practice:'x'}},{id:'lesson35-0',at:stamp,rev:'b',deleted:true,data:{}}]}};assert.equal(ai.legacy72(deleted,0).length,0);
+vm.runInContext(fs.readFileSync('v73-notice-policy.js','utf8'),mock);
 vm.runInContext(fs.readFileSync('v72-notices.js','utf8'),mock);
 const n=mock.window.apsNotices72;const progress={history:[],v28Records:{events:[{id:'x',rev:'a',at:older,data:{title:'Travail',task47:true,status:'À faire'}},{id:'x',rev:'b',at:stamp,data:{title:'Travail',task47:true,status:'Terminé'}}]}};
 const hist=n.historical(progress,[],[]);assert.equal(hist.length,2);assert.equal(hist[0].title,'Tâche terminée');assert.equal(hist[1].title,'Nouvelle tâche');
