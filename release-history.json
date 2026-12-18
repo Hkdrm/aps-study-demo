@@ -3,11 +3,13 @@
     "release": 69,
     "date": "2026-12-18",
     "origin": "HK",
-    "title": "Visibilité des tâches",
+    "title": "Visibilité des tâches et accueil",
     "items": [
       "Tâches personnelles et demandes anciennes visibles dans les catégories et l’agenda.",
       "Échéances et tâches à programmer incluses dans les compteurs du jour et du retard ; accès direct depuis l’accueil.",
-      "Aucune création, suppression ou modification des enregistrements existants."
+      "Aucune création, suppression ou modification des enregistrements existants.",
+      "Cloche de notifications rétablie dans la supervision HK.",
+      "Bouton d’information compact et carrousel des tâches ouvertes, automatique et manuel."
     ]
   },
   {
