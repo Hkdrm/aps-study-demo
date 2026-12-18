@@ -1,8 +1,8 @@
 // V53, supervision. Never copies remote progress into S or local progress.
 // Identity check only controls navigation; Firestore rules are the authorization boundary.
-import {supervisionSnapshot,restriction52} from './v52-policy.mjs?v=63';
-import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs?v=63';
-import * as studentView58 from './v53-student-view.mjs?v=63';
+import {supervisionSnapshot,restriction52,popupModel64} from './v52-policy.mjs?v=64';
+import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs?v=64';
+import * as studentView58 from './v53-student-view.mjs?v=64';
 const {projectStudent}=studentView58;
 const pedagogicalNotices57=studentView58.pedagogicalNotices57||(()=>[]);
 const HK_FINGERPRINT='7c477a93b45d63e4bf5496fca3321fa3fcc6b03b49c42d2ba9d6fb09746ee27e';
@@ -123,25 +123,20 @@ more=function(){
 };
 
 const originalHome=home, originalGo55=go;
-let ownHome53=true,mirrorRequest63=0,mirrorQuote63='',homeGeneration53=0,mirrorOwner55='',remote55=null,mirrorMode55=false,mirrorTab55='official';
-function switch53(view){
- return '<section class="v53switch" aria-label="Sélection de la vue"><button type="button" id="v53ownhome" aria-pressed="'+(view==='own')+'">Mon espace HK</button><button type="button" id="v53studenthome" aria-pressed="'+(view==='student')+'">Vue Youssef</button></section>';
-}
+let mirrorRequest63=0,mirrorQuote63='',homeGeneration53=0,mirrorOwner55='',remote55=null,mirrorMode55=false,mirrorTab55='official';
+function hkToolbar64(){return '<section class="v33list"><div class="v53switch tabs61 hk62tools"><button type="button" data-hk64="overview">Supervision HK</button><button type="button" data-hk64="results">Statistiques</button><button type="button" data-hk64="journal">Historique</button></div></section>'}
+function bindHK64(host){for(const b of host.querySelectorAll('[data-hk64]'))b.onclick=()=>supervision(b.dataset.hk64)}
 const sharedPages62=new Set(['home','agenda','bilan','study','more','tasks33','digital33','formation','goals33','vacances','review33','stats49','backup','aiHistory34','courses','flash','releaseHistory39','revise','reviseFull','reviseExpress','reviseTools','setup','tests','errors','history','aps1Menu','aps3Menu','levels','coverageAudit']);
 function sharedPage62(view){const v=String(view).replace(/^mirror55:/,'');return sharedPages62.has(v)?v:'home'}
-function bindSwitch55(host){const a=host.querySelector('#v53ownhome'),b=host.querySelector('#v53studenthome');
- if(a)a.onclick=()=>{if(ownHome53&&!mirrorMode55)return;const view=sharedPage62(currentView);ownHome53=true;mirrorMode55=false;remote55=null;++mirrorRequest63;document.getElementById('box57')?.remove?.();go(view)};
- if(b)b.onclick=()=>{if(mirrorMode55)return;mirrorQuote63=document.querySelector('#app .v33quote')?.outerHTML||mirrorQuote63;openMirror63(sharedPage62(currentView))};
-}
 function action55(k,label,icon,color,sub,extra=''){
  return '<button class="v33row" data-h55="'+k+'">'+v33Icon(icon,color)+'<span class="v33label"><strong>'+esc(label)+'</strong><small>'+esc(sub)+'</small></span>'+extra+'<span class="v33chevron" aria-hidden="true">›</span></button>';
 }
-function homeMarkup55(m,quote,who,mirror,hk=false){
+function homeMarkup55(m,quote,who,mirror){
  const today=a29ISO(new Date()),[label,color]=ai51(today,m.coaching,m.aiDone,m.ai.length),next=m.next,delta=next?gap51(next.date,today):0,counts=[['current','calendar','green','Aujourd’hui'],['late','target','orange','À rattraper'],['missing','book','blue','Manquants']];
  const d=m.formation,fields=['name','school','dates','schedule','program','objectives','documents','evaluation'],count=fields.filter(k=>k==='school'?d.school&&d.location:k==='dates'?d.start&&d.end:!!String(d[k]||'').trim()).length;
  const total=m.groups.reduce((a,g)=>a+g.total,0),done=m.groups.reduce((a,g)=>a+g.done,0),cards=[['tasks','blue','Mes tâches',done+'/'+total+' terminées','tasks33'],['target','green','Mes objectifs','Ma journée','goals33'],['sun','orange','Vacances',m.vacation.start?'Dates renseignées':'À organiser','vacances'],['review','purple','Mon bilan','Cette semaine','review33']];
  const rows=priorities51(m.priorities,today);
- return '<div class="v33greeting"><h2>Salam '+esc(who)+' !</h2><small>'+esc(new Date().toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(mirror?' · Lecture seule':'')+'</small></div>'+quote+'<section class="v33list v43ia"><button class="v33row" data-h55="ai">'+v33Icon('sparkles','purple')+'<span class="v33label"><strong>Intelligence artificielle</strong><small>'+m.aiDone+'/'+m.ai.length+' apprentissages terminés</small><small class="tag51 '+esc(color)+'">'+esc(hk?'Parcours disponible':label)+'</small><span class="v43bar"><i style="width:'+Math.round(100*m.aiDone/Math.max(1,m.ai.length))+'%"></i></span></span><span class="v33chevron">›</span></button><div class="v33grid"><div class="v33tile"><small>Expériences réalisées</small><strong>'+m.experiences+'/'+m.skills.length+'</strong></div><div class="v33tile"><small>Compétences consolidées</small><strong>'+m.mastered+'/'+m.skills.length+'</strong></div></div></section><div class="v43counts">'+counts.map(([k,i,c,l])=>'<button data-h55="'+k+'">'+v33Icon(i,c)+'<strong>'+m[k].length+'</strong><small>'+l+'</small></button>').join('')+'</div><section class="v33list focus51"><div class="head51"><strong>Mes priorités</strong><button class="v33link" data-h55="tasks33">Toutes les tâches ›</button></div>'+rows.map((r,i)=>{const n=r.delta,l=n===null?'En cours':n===0?'Aujourd’hui':n<0?'J+'+(-n):'J-'+n;return '<button class="row51" data-h55="priority" data-i="'+i+'"><span>'+esc(r.title)+(r.family?' · '+esc(r.family):'')+'</span><b class="tag51 '+(n<0?'late':n===1?'soon':'')+'">'+l+'</b></button>'}).join('')+'</section><section class="v33list">'+action55('formation','Ancienne rubrique : formation','formation','purple','Stage à organiser dans Étudier · '+(count===8?'dossier renseigné':(8-count)+' informations à renseigner'))+action55('next','Prochaine échéance','calendar','blue',next?next.title+' · '+next.date.split('-').reverse().slice(0,2).join('/'):'Aucune échéance',next?'<small>J-'+delta+'</small>':'')+'</section><div class="v33grid">'+cards.map(([i,c,t,b,v])=>'<button class="v33tile" data-h55="'+v+'">'+v33Icon(i,c)+'<strong>'+esc(t)+'</strong><small>'+esc(b)+'</small></button>').join('')+'</div><dialog id="v43dialog" aria-label="Résumé"></dialog>';
+ return '<div class="v33greeting"><h2>Salam '+esc(who)+' !</h2><small>'+esc(new Date().toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+(mirror?' · Lecture seule':'')+'</small></div>'+quote+'<section class="v33list v43ia"><button class="v33row" data-h55="ai">'+v33Icon('sparkles','purple')+'<span class="v33label"><strong>Intelligence artificielle</strong><small>'+m.aiDone+'/'+m.ai.length+' apprentissages terminés</small><small class="tag51 '+esc(color)+'">'+esc(label)+'</small><span class="v43bar"><i style="width:'+Math.round(100*m.aiDone/Math.max(1,m.ai.length))+'%"></i></span></span><span class="v33chevron">›</span></button><div class="v33grid"><div class="v33tile"><small>Expériences réalisées</small><strong>'+m.experiences+'/'+m.skills.length+'</strong></div><div class="v33tile"><small>Compétences consolidées</small><strong>'+m.mastered+'/'+m.skills.length+'</strong></div></div></section><div class="v43counts">'+counts.map(([k,i,c,l])=>'<button data-h55="'+k+'">'+v33Icon(i,c)+'<strong>'+m[k].length+'</strong><small>'+l+'</small></button>').join('')+'</div><section class="v33list focus51"><div class="head51"><strong>Mes priorités</strong><button class="v33link" data-h55="tasks33">Toutes les tâches ›</button></div>'+rows.map((r,i)=>{const n=r.delta,l=n===null?'En cours':n===0?'Aujourd’hui':n<0?'J+'+(-n):'J-'+n;return '<button class="row51" data-h55="priority" data-i="'+i+'"><span>'+esc(r.title)+(r.family?' · '+esc(r.family):'')+'</span><b class="tag51 '+(n<0?'late':n===1?'soon':'')+'">'+l+'</b></button>'}).join('')+'</section><section class="v33list">'+action55('formation','Ancienne rubrique : formation','formation','purple','Stage à organiser dans Étudier · '+(count===8?'dossier renseigné':(8-count)+' informations à renseigner'))+action55('next','Prochaine échéance','calendar','blue',next?next.title+' · '+next.date.split('-').reverse().slice(0,2).join('/'):'Aucune échéance',next?'<small>J-'+delta+'</small>':'')+'</section><div class="v33grid">'+cards.map(([i,c,t,b,v])=>'<button class="v33tile" data-h55="'+v+'">'+v33Icon(i,c)+'<strong>'+esc(t)+'</strong><small>'+esc(b)+'</small></button>').join('')+'</div><dialog id="v43dialog" aria-label="Résumé"></dialog>';
 }
 function bindHome55(host,m,mirror){
  const priorities=priorities51(m.priorities,a29ISO(new Date()));
@@ -156,30 +151,23 @@ function bindHome55(host,m,mirror){
   return go(k);
  };
 }
-function ownHeader53(host){
- const quote=host.querySelector('.v33quote')?.outerHTML||'',m=mirror53(S);mirrorQuote63=quote||mirrorQuote63;
- host.classList.add('v43home');host.classList.remove?.('v53mirror');
- host.innerHTML=switch53('own')+'<section class="v33list"><div class="v53switch tabs61 hk62tools"><button type="button" data-h55="hk-supervision">Supervision HK</button><button type="button" data-h55="hk-results">Statistiques de Youssef</button><button type="button" data-h55="hk-journal">Historique de Youssef</button></div></section>'+homeMarkup55(m,quote,'Karim',false,true);
- bindSwitch55(host);bindHome55(host,m,false);
- for(const b of host.querySelectorAll('[data-h55^="hk-"]'))b.onclick=()=>supervision({'hk-supervision':'overview','hk-results':'results','hk-journal':'journal'}[b.dataset.h55]);
-}
-function renderOwnOrStudent55(host){
+function renderStudent64(host){
  const quote=host.querySelector('.v33quote')?.outerHTML||'';
  const m=mirror53(S);
- host.classList.add('v43home');host.innerHTML=homeMarkup55(m,quote,'Youssef',false);bindHome55(host,m,false);
+ host.classList.add('v43home','v64stack');host.innerHTML=homeMarkup55(m,quote,'Youssef',false);bindHome55(host,m,false);
 }
 async function enhanceHKHome53(host,run){
  if(!host)return;
- if(!await isHK()){mirrorMode55=false;remote55=null;mirrorOwner55='';return}
+ if(!await isHK()){mirrorMode55=false;remote55=null;mirrorOwner55='';document.getElementById('hkPopup64')?.close?.();return}
  if(run!==homeGeneration53||!host.isConnected||currentView!=='home')return;
- mirrorOwner55=cloudUser.uid;ownHome53=true;mirrorMode55=false;ownHeader53(host);
+ mirrorQuote63=host.querySelector('.v33quote')?.outerHTML||mirrorQuote63;await openMirror63('home');
 }
 async function openMirror63(view='home'){
  const owner=cloudUser?.uid,request=++mirrorRequest63;
  if(!await isHK()||cloudUser?.uid!==owner||request!==mirrorRequest63)return;
  const app=document.getElementById('app');if(!app)return;
- mirrorOwner55=owner;ownHome53=false;mirrorMode55=true;remote55=null;currentView='mirror55:'+view;navUpdate(sharedPage62(view));
- app.innerHTML='<div class="v33wrap v33dashboard v53mirror">'+switch53('student')+'<p role="status" id="mirror63status">Chargement de la progression de Youssef…</p><button type="button" id="retry63" hidden>Réessayer</button></div>';bindSwitch55(app);
+ mirrorOwner55=owner;mirrorMode55=true;remote55=null;currentView='mirror55:'+view;navUpdate(sharedPage62(view));
+ app.innerHTML='<div class="v33wrap v33dashboard v53mirror v64stack">'+hkToolbar64()+'<p role="status" id="mirror63status">Chargement de la progression de Youssef…</p><button type="button" id="retry63" hidden>Réessayer</button></div>';bindHK64(app);
  const status=app.querySelector('#mirror63status'),retry=app.querySelector('#retry63');
  retry.onclick=()=>openMirror63(view);
  const current=()=>request===mirrorRequest63&&mirrorMode55&&cloudUser?.uid===owner&&status.isConnected;
@@ -187,8 +175,25 @@ async function openMirror63(view='home'){
    const target=await target63(owner),r=await cloud.loadSupervision(target);
    if(!current()||!await isHK()||!current())return;
    if(!r.progress){status.textContent='Aucune progression de Youssef disponible sur Firebase.';retry.hidden=false;return}
-   remote55=r.progress;mirrorPage55(view,false);
+   remote55=r.progress;mirrorPage55(view,false);checkPopup64(owner,request,target);
  }catch{if(current()){status.textContent='Impossible de charger le profil Youssef. Vérifie la connexion ou les autorisations Firebase.';retry.hidden=false}}
+}
+let popupSig64='',popupOwner64='';
+async function checkPopup64(owner,request,target){
+ if(!remote55||!mirrorMode55||cloudUser?.uid!==owner||request!==mirrorRequest63)return;
+ let overrides;
+ try{overrides=await cloud.loadOverrides52(target)}catch{return} // Do not misrepresent restrictions if overrides cannot be read.
+ if(!remote55||!mirrorMode55||cloudUser?.uid!==owner||request!==mirrorRequest63||!await isHK())return;
+ const policy=restriction52(supervisionSnapshot(remote55,Date.now(),titleFor,[{...a42ResourceTask,at:'2026-12-15T00:00:00Z',rev:'baseline'}]),overrides);
+ const model=popupModel64(policy);
+ if(popupOwner64!==owner){popupOwner64=owner;popupSig64=''}
+ if(!model){popupSig64='';document.getElementById('hkPopup64')?.close?.();return}
+ if(popupSig64===model.signature)return;
+ if(document.querySelector('dialog[open]'))return;
+ let box=document.getElementById('hkPopup64');if(!box){box=document.createElement('dialog');box.id='hkPopup64';document.body.append(box)}
+ box.innerHTML='<div class="a29top"><h2>'+esc(model.title)+'</h2><button type="button" id="close64" aria-label="Fermer">×</button></div><p>'+esc(model.info)+'</p><small>Consultation HK · fermer cette fenêtre ne change rien pour Youssef.</small>'+model.rows.map(row=>'<section class="panel"><strong>'+esc(row.title)+'</strong><p>Limite : '+esc(new Date(row.started+48*3600000).toLocaleString('fr-CH'))+'</p>'+(row.critical?'':'<small>Créneau à planifier par Youssef</small>')+'</section>').join('')+'<button type="button" id="hkTasks64">Consulter les tâches</button>';
+ box.querySelector('#close64').onclick=()=>box.close();box.querySelector('#hkTasks64').onclick=()=>{box.close();mirrorPage55('tasks33',false)};
+ if(!box.open){box.showModal();popupSig64=model.signature}
 }
 let mirrorDate57=new Date(),mirrorAgendaMode57='week',mirrorFilter57='all';
 function mirrorAgenda57(container,m){
@@ -258,12 +263,12 @@ function mirrorPage55(view,refresh=false){
  const app=document.getElementById('app');if(!app)return;
  const title={agenda:'Agenda',bilan:'Résultats',tasks33:'Mes tâches',digital33:'Intelligence artificielle',formation:'Ma formation',goals33:'Mes objectifs',vacances:'Vacances',review33:'Mon bilan',current:'Aujourd’hui',late:'À rattraper',missing:'Manquants',study:'Étudier',more:'Plus',stats49:'Mon organisation',backup:'Compte et sauvegarde',aiHistory34:'Historique des questions',courses:'Cours et ressources',flash:'Flashcards',releaseHistory39:'À propos · Versions'}[view]||'Suivi';
  currentView='mirror55:'+view;navUpdate(['home','agenda','bilan','study','more'].includes(view)?view:['stats49','backup','aiHistory34','courses','flash','releaseHistory39'].includes(view)?'more':['revise','reviseFull','reviseExpress','reviseTools','setup','tests','errors','history','aps1Menu','aps3Menu','aps1Detail','aps3Detail','levels','coverageAudit'].includes(view)?'study':'home');
- app.innerHTML='<div class="v33wrap v33dashboard v53mirror">'+switch53('student')+'<div class="row" style="justify-content:space-between"><small>Youssef · Lecture seule</small><button type="button" id="mirrorRefresh63">Actualiser</button></div><div id="mirror55page"></div></div>';bindSwitch55(app);app.querySelector('#mirrorRefresh63').onclick=()=>openMirror63(view);
+ app.innerHTML='<div class="v33wrap v33dashboard v53mirror v64stack">'+hkToolbar64()+'<div class="row" style="justify-content:space-between"><small>Youssef · Lecture seule</small><button type="button" id="mirrorRefresh63">Actualiser</button></div><div id="mirror55page" class="v64stack'+(view==='home'?' v43home':'')+'"></div></div>';bindHK64(app);app.querySelector('#mirrorRefresh63').onclick=()=>openMirror63(view);
  const body=app.querySelector('#mirror55page');
  if(refresh){const owner=mirrorOwner55;target63(owner).then(target=>cloud.loadSupervision(target)).then(async r=>{if(r.progress&&mirrorMode55&&cloudUser?.uid===owner&&currentView==='mirror55:'+view&&body.isConnected&&!body.querySelector('dialog[open]')&&!body.contains?.(document.activeElement)&&await isHK()){remote55=r.progress;mirrorPage55(view,false)}}).catch(()=>{})}
  if(!remote55){body.textContent='Progression indisponible. Retour à l’accueil pour actualiser.';return}
  const m=mirror53(remote55);try{badge57()}catch{}
- if(view==='home'){body.innerHTML=homeMarkup55(m,mirrorQuote63,'Youssef',true)+'<section class="v33list"><button type="button" id="refresh58" class="v33row">Actualiser les données de Youssef</button></section>';bindHome55(body,m,true);body.querySelector('#refresh58').onclick=()=>openMirror63('home');return}
+ if(view==='home'){body.innerHTML=homeMarkup55(m,mirrorQuote63,'Karim',true)+'<section class="v33list"><button type="button" id="refresh58" class="v33row">Actualiser les données de Youssef</button></section>';bindHome55(body,m,true);body.querySelector('#refresh58').onclick=()=>openMirror63('home');return}
  if(view==='agenda'){mirrorAgenda57(body,m);return}
  if(view==='courses'){body.innerHTML=coursesMarkup59();return}
  if(view==='flash'){mirrorFlash59(body);return}
@@ -297,11 +302,10 @@ function mirrorPage55(view,refresh=false){
  for(const b of body.querySelectorAll('[data-more57]')){const page=b.dataset.page;b.onclick=()=>{if(page==='notify')showNotices57();else mirrorPage55(page)}}
 
 }
-home=function(){const result=originalHome(),host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){try{renderOwnOrStudent55(host)}catch{}enhanceHKHome53(host,run).catch(()=>{})}return result};
+home=function(){if(mirrorMode55&&cloudUser?.uid===mirrorOwner55)return mirrorPage55('home');const result=originalHome(),host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){try{renderStudent64(host)}catch{}enhanceHKHome53(host,run).catch(()=>{})}return result};
 go=function(view,...args){
  if(mirrorMode55&&cloudUser?.uid===mirrorOwner55)return mirrorPage55(view);
- const result=originalGo55(view,...args);
- if(sharedPages62.has(view)&&view!=='home'){const app=document.getElementById('app'),owner=cloudUser?.uid;isHK().then(ok=>{if(!ok||mirrorMode55||currentView!==view||cloudUser?.uid!==owner||!app?.isConnected||app.querySelector('#v53ownhome'))return;const sw=document.createElement('div');sw.innerHTML=switch53('own');app.prepend(sw);bindSwitch55(app)}).catch(()=>{})}
- return result;
+ if(mirrorMode55){mirrorMode55=false;remote55=null;++mirrorRequest63;document.getElementById('hkPopup64')?.close?.()}
+ return originalGo55(view,...args);
 };
-if(currentView==='home'&&cloudReady){const host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){renderOwnOrStudent55(host);enhanceHKHome53(host,run).catch(()=>{})}}
+if(currentView==='home'&&cloudReady){const host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){renderStudent64(host);enhanceHKHome53(host,run).catch(()=>{})}}
