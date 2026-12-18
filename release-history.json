@@ -1,5 +1,16 @@
 [
   {
+    "release": 68,
+    "date": "2026-12-18",
+    "origin": "HK",
+    "title": "QCM identiques et mode essai",
+    "items": [
+      "Même catalogue et mêmes écrans QCM pour les chapitres et PDF APS1/APS3.",
+      "QCM libre, révision express, parcours et examens blancs accessibles en mode essai HK.",
+      "Réponses, résultats, temps et rotation des questions d’essai non sauvegardés ; historique étudiant inchangé."
+    ]
+  },
+  {
     "release": 67,
     "date": "2026-12-18",
     "origin": "HK",
