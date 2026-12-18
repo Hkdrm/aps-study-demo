@@ -1,5 +1,16 @@
 [
   {
+    "release": 67,
+    "date": "2026-12-18",
+    "origin": "HK",
+    "title": "Informations simplifiées et assistant IA",
+    "items": [
+      "Bouton d’information discret et explications courtes, sans prénom.",
+      "Assistant ChatGPT accessible aussi en supervision, avec contexte de la page et historique propre au compte.",
+      "Restrictions, données et historique existants conservés."
+    ]
+  },
+  {
     "release": 66,
     "date": "2026-12-18",
     "origin": "HK",
