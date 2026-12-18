@@ -1,5 +1,16 @@
 [
   {
+    "release": 65,
+    "date": "2026-12-18",
+    "origin": "HK",
+    "title": "Tâches et navigation",
+    "items": [
+      "Fenêtres de retard compactes avec informations à la demande.",
+      "Accès direct aux tâches et grille adaptative par catégorie.",
+      "Tâches de l’agenda et navigation horizontale harmonisées."
+    ]
+  },
+  {
     "release": 64,
     "date": "2026-12-18",
     "origin": "HK",
