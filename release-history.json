@@ -1,5 +1,16 @@
 [
   {
+    "release": 69,
+    "date": "2026-12-18",
+    "origin": "HK",
+    "title": "Visibilité des tâches",
+    "items": [
+      "Tâches personnelles et demandes anciennes visibles dans les catégories et l’agenda.",
+      "Échéances et tâches à programmer incluses dans les compteurs du jour et du retard ; accès direct depuis l’accueil.",
+      "Aucune création, suppression ou modification des enregistrements existants."
+    ]
+  },
+  {
     "release": 68,
     "date": "2026-12-18",
     "origin": "HK",
