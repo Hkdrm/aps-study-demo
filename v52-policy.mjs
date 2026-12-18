@@ -68,7 +68,7 @@ export function validPlan52(row, scheduledAt, now=Date.now()){
 export function popupModel64(p){
  if(!p||!p.level)return null;
  const rows=p.pending.filter(r=>!r.planned||r.critical);if(!rows.length)return null;
- const title=p.level===2?'Régularisation obligatoire':'Tâches à planifier';
- const info=(p.level===2?'Le délai initial de 48 h est dépassé. Termine les tâches pour retrouver les fonctions restreintes. Les cours restent accessibles.':'Choisis un créneau avant la limite initiale de 48 h pour retrouver l’accès normal. Les reports ne repoussent pas la limite.')+' Les actions de suivi, reports et régularisations sont journalisés.';
+ const title=p.level===2?'Tâches en retard critique':'Tâches en retard';
+ const info=p.level===2?'Le délai de 48 h est dépassé. Termine les tâches concernées pour retrouver les fonctions restreintes. Les cours restent accessibles.':'Ouvre la tâche ou planifie un créneau dans les 48 h initiales. Un report ne prolonge pas ce délai. Les cours restent accessibles.';
  return {title,info,rows,signature:p.level+':'+p.pending.map(r=>r.key+':'+r.critical+':'+r.planned).join('|')};
 }
