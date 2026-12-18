@@ -71,7 +71,7 @@ function journal66(root,snapshot,model,progress,audit){
  period.onchange=cat.onchange=draw;draw();
 }
 async function supervision(section='journal',replay=false){
- if(!await isHK())return;
+ if(!await isHK()||!leavePreview68())return;
  const owner=cloudUser.uid;
  currentView='supervision53';if(!replay)v33Track('supervision53');navUpdate('more');
  v33Shell('Journal d’activité','<div class="a29top"><strong>Youssef</strong><button type="button" class="primary" id="v53refresh">Actualiser</button></div><div id="v52report" role="status"></div>');
@@ -188,10 +188,10 @@ async function openMirror63(view='home'){
 }
 let popupSig64='',popupOwner64='';
 async function checkPopup64(owner,request,target){
- if(!remote55||!mirrorMode55||cloudUser?.uid!==owner||request!==mirrorRequest63)return;
+ if(session?.preview||!remote55||!mirrorMode55||cloudUser?.uid!==owner||request!==mirrorRequest63)return;
  let overrides;
  try{overrides=await cloud.loadOverrides52(target)}catch{return} // Do not misrepresent restrictions if overrides cannot be read.
- if(!remote55||!mirrorMode55||cloudUser?.uid!==owner||request!==mirrorRequest63||!await isHK())return;
+ if(session?.preview||!remote55||!mirrorMode55||cloudUser?.uid!==owner||request!==mirrorRequest63||!await isHK())return;
  const policy=restriction52(supervisionSnapshot(remote55,Date.now(),titleFor,[{...a42ResourceTask,at:'2026-12-15T00:00:00Z',rev:'baseline'}]),overrides);
  const model=popupModel64(policy);
  if(popupOwner64!==owner){popupOwner64=owner;popupSig64=''}
@@ -221,7 +221,7 @@ function mirrorDirectTask65(row){
 }
 window.apsCalendar65=n=>{if(!mirrorMode55||currentView!=='mirror55:agenda'||!remote55)return;mirrorDate57=mirrorAgendaMode57==='month'?new Date(mirrorDate57.getFullYear(),mirrorDate57.getMonth()+n,1,12):a29Add(mirrorDate57,n*7);const body=document.getElementById('mirror55page');if(body)mirrorAgenda57(body,mirror53(remote55))};
 window.apsSupervision66=()=>supervision('journal',true);
-window.apsReplay65=(view,param)=>{if(view==='tasks33'&&param)taskUI65=JSON.parse(param);else if(view==='tasks33')taskUI65={tab:'categories',category:'',filter:'all'};mirrorPage55(view,false)};
+window.apsReplay65=(view,param)=>{if(view==='aps1Detail'&&aps1Label(param))aps1Scope=param;if(view==='aps3Detail'&&typeof param==='string'&&aps3Label(param))aps3Scope=param;if(view==='tasks33'&&param)taskUI65=JSON.parse(param);else if(view==='tasks33')taskUI65={tab:'categories',category:'',filter:'all'};mirrorPage55(view,false)};
 function mirrorTasks65(host,m){
  const today=a29ISO(new Date());
  const coach=m.priorities.filter(t=>t.i!==undefined).map(t=>({...t,event:false,category:'c'+t.i,html:()=>taskDetail61(t)}));
@@ -286,21 +286,27 @@ function mirrorHistory59(body,progress,errors=false){
 }
 let mirrorScope63='';
 function metric63(qs){const ids=new Set(qs.map(q=>q.id)),latest=new Map();for(const a of remote55.answers||[])if(ids.has(a.id))latest.set(a.id,a.ok);const correct=[...latest.values()].filter(Boolean).length;return (latest.size?Math.round(100*correct/latest.size)+' % de réussite':'Non évalué')+' · '+latest.size+'/'+ids.size+' vues'}
-function mirrorCatalog63(body,n){
- const pool=n===1?aps1Pool:aps3Pool,detail=n===1?'aps1Detail':'aps3Detail',item=(id,title)=>'<button type="button" data-scope63="'+esc(id)+'"><strong>'+esc(title)+'</strong><br><small>'+esc(metric63(pool(id)))+'</small></button>';
- const groups=n===1?aps1Tree.map(c=>[c.name,'chapter-'+c.t,c.pdfs]):D.topics.slice(0,12).map((name,t)=>[name,'a3chapter-'+t,aps3Docs.flatMap(([topic,label],j)=>topic===t?[['aps3-'+j,label]]:[])]);
- body.innerHTML='<h2>APS '+n+' · Révision</h2><p>PDF, chapitres et module complet.</p><div class="panel menu-list">'+item('aps'+n,'QCM global APS '+n)+'</div>'+groups.map(([name,id,docs])=>'<details class="panel"><summary><strong>'+esc(name)+'</strong> · '+pool(id).length+' questions</summary><div class="menu-list">'+item(id,'QCM global du chapitre')+docs.map(([id,label])=>item(id,label)).join('')+'</div></details>').join('');
- for(const b of body.querySelectorAll('[data-scope63]'))b.onclick=()=>{mirrorScope63=b.dataset.scope63;mirrorPage55(detail,false)};
+function mirrorCatalog63(body,n){(n===1?aps1Menu:aps3Menu)(body,metric63)}
+function mirrorScopeDetail63(body,n){(n===1?aps1Detail:aps3Detail)(body,metric63,true)}
+const qcmViews68=new Set(['aps1Detail','aps3Detail','setup','reviseExpress','reviseTools','tests','levels']);
+window.apsQcmPreview68=()=>{
+ const view=String(currentView).replace(/^mirror55:/,'');
+ if(!mirrorMode55||!remote55||!cloudReady||!cloudAuthorized||cloudUser?.uid!==mirrorOwner55||!currentView.startsWith('mirror55:')||!qcmViews68.has(view))return null;
+ return {owner:mirrorOwner55,returnView:view};
+};
+function leavePreview68(){
+ if(!session?.preview)return true;
+ if(session.active&&!confirm('Quitter cette série d’essai ?'))return false;
+ pauseQcmTime();clearInterval(timer);session=null;document.body.classList.remove('quiz-mode');return true;
 }
-function mirrorScopeDetail63(body,n){const pool=n===1?aps1Pool:aps3Pool,label=n===1?aps1Label:aps3Label,id=mirrorScope63||'aps'+n,qs=pool(id);body.innerHTML='<h2>'+esc(label(id)||'APS '+n)+'</h2><p>'+esc(metric63(qs))+'</p>'+[1,2,3].map(l=>{const bank=qs.filter(q=>q.levelV6===l);return '<details class="panel"><summary>Niveau '+l+' · '+esc(levelNames[l-1])+' · '+bank.length+' questions</summary><p>'+esc(metric63(bank))+'</p>'+bank.map(q=>'<details><summary>'+esc(q.q)+'</summary>'+((q.o||[]).map((o,j)=>'<p>'+esc(String.fromCharCode(65+j)+'. '+o)+'</p>').join(''))+'<small>'+esc(q.sourceDoc||'')+(q.sourcePage?' · p. '+esc(String(q.sourcePage)):'')+'</small></details>').join('')+'</details>'}).join('')+'<button id="scopeBack63">Retour aux chapitres APS '+n+'</button>';body.querySelector('#scopeBack63').onclick=()=>mirrorPage55('aps'+n+'Menu',false)}
-function staticRead63(body,html){body.innerHTML=html;for(const el of body.querySelectorAll('button,input,select,textarea,form')){el.removeAttribute('onclick');el.removeAttribute('onchange');el.removeAttribute('onsubmit');if(el.tagName!=='FORM')el.disabled=true}body.insertAdjacentHTML('beforeend','<p><small>Consultation uniquement : aucune série ne peut être démarrée au nom de Youssef.</small></p>')}
-function mirrorLevels63(body){const hist=remote55.history||[];body.innerHTML='<h2>Parcours QCM</h2>'+[1,2,3].map((l,i)=>{const rows=hist.filter(h=>h.level===l&&h.total>0),best=rows.length?Math.max(...rows.map(h=>100*h.score/h.total)):null;return '<section class="panel"><h3>Niveau '+l+' · '+esc(levelNames[i])+'</h3><p>'+levelGroups[i].length+' questions · '+levelSizes[i]+' par série</p><strong>'+(best===null?'Non évalué':Math.round(best)+' %')+'</strong><p>'+(best>=80?'Validé':'Non validé')+'</p></section>'}).join('')}
+function previewNote68(body){body.insertAdjacentHTML('afterbegin','<p class="muted" role="status">Mode essai · Rien n’est enregistré.</p>')}
 function mirrorPage55(view,refresh=false){
+ if(!leavePreview68())return;
  if(!mirrorMode55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized){mirrorMode55=false;remote55=null;return originalGo55('home')}
  if(!remote55)return openMirror63(view);
  const app=document.getElementById('app');if(!app)return;
  const title={agenda:'Agenda',bilan:'Résultats',tasks33:'Mes tâches',digital33:'Intelligence artificielle',formation:'Ma formation',goals33:'Mes objectifs',vacances:'Vacances',review33:'Mon bilan',current:'Aujourd’hui',late:'À rattraper',missing:'Manquants',study:'Étudier',more:'Plus',stats49:'Mon organisation',backup:'Compte et sauvegarde',aiHistory34:'Historique des questions',courses:'Cours et ressources',flash:'Flashcards',releaseHistory39:'À propos · Versions'}[view]||'Suivi';
- currentView='mirror55:'+view;v33Track(currentView);navUpdate(['home','agenda','bilan','study','more'].includes(view)?view:['stats49','backup','aiHistory34','courses','flash','releaseHistory39'].includes(view)?'more':['revise','reviseFull','reviseExpress','reviseTools','setup','tests','errors','history','aps1Menu','aps3Menu','aps1Detail','aps3Detail','levels','coverageAudit'].includes(view)?'study':'home');
+ currentView='mirror55:'+view;v33Track(currentView,view==='aps1Detail'?aps1Scope:view==='aps3Detail'?aps3Scope:null);navUpdate(['home','agenda','bilan','study','more'].includes(view)?view:['stats49','backup','aiHistory34','courses','flash','releaseHistory39'].includes(view)?'more':['revise','reviseFull','reviseExpress','reviseTools','setup','tests','errors','history','aps1Menu','aps3Menu','aps1Detail','aps3Detail','levels','coverageAudit'].includes(view)?'study':'home');
  app.innerHTML='<div class="v33wrap v33dashboard v53mirror v64stack">'+'<div class="hk66bar"><small>Youssef · Lecture seule</small>'+hkToolbar64()+'<button type="button" id="mirrorRefresh63" aria-label="Actualiser">↻</button></div><div id="mirror55page" class="v64stack'+(view==='home'?' v43home':'')+'"></div></div>';bindHK64(app);app.querySelector('#mirrorRefresh63').onclick=()=>openMirror63(view);
  const body=app.querySelector('#mirror55page');
  if(refresh){const owner=mirrorOwner55;target63(owner).then(target=>cloud.loadSupervision(target)).then(async r=>{if(r.progress&&mirrorMode55&&cloudUser?.uid===owner&&currentView==='mirror55:'+view&&body.isConnected&&!body.querySelector('dialog[open]')&&!body.contains?.(document.activeElement)&&await isHK()){remote55=r.progress;mirrorPage55(view,false)}}).catch(()=>{})}
@@ -317,12 +323,12 @@ function mirrorPage55(view,refresh=false){
  if(view==='reviseFull'){mirrorRevisionMenu59(body,'Révision complète',[['aps1Menu','APS 1','4 chapitres · 7 PDF'],['aps3Menu','APS 3','12 chapitres · 23 PDF']]);return}
  if(view==='aps1Menu'||view==='aps3Menu'){mirrorCatalog63(body,view==='aps1Menu'?1:3);return}
  if(view==='aps1Detail'||view==='aps3Detail'){mirrorScopeDetail63(body,view==='aps1Detail'?1:3);return}
- if(view==='reviseExpress'){staticRead63(body,'<h2>Révision express</h2>'+expressPanel(1)+expressPanel(3));return}
- if(view==='reviseTools'){mirrorRevisionMenu59(body,'Outils complémentaires',[['setup','QCM libre','Révision intelligente et entraînement'],['levels','Parcours QCM historique','Trois niveaux'],['coverageAudit','Audit de préparation','Couverture des questions'],['history','Historique QCM','Sessions enregistrées']]);return}
- if(view==='levels'){mirrorLevels63(body);return}
+ if(view==='reviseExpress'){reviseExpress(body);previewNote68(body);return}
+ if(view==='reviseTools'){reviseTools(body);previewNote68(body);return}
+ if(view==='levels'){levels(body,remote55,true);previewNote68(body);return}
  if(view==='coverageAudit'){body.innerHTML='<h2>Audit de préparation à l’examen</h2><section class="panel">'+D.topics.map((name,t)=>'<p>'+esc(name)+' · '+[1,2,3].map(l=>'N'+l+' : '+D.qs.filter(q=>q.t===t&&q.levelV6===l).length).join(' · ')+'</p>').join('')+'</section>';return}
- if(view==='setup'){staticRead63(body,'<h2>Nouveau QCM</h2><section class="panel"><strong>APS3 · Série avec corrigés détaillés</strong><p>5 questions renouvelées par série.</p><label>Module ou chapitre<select>'+topicOpts()+'</select></label><label>Nombre de questions<select><option>5</option><option>10</option><option>20</option><option>36</option></select></label><p>Entraînement classique ou intelligent</p></section>');return}
- if(view==='tests'){staticRead63(body,'<h2>Examens blancs</h2>'+officialMenu(1)+officialMenu(3)+'<h3>Tests libres</h3><p>QCM, phrases à trous, schémas à compléter.</p>');return}
+ if(view==='setup'){setup(body);previewNote68(body);return}
+ if(view==='tests'){tests(body);previewNote68(body);return}
  if(view==='bilan'){body.innerHTML=resultsBody55(m.events,m.grades,remote55,mirrorTab55,false);for(const b of body.querySelectorAll('[data-results55]'))b.onclick=()=>{mirrorTab55=b.dataset.results55;mirrorPage55('bilan',false)};return}
  let content='';
  if(view==='tasks33'){mirrorTasks65(body,m);return}
@@ -343,7 +349,7 @@ function mirrorPage55(view,refresh=false){
 home=function(){if(mirrorMode55&&cloudUser?.uid===mirrorOwner55)return mirrorPage55('home');const result=originalHome(),host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){try{renderStudent64(host)}catch{}enhanceHKHome53(host,run).catch(()=>{})}return result};
 go=function(view,...args){
  if(mirrorMode55&&cloudUser?.uid===mirrorOwner55)return mirrorPage55(view);
- if(mirrorMode55){mirrorMode55=false;remote55=null;++mirrorRequest63;document.getElementById('hkPopup64')?.close?.()}
+ if(mirrorMode55){if(session?.preview){pauseQcmTime();clearInterval(timer);session=null;}mirrorMode55=false;remote55=null;++mirrorRequest63;document.getElementById('hkPopup64')?.close?.()}
  return originalGo55(view,...args);
 };
 if(currentView==='home'&&cloudReady){const host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){renderStudent64(host);enhanceHKHome53(host,run).catch(()=>{})}}
