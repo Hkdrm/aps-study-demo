@@ -137,12 +137,33 @@ function action55(k,label,icon,color,sub,extra=''){
  return '<button class="v33row" data-h55="'+k+'">'+v33Icon(icon,color)+'<span class="v33label"><strong>'+esc(label)+'</strong><small>'+esc(sub)+'</small></span>'+extra+'<span class="v33chevron" aria-hidden="true">›</span></button>';
 }
 
+function homePriorityRows69(m,today){
+ const due=(m.priorities||[]).filter(r=>r.due&&r.due<=today&&![6].includes(r.group)&&!['done','na','unknown','waiting'].includes(r.status));
+ return due.sort((a,b)=>String(a.due).localeCompare(String(b.due))||String(a.title).localeCompare(String(b.title))).map(r=>({...r,delta:gap51(r.due,today)}));
+}
+function carouselMarkup69(rows){
+ const count=rows.length,controls=count>1?'<button type="button" data-carousel69="prev" aria-label="Tâche précédente">‹</button><small data-carousel69-counter>1/'+count+'</small><button type="button" data-carousel69="next" aria-label="Tâche suivante">›</button><button type="button" data-carousel69="pause" aria-label="Mettre le défilement en pause" aria-pressed="false">Ⅱ</button>':'';
+ return '<section class="v33list focus51 priority69" data-no-swipe aria-label="Tâches à traiter"><div class="head51"><strong>À traiter</strong><div class="priority69controls">'+controls+'<button type="button" class="v33link" data-h55="tasks33">Toutes ›</button></div></div>'+(count?'<div class="priority69track" data-carousel69-track>'+rows.map((r,i)=>'<button type="button" class="row51" data-h55="priority" data-i="'+i+'"><span>'+esc(r.title)+'</span><b class="tag51 '+(r.delta<0?'late':'')+'">'+(r.delta<0?'En retard · '+(-r.delta)+' j':'Aujourd’hui')+'</b></button>').join('')+'</div>':'<p class="priority69empty">Aucune tâche en retard ou à faire aujourd’hui.</p>')+'</section>';
+}
+function bindCarousel69(host,count){
+ if(count<2)return;
+ const section=host.querySelector('.priority69'),track=section?.querySelector('[data-carousel69-track]'),counter=section?.querySelector('[data-carousel69-counter]'),prev=section?.querySelector('[data-carousel69="prev"]'),next=section?.querySelector('[data-carousel69="next"]'),toggle=section?.querySelector('[data-carousel69="pause"]');
+ if(!track||!counter||!prev||!next||!toggle)return;
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;let paused=reduced,index=0,until=0;
+ const update=()=>{index=Math.min(count-1,Math.max(0,Math.round(track.scrollLeft/Math.max(1,track.clientWidth))));counter.textContent=(index+1)+'/'+count;};
+ const pause=()=>{toggle.textContent=paused?'▶':'Ⅱ';toggle.setAttribute('aria-label',paused?'Reprendre le défilement':'Mettre le défilement en pause');toggle.setAttribute('aria-pressed',String(paused))};pause();
+ const move=n=>{index=(n+count)%count;if(track.clientWidth>0)track.scrollTo({left:index*track.clientWidth,behavior:reduced?'auto':'smooth'});counter.textContent=(index+1)+'/'+count};
+ const interact=()=>{until=Date.now()+12000};
+ prev.onclick=()=>{interact();move(index-1)};next.onclick=()=>{interact();move(index+1)};toggle.onclick=()=>{paused=!paused;pause();interact()};
+ track.addEventListener('scroll',update,{passive:true});track.addEventListener('pointerdown',interact,{passive:true});
+ const timer=setInterval(()=>{if(!section.isConnected){clearInterval(timer);return}if(paused||Date.now()<until||document.hidden||document.querySelector('dialog[open]')||section.matches(':hover')||section.contains(document.activeElement))return;move(index+1)},7000);
+}
 function homeMarkup55(m,quote,who,mirror){
  const today=a29ISO(new Date()),[label,color]=ai51(today,m.coaching,m.aiDone,m.ai.length),counts=[['current','calendar','green','Aujourd’hui'],['late','target','orange','En retard'],['missing','book','blue','Manquants']];
- const rows=priorities51(m.priorities,today),r=rows[0],n=r?.delta;
+ const rows=homePriorityRows69(m,today);
  const cards=[['tasks','blue','Mes tâches','tasks33'],['target','green','Objectifs','goals33'],['formation','purple','Formation','formation'],['review','orange','Mon bilan','review33']];
- const priority=r?'<button class="row51" data-h55="priority" data-i="0"><span>'+esc(r.title)+'</span><b class="tag51 '+(n<0?'late':n===1?'soon':'')+'">'+(n===null?'En cours':n===0?'Aujourd’hui':n<0?'J+'+(-n):'J-'+n)+'</b></button>':'<button class="row51" data-h55="tasks33"><span>Aucune priorité</span><b>›</b></button>';
- return '<div class="home66"><div class="v33greeting"><h2>Salam '+esc(who)+' !</h2><small>'+esc(new Date().toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long'}))+'</small></div>'+(quote?'<div class="home66quote">'+quote+'<button type="button" data-h55="quote" aria-label="Lire le rappel du jour">ⓘ</button></div>':'')+'<section class="v33list v43ia"><button class="v33row" data-h55="ai">'+v33Icon('sparkles','purple')+'<span class="v33label"><strong>Intelligence artificielle</strong><small>'+m.aiDone+'/'+m.ai.length+' apprentissages · '+esc(label)+'</small><span class="v43bar"><i style="width:'+Math.round(100*m.aiDone/Math.max(1,m.ai.length))+'%"></i></span></span><span class="v33chevron">›</span></button></section><div class="v43counts">'+counts.map(([k,i,c,l])=>'<button data-h55="'+k+'">'+v33Icon(i,c)+'<strong>'+m[k].length+'</strong><small>'+l+'</small></button>').join('')+'</div><section class="v33list focus51"><div class="head51"><strong>Priorité</strong><button class="v33link" data-h55="tasks33">Toutes ›</button></div>'+priority+'</section><div class="home66shortcuts">'+cards.map(([i,c,t,v])=>'<button class="v33tile" data-h55="'+v+'">'+v33Icon(i,c)+'<strong>'+esc(t)+'</strong></button>').join('')+'</div></div><dialog id="v43dialog" aria-label="Résumé"></dialog>';
+ const priority=carouselMarkup69(rows);
+ return '<div class="home66"><div class="v33greeting"><h2>Salam '+esc(who)+' !</h2><small>'+esc(new Date().toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long'}))+'</small></div>'+(quote?'<div class="home66quote">'+quote+'<button type="button" data-h55="quote" aria-label="Lire le rappel du jour">ⓘ</button></div>':'')+'<section class="v33list v43ia"><button class="v33row" data-h55="ai">'+v33Icon('sparkles','purple')+'<span class="v33label"><strong>Intelligence artificielle</strong><small>'+m.aiDone+'/'+m.ai.length+' apprentissages · '+esc(label)+'</small><span class="v43bar"><i style="width:'+Math.round(100*m.aiDone/Math.max(1,m.ai.length))+'%"></i></span></span><span class="v33chevron">›</span></button></section><div class="v43counts">'+counts.map(([k,i,c,l])=>'<button data-h55="'+k+'">'+v33Icon(i,c)+'<strong>'+m[k].length+'</strong><small>'+l+'</small></button>').join('')+'</div>'+priority+'<div class="home66shortcuts">'+cards.map(([i,c,t,v])=>'<button class="v33tile" data-h55="'+v+'">'+v33Icon(i,c)+'<strong>'+esc(t)+'</strong></button>').join('')+'</div></div><dialog id="v43dialog" aria-label="Résumé"></dialog>';
 }
 function homeTasks69(host,m,k,mirror){
  const d=host.querySelector('#v43dialog'),items=m[k]||[];if(!d)return;
@@ -152,7 +173,7 @@ function homeTasks69(host,m,k,mirror){
  if(!d.open)d.showModal();
 }
 function bindHome55(host,m,mirror){
- const priorities=priorities51(m.priorities,a29ISO(new Date()));
+ const priorities=homePriorityRows69(m,a29ISO(new Date()));bindCarousel69(host,priorities.length);
  for(const b of host.querySelectorAll('[data-h55]'))b.onclick=()=>{
   const k=b.dataset.h55;
   if(k==='current'||k==='late')return homeTasks69(host,m,k,mirror);
@@ -264,11 +285,11 @@ function notices57(){
  if(!mirrorMode55||!remote55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized)return [];
  const m=mirror53(remote55),today=a29ISO(new Date());return pedagogicalNotices57(m,remote55,today,examStatus54(m.events,m.grades,today));
 }
-function badge57(){const b=document.getElementById('bell57');if(!b)return;const list=notices57();b.querySelector('b').textContent=String(list.filter(x=>x.priority).length||'');b.setAttribute?.('aria-label','Rappels prioritaires de Youssef (et non notifications non lues)');b.onclick=showNotices57}
+function badge57(){const b=document.getElementById('bell57');if(!b)return;const list=notices57();b.querySelector('b').textContent=String(list.filter(x=>x.priority).length||'');b.setAttribute?.('aria-label','Notifications · '+list.filter(x=>x.priority).length+' rappels prioritaires');b.onclick=showNotices57}
 function showNotices57(){
  if(!mirrorMode55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized)return;
  const list=notices57();let box=document.getElementById('box57');if(!box){box=document.createElement('dialog');box.id='box57';document.body.append(box)}
- box.innerHTML='<div class="a29top"><strong>Notifications · Youssef</strong><button type="button" id="close57">×</button></div><p><small>Rappels pédagogiques synchronisés. Le compteur indique les rappels prioritaires, pas les notifications non lues sur son appareil.</small></p>'+(list.length?list.map((x,i)=>'<button class="item" data-notice57="'+i+'"><strong>'+esc(x.title)+'</strong><small>'+esc(x.body)+(x.date?' · '+esc(date55(x.date)):'')+'</small></button>').join(''):'<p>Aucun rappel ou événement récent.</p>');
+ box.innerHTML='<div class="a29top"><strong>Notifications</strong><button type="button" id="close57">×</button></div><p><small>Rappels pédagogiques synchronisés. Le compteur indique les rappels prioritaires.</small></p>'+(list.length?list.map((x,i)=>'<button class="item" data-notice57="'+i+'"><strong>'+esc(x.title)+'</strong><small>'+esc(x.body)+(x.date?' · '+esc(date55(x.date)):'')+'</small></button>').join(''):'<p>Aucun rappel ou événement récent.</p>');
  box.querySelector('#close57').onclick=()=>box.close();
  for(const b of box.querySelectorAll('[data-notice57]'))b.onclick=()=>{const n=list[Number(b.dataset.notice57)];box.close();if(n){if(n.view==='agenda'&&n.date){mirrorDate57=a29Parse(n.date);mirrorAgendaMode57='week'}mirrorPage55(n.view)}};
  if(!box.open)box.showModal();
@@ -315,7 +336,7 @@ function mirrorPage55(view,refresh=false){
  const app=document.getElementById('app');if(!app)return;
  const title={agenda:'Agenda',bilan:'Résultats',tasks33:'Mes tâches',digital33:'Intelligence artificielle',formation:'Ma formation',goals33:'Mes objectifs',vacances:'Vacances',review33:'Mon bilan',current:'Aujourd’hui',late:'À rattraper',missing:'Manquants',study:'Étudier',more:'Plus',stats49:'Mon organisation',backup:'Compte et sauvegarde',aiHistory34:'Historique des questions',courses:'Cours et ressources',flash:'Flashcards',releaseHistory39:'À propos · Versions'}[view]||'Suivi';
  currentView='mirror55:'+view;v33Track(currentView,view==='aps1Detail'?aps1Scope:view==='aps3Detail'?aps3Scope:null);navUpdate(['home','agenda','bilan','study','more'].includes(view)?view:['stats49','backup','aiHistory34','courses','flash','releaseHistory39'].includes(view)?'more':['revise','reviseFull','reviseExpress','reviseTools','setup','tests','errors','history','aps1Menu','aps3Menu','aps1Detail','aps3Detail','levels','coverageAudit'].includes(view)?'study':'home');
- app.innerHTML='<div class="v33wrap v33dashboard v53mirror v64stack">'+'<div class="hk66bar"><small>Youssef · Lecture seule</small>'+hkToolbar64()+'<button type="button" id="mirrorRefresh63" aria-label="Actualiser">↻</button></div><div id="mirror55page" class="v64stack'+(view==='home'?' v43home':'')+'"></div></div>';bindHK64(app);app.querySelector('#mirrorRefresh63').onclick=()=>openMirror63(view);
+ app.innerHTML='<div class="v33wrap v33dashboard v53mirror v64stack">'+'<div class="hk66bar"><small>Youssef · Lecture seule</small>'+hkToolbar64()+'<button type="button" id="mirrorRefresh63" aria-label="Actualiser">↻</button></div><div id="mirror55page" class="v64stack'+(view==='home'?' v43home':'')+'"></div></div>';bindHK64(app);app.querySelector('#mirrorRefresh63').onclick=()=>openMirror63(view);if(view==='home')scheduleAppUpdate();
  const body=app.querySelector('#mirror55page');
  if(refresh){const owner=mirrorOwner55;target63(owner).then(target=>cloud.loadSupervision(target)).then(async r=>{if(r.progress&&mirrorMode55&&cloudUser?.uid===owner&&currentView==='mirror55:'+view&&body.isConnected&&!body.querySelector('dialog[open]')&&!body.contains?.(document.activeElement)&&await isHK()){remote55=r.progress;mirrorPage55(view,false)}}).catch(()=>{})}
  if(!remote55){body.textContent='Progression indisponible. Retour à l’accueil pour actualiser.';return}
