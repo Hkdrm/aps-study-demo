@@ -63,3 +63,12 @@ export function restriction52(snapshot, overrides=[], now=Date.now()){
 export function validPlan52(row, scheduledAt, now=Date.now()){
  return !!row&&!row.critical&&Number.isFinite(scheduledAt)&&scheduledAt>=now&&scheduledAt<=row.started+2*DAY;
 }
+
+// Shared presentation; the student gate and HK preview use the identical policy and labels.
+export function popupModel64(p){
+ if(!p||!p.level)return null;
+ const rows=p.pending.filter(r=>!r.planned||r.critical);if(!rows.length)return null;
+ const title=p.level===2?'Régularisation obligatoire':'Tâches à planifier';
+ const info=(p.level===2?'Le délai initial de 48 h est dépassé. Termine les tâches pour retrouver les fonctions restreintes. Les cours restent accessibles.':'Choisis un créneau avant la limite initiale de 48 h pour retrouver l’accès normal. Les reports ne repoussent pas la limite.')+' Les actions de suivi, reports et régularisations sont journalisés.';
+ return {title,info,rows,signature:p.level+':'+p.pending.map(r=>r.key+':'+r.critical+':'+r.planned).join('|')};
+}
