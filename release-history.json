@@ -1,5 +1,15 @@
 [
   {
+    "release": 63,
+    "date": "2026-12-18",
+    "origin": "HK",
+    "title": "Navigation et accès",
+    "items": [
+      "Accès inter-appareils amélioré.",
+      "Consultation des rubriques de révision et des résultats."
+    ]
+  },
+  {
     "release": 62,
     "date": "2026-12-18",
     "origin": "HK",
