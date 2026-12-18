@@ -1,6 +1,6 @@
 // V53, supervision. Never copies remote progress into S or local progress.
 // Identity check only controls navigation; Firestore rules are the authorization boundary.
-import {supervisionSnapshot,restriction52,popupModel64} from './v52-policy.mjs?v=64';
+import {supervisionSnapshot,restriction52,popupModel64} from './v52-policy.mjs?v=65';
 import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs?v=64';
 import * as studentView58 from './v53-student-view.mjs?v=64';
 const {projectStudent}=studentView58;
@@ -191,9 +191,38 @@ async function checkPopup64(owner,request,target){
  if(popupSig64===model.signature)return;
  if(document.querySelector('dialog[open]'))return;
  let box=document.getElementById('hkPopup64');if(!box){box=document.createElement('dialog');box.id='hkPopup64';document.body.append(box)}
- box.innerHTML='<div class="a29top"><h2>'+esc(model.title)+'</h2><button type="button" id="close64" aria-label="Fermer">×</button></div><p>'+esc(model.info)+'</p><small>Consultation HK · fermer cette fenêtre ne change rien pour Youssef.</small>'+model.rows.map(row=>'<section class="panel"><strong>'+esc(row.title)+'</strong><p>Limite : '+esc(new Date(row.started+48*3600000).toLocaleString('fr-CH'))+'</p>'+(row.critical?'':'<small>Créneau à planifier par Youssef</small>')+'</section>').join('')+'<button type="button" id="hkTasks64">Consulter les tâches</button>';
- box.querySelector('#close64').onclick=()=>box.close();box.querySelector('#hkTasks64').onclick=()=>{box.close();mirrorPage55('tasks33',false)};
+ box.replaceChildren();
+ popupHeader65(box,model,true);
+ for(const row of model.rows)box.append(popupTask65(row,()=>{box.close();mirrorDirectTask65(row)}));
  if(!box.open){box.showModal();popupSig64=model.signature}
+}
+
+function mirrorDirectTask65(row){
+ if(!mirrorMode55||!remote55||cloudUser?.uid!==mirrorOwner55)return;
+ const m=mirror53(remote55);
+ if(row.kind==='events'){
+  const item=m.events.find(x=>x.id===row.id);if(!item)return;
+  mirrorDate57=a29Parse(item.data.date);mirrorPage55('agenda',false);
+  const body=document.getElementById('mirror55page');if(body)mirrorEvent57(body,item,item.data.date);return;
+ }
+ const [i,j]=row.id.split('-').map(Number),task=m.groups[i]?.tasks.find(t=>t.j===j);if(!task)return;
+ const box=document.createElement('dialog');box.className='panel';box.setAttribute('aria-label','Tâche en lecture seule');
+ box.innerHTML='<div class="a29top"><strong>Lecture seule</strong><button type="button" aria-label="Fermer">×</button></div>'+taskDetail61(task);
+ box.querySelector('details').open=true;box.querySelector('button').onclick=()=>box.close();
+ box.addEventListener('close',()=>box.remove(),{once:true});document.body.append(box);box.showModal();
+}
+window.apsCalendar65=n=>{if(!mirrorMode55||currentView!=='mirror55:agenda'||!remote55)return;mirrorDate57=mirrorAgendaMode57==='month'?new Date(mirrorDate57.getFullYear(),mirrorDate57.getMonth()+n,1,12):a29Add(mirrorDate57,n*7);const body=document.getElementById('mirror55page');if(body)mirrorAgenda57(body,mirror53(remote55))};
+window.apsReplay65=(view,param)=>{if(view==='tasks33'&&param)taskUI65=JSON.parse(param);else if(view==='tasks33')taskUI65={tab:'categories',category:'',filter:'all'};mirrorPage55(view,false)};
+function mirrorTasks65(host,m){
+ const today=a29ISO(new Date());
+ const coach=m.priorities.filter(t=>t.i!==undefined).map(t=>({...t,event:false,category:'c'+t.i,html:()=>taskDetail61(t)}));
+ const events=m.events.filter(x=>isTask47(x.data)&&x.data.status!=='Annulé').map(x=>{
+ const d=x.data,due=d.request47?due48(d):d.endDate||d.date||'',status=d.status==='Terminé'?'done':'todo',group=status==='done'?6:due&&due<today?0:due===today?1:due?4:5;
+ return {title:d.title,event:true,due,status,group,family:d.request47||'',html:()=>'<div class="v32task"><button type="button" class="v33row" data-event65="'+esc(x.id)+'"><span class="v33label"><strong>'+esc(d.title)+'</strong><small>'+esc(due?date55(due):'Sans échéance')+' · '+esc(status53[status])+'</small></span>'+v33Chevron()+'</button></div>'}
+ });
+ host.innerHTML='<h2>Mes tâches</h2><div id="mirrorTasks65"></div>';const root=host.querySelector('#mirrorTasks65');
+ taskDashboard65(root,[...coach,...events],true);
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-event65]');if(b)mirrorDirectTask65({kind:'events',id:b.dataset.event65})});
 }
 let mirrorDate57=new Date(),mirrorAgendaMode57='week',mirrorFilter57='all';
 function mirrorAgenda57(container,m){
@@ -262,7 +291,7 @@ function mirrorPage55(view,refresh=false){
  if(!remote55)return openMirror63(view);
  const app=document.getElementById('app');if(!app)return;
  const title={agenda:'Agenda',bilan:'Résultats',tasks33:'Mes tâches',digital33:'Intelligence artificielle',formation:'Ma formation',goals33:'Mes objectifs',vacances:'Vacances',review33:'Mon bilan',current:'Aujourd’hui',late:'À rattraper',missing:'Manquants',study:'Étudier',more:'Plus',stats49:'Mon organisation',backup:'Compte et sauvegarde',aiHistory34:'Historique des questions',courses:'Cours et ressources',flash:'Flashcards',releaseHistory39:'À propos · Versions'}[view]||'Suivi';
- currentView='mirror55:'+view;navUpdate(['home','agenda','bilan','study','more'].includes(view)?view:['stats49','backup','aiHistory34','courses','flash','releaseHistory39'].includes(view)?'more':['revise','reviseFull','reviseExpress','reviseTools','setup','tests','errors','history','aps1Menu','aps3Menu','aps1Detail','aps3Detail','levels','coverageAudit'].includes(view)?'study':'home');
+ currentView='mirror55:'+view;v33Track(currentView);navUpdate(['home','agenda','bilan','study','more'].includes(view)?view:['stats49','backup','aiHistory34','courses','flash','releaseHistory39'].includes(view)?'more':['revise','reviseFull','reviseExpress','reviseTools','setup','tests','errors','history','aps1Menu','aps3Menu','aps1Detail','aps3Detail','levels','coverageAudit'].includes(view)?'study':'home');
  app.innerHTML='<div class="v33wrap v33dashboard v53mirror v64stack">'+hkToolbar64()+'<div class="row" style="justify-content:space-between"><small>Youssef · Lecture seule</small><button type="button" id="mirrorRefresh63">Actualiser</button></div><div id="mirror55page" class="v64stack'+(view==='home'?' v43home':'')+'"></div></div>';bindHK64(app);app.querySelector('#mirrorRefresh63').onclick=()=>openMirror63(view);
  const body=app.querySelector('#mirror55page');
  if(refresh){const owner=mirrorOwner55;target63(owner).then(target=>cloud.loadSupervision(target)).then(async r=>{if(r.progress&&mirrorMode55&&cloudUser?.uid===owner&&currentView==='mirror55:'+view&&body.isConnected&&!body.querySelector('dialog[open]')&&!body.contains?.(document.activeElement)&&await isHK()){remote55=r.progress;mirrorPage55(view,false)}}).catch(()=>{})}
@@ -287,8 +316,8 @@ function mirrorPage55(view,refresh=false){
  if(view==='tests'){staticRead63(body,'<h2>Examens blancs</h2>'+officialMenu(1)+officialMenu(3)+'<h3>Tests libres</h3><p>QCM, phrases à trous, schémas à compléter.</p>');return}
  if(view==='bilan'){body.innerHTML=resultsBody55(m.events,m.grades,remote55,mirrorTab55,false);for(const b of body.querySelectorAll('[data-results55]'))b.onclick=()=>{mirrorTab55=b.dataset.results55;mirrorPage55('bilan',false)};return}
  let content='';
- if(view==='tasks33')content=m.groups.map(g=>'<details class="v33list"><summary>'+esc(g.title)+' · '+g.done+'/'+g.total+'</summary>'+g.tasks.map(taskDetail61).join('')+'</details>').join('')+'<h3>Tâches de l’agenda</h3><section class="v33list">'+items53(m.priorities.filter(x=>x.i===undefined))+'</section>';
- else if(view==='digital33')content='<section class="v33list">'+aiMarkup53(m,true)+'</section>';
+ if(view==='tasks33'){mirrorTasks65(body,m);return}
+ if(view==='digital33')content='<section class="v33list">'+aiMarkup53(m,true)+'</section>';
  else if(['current','late','missing'].includes(view))content='<section class="v33list">'+items53(m[view])+'</section>';
  else if(view==='formation'){const f=m.formation;content='<section class="v33list">'+[['name','Formation'],['school','Établissement'],['location','Lieu'],['start','Début'],['end','Fin'],['schedule','Horaires'],['program','Programme'],['objectives','Objectifs'],['documents','Documents'],['evaluation','Évaluation']].map(([k,l])=>'<div class="v33row"><span class="v33label"><strong>'+l+'</strong><small>'+esc(f[k]||'À renseigner')+'</small></span></div>').join('')+'</section>'}
  else if(view==='goals33')content='<section class="v33list"><p>Objectif quotidien : '+esc(m.goal.goal||45)+' min de QCM</p>'+Object.entries(m.weeklyGoals).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>'<p>'+esc(k)+' · '+v+' min</p>').join('')+'</section>';
