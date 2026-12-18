@@ -2,7 +2,7 @@
 // Identity check only controls navigation; Firestore rules are the authorization boundary.
 import {supervisionSnapshot,restriction52,popupModel64} from './v52-policy.mjs?v=67';
 import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs?v=64';
-import * as studentView58 from './v53-student-view.mjs?v=64';
+import * as studentView58 from './v53-student-view.mjs?v=69';
 const {projectStudent}=studentView58;
 const pedagogicalNotices57=studentView58.pedagogicalNotices57||(()=>[]);
 const HK_FINGERPRINT='7c477a93b45d63e4bf5496fca3321fa3fcc6b03b49c42d2ba9d6fb09746ee27e';
@@ -144,18 +144,26 @@ function homeMarkup55(m,quote,who,mirror){
  const priority=r?'<button class="row51" data-h55="priority" data-i="0"><span>'+esc(r.title)+'</span><b class="tag51 '+(n<0?'late':n===1?'soon':'')+'">'+(n===null?'En cours':n===0?'Aujourd’hui':n<0?'J+'+(-n):'J-'+n)+'</b></button>':'<button class="row51" data-h55="tasks33"><span>Aucune priorité</span><b>›</b></button>';
  return '<div class="home66"><div class="v33greeting"><h2>Salam '+esc(who)+' !</h2><small>'+esc(new Date().toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long'}))+'</small></div>'+(quote?'<div class="home66quote">'+quote+'<button type="button" data-h55="quote" aria-label="Lire le rappel du jour">ⓘ</button></div>':'')+'<section class="v33list v43ia"><button class="v33row" data-h55="ai">'+v33Icon('sparkles','purple')+'<span class="v33label"><strong>Intelligence artificielle</strong><small>'+m.aiDone+'/'+m.ai.length+' apprentissages · '+esc(label)+'</small><span class="v43bar"><i style="width:'+Math.round(100*m.aiDone/Math.max(1,m.ai.length))+'%"></i></span></span><span class="v33chevron">›</span></button></section><div class="v43counts">'+counts.map(([k,i,c,l])=>'<button data-h55="'+k+'">'+v33Icon(i,c)+'<strong>'+m[k].length+'</strong><small>'+l+'</small></button>').join('')+'</div><section class="v33list focus51"><div class="head51"><strong>Priorité</strong><button class="v33link" data-h55="tasks33">Toutes ›</button></div>'+priority+'</section><div class="home66shortcuts">'+cards.map(([i,c,t,v])=>'<button class="v33tile" data-h55="'+v+'">'+v33Icon(i,c)+'<strong>'+esc(t)+'</strong></button>').join('')+'</div></div><dialog id="v43dialog" aria-label="Résumé"></dialog>';
 }
+function homeTasks69(host,m,k,mirror){
+ const d=host.querySelector('#v43dialog'),items=m[k]||[];if(!d)return;
+ d.innerHTML='<div class="v43dialoghead"><strong>'+(k==='current'?'Aujourd’hui':'En retard')+'</strong><button type="button" aria-label="Fermer" data-close69>×</button></div>'+(items.length?items.map((x,i)=>'<button type="button" class="v33row" data-item69="'+i+'"><span class="v33label"><strong>'+esc(x.title)+'</strong><small>'+esc(x.sub||x.due||x.date||'')+'</small></span>'+v33Chevron()+'</button>').join(''):'<p>Aucun élément.</p>');
+ d.querySelector('[data-close69]').onclick=()=>d.close();
+ for(const b of d.querySelectorAll('[data-item69]'))b.onclick=()=>{const x=items[Number(b.dataset.item69)];d.close();if(!x)return;if(x.type==='event'){if(mirror)return mirrorDirectTask65({kind:'events',id:x.id});if(x.due)return open47(x.id);return v43Event(x.id,x.date)}if(x.type==='task'){if(mirror)return mirrorDirectTask65({kind:'coaching',id:x.i+'-'+x.j});return v43OpenCategory(x.i,x.j)}};
+ if(!d.open)d.showModal();
+}
 function bindHome55(host,m,mirror){
  const priorities=priorities51(m.priorities,a29ISO(new Date()));
  for(const b of host.querySelectorAll('[data-h55]'))b.onclick=()=>{
   const k=b.dataset.h55;
+  if(k==='current'||k==='late')return homeTasks69(host,m,k,mirror);
   if(k==='quote'){const q=host.querySelector('.v33quote'),d=host.querySelector('#v43dialog');if(q&&d){d.innerHTML='<div class="a29top"><strong>Rappel du jour</strong><button type="button" aria-label="Fermer">×</button></div>'+q.outerHTML;d.querySelector('button').onclick=()=>d.close();d.showModal()}return}
-  if(mirror&&k==='priority'){const r=priorities[Number(b.dataset.i)];if(r?.i!==undefined)return mirrorDirectTask65({kind:'coaching',id:r.i+'-'+r.j});const x=m.events.find(x=>x.data.title===r?.title);if(x)return mirrorDirectTask65({kind:'events',id:x.id});return mirrorPage55('tasks33')}
+  if(mirror&&k==='priority'){const r=priorities[Number(b.dataset.i)];if(r?.i!==undefined)return mirrorDirectTask65({kind:'coaching',id:r.i+'-'+r.j});const x=m.events.find(x=>x.id===r?.id);if(x)return mirrorDirectTask65({kind:'events',id:x.id});return mirrorPage55('tasks33')}
   if(mirror){if(k==='priority'||k==='ai'||['current','late','missing'].includes(k))return mirrorPage55(k==='ai'?'digital33':k==='priority'?'tasks33':k);
    return mirrorPage55(k==='next'?'agenda':k)}
   if(k==='ai')return v43OpenCategory(8);
   if(['current','late','missing'].includes(k))return v43Popup(k);
   if(k==='next')return v43Next();
-  if(k==='priority'){const r=priorities[Number(b.dataset.i)];if(r?.i!==undefined)return v43OpenCategory(r.i,r.j);const x=m.events.find(x=>x.data.title===r?.title);if(x)return open47(x.id);return go('tasks33')}
+  if(k==='priority'){const r=priorities[Number(b.dataset.i)];if(r?.i!==undefined)return v43OpenCategory(r.i,r.j);const x=m.events.find(x=>x.id===r?.id);if(x)return open47(x.id);return go('tasks33')}
   return go(k);
  };
 }
