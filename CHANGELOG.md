@@ -1,3 +1,8 @@
+## V72 — 2026-12-18 — HK
+- Refonte pédagogique IA : définitions, exemples, glossaire et historique des acquis antérieurs.
+- Historique des notifications par compte, état de lecture synchronisé et rappels distincts.
+- Menu Plus simplifié ; aucun changement aux identifiants Firebase.
+
 # Historique
 
 ## V71 — 2026-12-18 — HK

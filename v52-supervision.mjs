@@ -199,7 +199,7 @@ function homeMarkup55(m,quote,who,mirror){
  const rows=homePriorityRows69(m,today);
  const cards=[['tasks','blue','Mes tâches','tasks33'],['target','green','Objectifs','goals33'],['formation','purple','Formation','formation'],['review','orange','Mon bilan','review33']];
  const priority=carouselMarkup69(rows);
- return '<div class="home66"><div class="v33greeting"><h2>Salam '+esc(who)+' !</h2><small>'+esc(new Date().toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long'}))+'</small></div>'+(quote?'<div class="home66quote">'+quote+'<button type="button" data-h55="quote" aria-label="Lire le rappel du jour">ⓘ</button></div>':'')+'<section class="v33list v43ia"><button class="v33row" data-h55="ai">'+v33Icon('sparkles','purple')+'<span class="v33label"><strong>Intelligence artificielle</strong><small>'+ai.done+'/'+ai.total+' modules validés · '+esc(label)+'</small><span class="v43bar"><i style="width:'+Math.round(100*ai.done/ai.total)+'%"></i></span></span><span class="v33chevron">›</span></button></section><div class="v43counts">'+counts.map(([k,i,c,l])=>'<button data-h55="'+k+'">'+v33Icon(i,c)+'<strong>'+m[k].length+'</strong><small>'+l+'</small></button>').join('')+'</div>'+priority+'<div class="home66shortcuts">'+cards.map(([i,c,t,v])=>'<button class="v33tile" data-h55="'+v+'">'+v33Icon(i,c)+'<strong>'+esc(t)+'</strong></button>').join('')+'</div></div><dialog id="v43dialog" aria-label="Résumé"></dialog>';
+ return '<div class="home66"><div class="v33greeting"><h2>Salam '+esc(who)+' !</h2><small>'+esc(new Date().toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long'}))+'</small></div>'+(quote?'<div class="home66quote">'+quote+'<button type="button" data-h55="quote" aria-label="Lire le rappel du jour">ⓘ</button></div>':'')+'<section class="v33list v43ia"><button class="v33row" data-h55="ai">'+v33Icon('sparkles','purple')+'<span class="v33label"><strong>Intelligence artificielle</strong><small>'+ai.done+'/'+ai.total+' modules validés par QCM · '+esc(label)+(ai.legacyStarted?' · '+ai.legacyDone+' acquis antérieurs':'')+'</small><span class="v43bar"><i style="width:'+Math.round(100*ai.done/ai.total)+'%"></i></span></span><span class="v33chevron">›</span></button></section><div class="v43counts">'+counts.map(([k,i,c,l])=>'<button data-h55="'+k+'">'+v33Icon(i,c)+'<strong>'+m[k].length+'</strong><small>'+l+'</small></button>').join('')+'</div>'+priority+'<div class="home66shortcuts">'+cards.map(([i,c,t,v])=>'<button class="v33tile" data-h55="'+v+'">'+v33Icon(i,c)+'<strong>'+esc(t)+'</strong></button>').join('')+'</div></div><dialog id="v43dialog" aria-label="Résumé"></dialog>';
 }
 function homeTasks69(host,m,k,mirror){
  const d=host.querySelector('#v43dialog'),items=m[k]||[];if(!d)return;
@@ -325,15 +325,14 @@ function notices57(){
  if(!mirrorMode55||!remote55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized)return [];
  const m=mirror53(remote55),today=a29ISO(new Date());return pedagogicalNotices57(m,remote55,today,examStatus54(m.events,m.grades,today));
 }
-function badge57(){const b=document.getElementById('bell57');if(!b)return;const list=notices57();b.querySelector('b').textContent=String(list.filter(x=>x.priority).length||'');b.setAttribute?.('aria-label','Notifications · '+list.filter(x=>x.priority).length+' rappels prioritaires');b.onclick=showNotices57}
-function showNotices57(){
- if(!mirrorMode55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized)return;
- const list=notices57();let box=document.getElementById('box57');if(!box){box=document.createElement('dialog');box.id='box57';document.body.append(box)}
- box.innerHTML='<div class="a29top"><strong>Notifications</strong><button type="button" id="close57">×</button></div><p><small>Rappels pédagogiques synchronisés. Le compteur indique les rappels prioritaires.</small></p>'+(list.length?list.map((x,i)=>'<button class="item" data-notice57="'+i+'"><strong>'+esc(x.title)+'</strong><small>'+esc(x.body)+(x.date?' · '+esc(date55(x.date)):'')+'</small></button>').join(''):'<p>Aucun rappel ou événement récent.</p>');
- box.querySelector('#close57').onclick=()=>box.close();
- for(const b of box.querySelectorAll('[data-notice57]'))b.onclick=()=>{const n=list[Number(b.dataset.notice57)];box.close();if(n){if(n.view==='agenda'&&n.date){mirrorDate57=a29Parse(n.date);mirrorAgendaMode57='week'}mirrorPage55(n.view)}};
- if(!box.open)box.showModal();
+function badge57(){
+ const b=document.getElementById('bell57');if(!b||!mirrorMode55||!remote55)return;
+ const list=notices57(),active=list.filter(x=>x.priority),now=Date.now();
+ const captured=active.map(x=>({id:'rem72:'+x.key+':'+(x.date||''),t:now,title:x.title,body:x.body,view:x.view,day:x.date||'',k:3}));
+ window.apsNotices72?.refresh(remote55,captured,b,x=>{const day=x.day||x.date;if(x.view==='agenda'&&day){mirrorDate57=a29Parse(day);mirrorAgendaMode57='week'}mirrorPage55(x.view)},active);
+ b.onclick=showNotices57;
 }
+function showNotices57(){if(!mirrorMode55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized)return;badge57();window.apsNotices72?.open()}
 let flashFilter59='all',flashIndex59=0,flashFlip59=false;
 function mirrorQuestions59(body,progress){
  const all=studentView58.latestRows(progress.v28Records?.aiQuestions).filter(x=>typeof x.data.question==='string').sort((a,b)=>String(b.data.lastAt||b.at).localeCompare(String(a.data.lastAt||a.at))),themes=[...new Set(all.map(x=>String(x.data.theme||'Autre')))].sort();
