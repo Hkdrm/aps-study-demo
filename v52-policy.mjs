@@ -69,6 +69,6 @@ export function popupModel64(p){
  if(!p||!p.level)return null;
  const rows=p.pending.filter(r=>!r.planned||r.critical);if(!rows.length)return null;
  const title=p.level===2?'Tâches en retard critique':'Tâches en retard';
- const info=p.level===2?'Le délai de 48 h est dépassé. Termine les tâches concernées pour retrouver les fonctions restreintes. Les cours restent accessibles.':'Ouvre la tâche ou planifie un créneau dans les 48 h initiales. Un report ne prolonge pas ce délai. Les cours restent accessibles.';
+ const info=p.level===2?'Délai de 48 h dépassé. La validation des tâches débloque les fonctions. Les cours restent accessibles.':'Les tâches doivent être traitées ou planifiées avant la limite de 48 h. Les cours restent accessibles.';
  return {title,info,rows,signature:p.level+':'+p.pending.map(r=>r.key+':'+r.critical+':'+r.planned).join('|')};
 }
