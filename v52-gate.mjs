@@ -1,5 +1,5 @@
 // V52 – visible, student-only workflow. No claim of server-enforced browser navigation.
-import {supervisionSnapshot,restriction52,validPlan52,resolved} from './v52-policy.mjs';
+import {supervisionSnapshot,restriction52,validPlan52,resolved,popupModel64} from './v52-policy.mjs?v=64';
 const STUDENT_FINGERPRINT='3e34fa8e96920d152f53f4e1e9157be4256a4ecc8cddecdb6d818fb98513082d';
 let actor='',student=false,roleGeneration=0,identityPending='',overrides=[],lastOverride=0,overrideLoading=false,opened='',lastPopup='',lastLevel=-1,auditBusy=false;
 const rawGo=go,rawWrite=v28Write,rawBegin=begin,rawOfficial=startOfficial;
@@ -82,11 +82,10 @@ function openTask(row){
 }
 function renderPopup(p){
  if(!isStudent()||!p.pending.length||session?.active)return;
- const rows=p.pending.filter(r=>!r.planned||r.critical);
- if(!rows.length)return;
+ const model=popupModel64(p);if(!model)return;const {rows,title,info}=model;
  dialog.replaceChildren();
- const heading=document.createElement('h2');heading.textContent=p.level===2?'Régularisation obligatoire':'Tâches à planifier';dialog.append(heading);
- const info=document.createElement('p');info.textContent=p.level===2?'Le délai initial de 48 h est dépassé. Termine les tâches pour retrouver les fonctions restreintes. Les cours restent accessibles.':'Choisis un créneau avant la limite initiale de 48 h pour retrouver l’accès normal. Les reports ne repoussent pas la limite.';info.textContent+=' Les actions de suivi, reports et régularisations sont journalisés.';dialog.append(info);
+ const heading=document.createElement('h2');heading.textContent=title;dialog.append(heading);
+ const message=document.createElement('p');message.textContent=info;dialog.append(message);
  for(const row of rows){
    const form=document.createElement('form');const title=document.createElement('strong');title.textContent=row.title;form.append(title);
    const line=document.createElement('small');line.textContent='Limite : '+new Date(row.started+48*3600000).toLocaleString('fr-CH');form.append(line);
