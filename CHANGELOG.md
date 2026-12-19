@@ -1,3 +1,10 @@
+## V88 — 2026-12-19 — HK
+**Journal HK : vraie supervision de l’activité de Youssef**
+- Journal HK refait : l’onglet « Activité » montre seulement l’activité de Youssef (ouvertures de l’app, écrans consultés, QCM terminés, temps passé), sans tâches ni actions.
+- En haut : dernière activité, jours actifs, temps dans l’app et nombre de sessions sur 7 jours, puis une barre par jour ; toucher un jour affiche ses sessions, toucher une session affiche les écrans visités avec l’heure et la durée.
+- Suivi du jour et Dérogations : plus d’effet de zoom en changeant d’onglet ; chaque onglet tient sur l’écran, avec des pages fixes.
+- Temps de travail : environ 0,5 h (estimation).
+
 ## V87 — 2026-12-19 — HK
 **« Faire maintenant » sur les tâches demandées**
 - Fiche d’une tâche demandée : nouveau bouton « ▶ Faire maintenant ». Il ouvre pendant 30 min seulement ce dont la tâche a besoin : l’Agenda au bon jour (Mettre à jour, Ajouter à l’agenda, Compléter), Étudier (Apprendre / Réviser) ou toute l’app (Autre action).

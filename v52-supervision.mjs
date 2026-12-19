@@ -4,6 +4,7 @@ import {supervisionSnapshot,restriction52,popupModel64,freshTasks83} from './v52
 import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs?v=64';
 import * as studentView58 from './v53-student-view.mjs?v=83';
 import {categories71,validateAssignment71} from './v71-assigned.mjs?v=71';
+import {events88,sessions88,summary88,duration88,ago88,day88} from './v88-activity.mjs?v=88';
 import {toFill76,dayRows76,daySummary76,answer76,tone76,hours76,shiftDay76,isSlot76,cleanTitle83} from './v76-day.mjs?v=83';
 const {projectStudent}=studentView58;
 const pedagogicalNotices57=studentView58.pedagogicalNotices57||(()=>[]);
@@ -59,39 +60,65 @@ function overview53(m,snap){
  return '<div class="v33grid"><button class="v33tile" data-tab61="ai"><small>Apprentissages IA terminés</small><strong>'+m.aiDone+'/'+m.ai.length+'</strong></button><button class="v33tile" data-tab61="tasks"><small>Tâches en retard</small><strong>'+snap.late.length+'</strong></button><button class="v33tile" data-tab61="results"><small>QCM · 7 jours</small><strong>'+snap.weeklySessions+'</strong></button><button class="v33tile" data-tab61="results"><small>Notes officielles enregistrées</small><strong>'+m.grades.length+'</strong></button></div><h3>Priorités et échéances</h3><section class="v33list">'+items53(priorities51(m.priorities,a29ISO(new Date())))+'<button class="v33link" data-tab61="tasks">Toutes les tâches ›</button></section><section class="v33list"><strong>Prochaine échéance</strong>'+items53(m.next?[m.next]:[])+'</section>';
 }
 
-function journal66(root,snapshot,model,progress,audit){
- const labels={open:'Ouverture de l’application',view:'Consultation',popup:'Rappel affiché',restriction:'Niveau de restriction',blocked:'Accès restreint',plan:'Créneau planifié',complete:'Tâche régularisée',task_update:'Tâche modifiée'};
- const views={home:'Accueil',tasks33:'Tâches',category33:'Catégorie de tâches',agenda:'Agenda',digital33:'Intelligence artificielle',aiHistory34:'Questions IA',study:'Étudier',revise:'Révision',bilan:'Résultats',qcm:'QCM',exam:'Examen',more:'Plus',formation:'Formation'};
- const records=[], add=(at,cat,title,detail='')=>{const time=typeof at==='number'?at:Date.parse(at);if(Number.isFinite(time))records.push({time,cat,title,detail})};
- const titles=new Map(snapshot.late.map(x=>[x.key,x.title]));
- for(const x of model.events)titles.set('events:'+x.id,x.data.title);
- for(const g of model.groups)for(const t of g.tasks)titles.set('coaching:'+t.i+'-'+t.j,t.title);
- for(const e of audit?.recent||[]){
-  const name=titles.get(e.taskKey)||'';
-  add(e.at,['plan','complete','task_update'].includes(e.type)?'tasks':['blocked','restriction','popup'].includes(e.type)?'alerts':'navigation',labels[e.type]||'Activité', [name,views[e.view]||'',e.type==='plan'&&Number.isFinite(Date.parse(e.detail))?new Date(e.detail).toLocaleString('fr-CH'):e.type==='restriction'?'Niveau '+e.detail:''].filter(Boolean).join(' · '));
+// V88 — Journal HK refait (demande HK du 19.12) : « Activité » = seulement les traces de Youssef (ouvertures de l'app,
+// écrans, QCM, temps passé), sans tâches ni actions. Chaque onglet tient sur l'écran : pages fixes, pas de zoom.
+let tab88='activity',day88sel='',session88=-1,page88={};
+const viewNames88={home:'Accueil',agenda:'Agenda',tasks33:'Tâches',category33:'Tâches',study:'Étudier',revise:'Réviser',reviseFull:'Révision complète',reviseExpress:'Révision express',reviseTools:'Outils de révision',aps1Menu:'APS 1',aps3Menu:'APS 3',aps1Detail:'APS 1 · chapitre',aps3Detail:'APS 3 · chapitre',setup:'QCM libre',tests:'Examens blancs',levels:'Parcours QCM',errors:'Mes erreurs',history:'Historique QCM',chapters:'Chapitres',bilan:'Résultats',review33:'Mon bilan',digital33:'Intelligence artificielle',aiHistory34:'Questions IA',courses:'Cours',flash:'Flashcards',more:'Plus',notify76:'Notifications',backup:'Sauvegarde',stats49:'Mon organisation',vacances:'Vacances',releaseHistory39:'Nouveautés',formation:'Formation',goals33:'Objectifs',qcm:'QCM',exam:'Examen',quiz:'QCM'};
+const viewName88=v=>viewNames88[v]||'Autre écran';
+function tabs88(root,make){
+ root.innerHTML='<div class="v53switch tabs82" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+[['activity','Activité'],['suivi','Suivi du jour'],['derog','Dérogations']].map(([k,l])=>'<button type="button" role="tab" data-t88="'+k+'" aria-pressed="'+(tab88===k)+'">'+l+'</button>').join('')+'</div><div id="tab88" class="fit80keep"></div>';
+ const host=root.querySelector('#tab88');
+ const show=k=>{tab88=k;for(const b of root.querySelectorAll('[data-t88]'))b.setAttribute('aria-pressed',String(b.dataset.t88===k));host.replaceChildren(make[k]());fitAll88(host)};
+ for(const b of root.querySelectorAll('[data-t88]'))b.onclick=()=>show(b.dataset.t88);
+ show(make[tab88]?tab88:'activity');
+}
+// Pages : autant de lignes que l'écran en contient, calculé une fois par liste (pas d'agrandissement en cours de route).
+const over88=()=>document.documentElement.scrollHeight-innerHeight;
+function pages88(list,rows,key){
+ list.dataset.fit80pg='1';const pager=document.createElement('div');pager.className='pager88';list.after(pager);
+ let per=page88[key]?.per||rows.length,page=Math.min(page88[key]?.page||0,Math.max(0,Math.ceil(rows.length/per)-1));
+ const draw=()=>{const n=Math.max(1,Math.ceil(rows.length/per));page=Math.min(page,n-1);list.replaceChildren(...rows.slice(page*per,page*per+per));for(const r of list.children)r.dataset.fit80row='1';
+  pager.hidden=n<2;pager.innerHTML='<button type="button" aria-label="Page précédente"'+(page?'':' disabled')+'>‹</button><span>'+(page+1)+' / '+n+'</span><button type="button" aria-label="Page suivante"'+(page<n-1?'':' disabled')+'>›</button>';
+  pager.children[0].onclick=()=>{page--;page88[key]={per,page};draw()};pager.children[2].onclick=()=>{page++;page88[key]={per,page};draw()}};
+ list._fit88=()=>{if(page88[key]?.per)return draw();per=rows.length;draw();while(per>1&&over88()>1){per--;draw()}page88[key]={per,page}};
+ draw();
+}
+function fitAll88(host){requestAnimationFrame(()=>{for(const l of host.querySelectorAll('[data-fit80pg]'))l._fit88?.()})}
+function row88(html,attrs=''){const b=document.createElement(attrs?'button':'div');b.className='v33row row88';if(attrs){b.type='button';b.dataset.s88=attrs}b.innerHTML=html;return b}
+function activity88(audit,progress){
+ const wrap=document.createElement('section');wrap.className='act88';const now=Date.now();
+ if(!audit){wrap.innerHTML='<p>Journal indisponible pour le moment (connexion ou règles Firebase). Réessaie avec ↻.</p>';return wrap}
+ const sessions=sessions88(events88(audit.recent,progress?.history)),sum=summary88(sessions,now),today=day88(now);
+ if(!day88sel||!sum.week.some(d=>d.day===day88sel))day88sel=today;
+ const max=Math.max(...sum.week.map(d=>d.ms),1),recent=sum.last&&now-sum.last<15*60000;
+ wrap.innerHTML='<div class="panel last88"><span class="dot88'+(recent?' on':'')+'"></span><span class="v33label"><small>Dernière activité</small><strong>'+(sum.last?esc(ago88(sum.last,now)):'Aucune activité')+'</strong></span><small>'+(sum.last?esc(new Date(sum.last).toLocaleString('fr-CH',{weekday:'short',hour:'2-digit',minute:'2-digit'})):'')+'</small></div>'
+ +'<div class="stats88"><p><strong>'+sum.activeDays+'/7</strong><small>jours actifs</small></p><p><strong>'+(sum.ms?esc(duration88(sum.ms)):'0')+'</strong><small>dans l’app · 7 j</small></p><p><strong>'+sum.count+'</strong><small>sessions · 7 j</small></p></div>'
+ +'<div class="week88" role="group" aria-label="7 derniers jours">'+sum.week.map(d=>{const dt=new Date(d.day+'T12:00');return '<button type="button" data-day88="'+d.day+'" aria-pressed="'+(d.day===day88sel)+'" aria-label="'+esc(dt.toLocaleDateString('fr-CH',{weekday:'long',day:'numeric'}))+' : '+(d.ms?esc(duration88(d.ms)):'aucune activité')+'"><i style="height:'+(d.ms?Math.max(8,Math.round(44*d.ms/max)):3)+'px"></i><small>'+esc(dt.toLocaleDateString('fr-CH',{weekday:'narrow'}))+'</small></button>'}).join('')+'</div><div id="day88"></div>';
+ for(const b of wrap.querySelectorAll('[data-day88]'))b.onclick=()=>{day88sel=b.dataset.day88;session88=-1;const next=activity88(audit,progress);wrap.replaceWith(next);fitAll88(next)};
+ const box=wrap.querySelector('#day88'),day=sum.week.find(d=>d.day===day88sel),label=day.day===today?'Aujourd’hui':new Date(day.day+'T12:00').toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long'});
+ const hm=t=>new Date(t).toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'});
+ const s=day.sessions[session88];
+ if(s){
+  box.innerHTML='<div class="head88"><button type="button" data-back88>‹ '+esc(label)+'</button><small>'+esc(hm(s.start))+' – '+esc(hm(s.end+TAIL88s))+' · '+esc(duration88(s.ms))+'</small></div><section class="v33list list88"></section>';
+  box.querySelector('[data-back88]').onclick=()=>{session88=-1;const next=activity88(audit,progress);wrap.replaceWith(next);fitAll88(next)};
+  const rows=s.steps.map(x=>row88('<time>'+esc(hm(x.t))+'</time><span class="v33label"><strong>'+esc(x.kind==='open'?'Ouvre l’application':x.kind==='qcm'?'QCM terminé : '+x.title:viewName88(x.view))+'</strong>'+(x.kind==='qcm'&&Number.isFinite(x.score)&&x.total>0?'<small>'+x.score+'/'+x.total+'</small>':'')+'</span><small class="dur88">'+(x.kind==='qcm'?'':esc(duration88(x.ms)))+'</small>'));
+  pages88(box.querySelector('.list88'),rows,'s:'+s.start);
+ }else{
+  box.innerHTML='<div class="head88"><strong>'+esc(label)+'</strong><small>'+(day.sessions.length?day.sessions.length+' session'+(day.sessions.length>1?'s':'')+' · '+esc(duration88(day.ms)):'')+'</small></div><section class="v33list list88"></section>';
+  const rows=day.sessions.map((x,i)=>{const names=[...new Set(x.steps.filter(y=>y.kind==='view').map(y=>viewName88(y.view)))];return row88('<time>'+esc(hm(x.start))+'</time><span class="v33label"><strong>'+esc(duration88(x.ms))+(x.opened?' · ouverture':'')+'</strong><small>'+esc(names.slice(0,3).join(', ')+(names.length>3?' +'+(names.length-3):'')||'Accueil')+(x.qcm?' · '+x.qcm+' QCM':'')+'</small></span>'+v33Chevron(),String(i))});
+  const list=box.querySelector('.list88');if(!rows.length)list.innerHTML='<p class="v33row">Aucune activité ce jour-là.</p>';else pages88(list,rows,'d:'+day.day);
+  for(const b of rows)b.onclick=()=>{session88=Number(b.dataset.s88);const next=activity88(audit,progress);wrap.replaceWith(next);fitAll88(next)};
  }
- for(const r of snapshot.history||[]){if(records.some(a=>a.cat==='tasks'&&a.detail.includes(r.title)&&Math.abs(a.time-Date.parse(r.at))<5000))continue;add(r.at,'tasks',r.title,status53[r.status]||r.status||'Modification')}
- for(const q of model.history||[])add(q.date,'study','QCM terminé : '+(q.title||'Session'),Number.isFinite(q.score)&&Number.isFinite(q.total)?q.score+'/'+q.total:'');
- for(const r of progress?.v28Records?.timing49||[]){const d=r.data||{},title=d.key?.startsWith('c:')?titles.get('coaching:'+d.key.slice(2)):d.key?.startsWith('e:')?titles.get('events:'+d.key.slice(2)):'';if(['start','pause'].includes(d.action))add(r.at,'study',d.action==='start'?'Chronomètre démarré':'Chronomètre mis en pause',title||'')}
- for(const r of model.coaching||[]){if(r.deleted)continue;const d=r.data||{};if(/^lesson35-\d+$/.test(r.id)&&d.practice)add(r.at,'study','Expérience IA enregistrée',V35_LESSONS[Number(r.id.split('-')[1])]?.[0]||'');}
- records.sort((a,b)=>b.time-a.time);
- const cats=[['all','Toutes'],['navigation','Navigation'],['tasks','Tâches'],['study','Étude / IA'],['alerts','Rappels']];
- root.innerHTML='<div class="journal66"><section class="panel journal66last"><small>Dernière activité enregistrée</small><strong>'+esc(records.length?new Date(records[0].time).toLocaleString('fr-CH',{dateStyle:'short',timeStyle:'short'}):'Aucune activité')+'</strong></section>'+(audit?'':'<p>Journal de navigation indisponible. Les activités synchronisées restent visibles.</p>')+'<div class="journal66filters"><label>Période<select id="journal66period"><option value="1">Aujourd’hui</option><option value="7" selected>7 jours</option><option value="30">30 jours</option><option value="all">Tout disponible</option></select></label><label>Activité<select id="journal66category">'+cats.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')+'</select></label></div><div id="journal66items"></div></div>';
- const list=root.querySelector('#journal66items'),period=root.querySelector('#journal66period'),cat=root.querySelector('#journal66category');
- function draw(){const now=new Date(),cut=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(period.value!=='all')cut.setDate(cut.getDate()-Number(period.value)+1);let last='',html='',count=0;
- for(const r of records){if((period.value!=='all'&&r.time<+cut)||(cat.value!=='all'&&r.cat!==cat.value))continue;const d=new Date(r.time),day=a29ISO(d);if(last!==day){last=day;html+='<h3>'+esc(day===a29ISO(now)?'Aujourd’hui':d.toLocaleDateString('fr-CH',{weekday:'long',day:'numeric',month:'long'}))+'</h3>'}
- html+='<div class="journal66row"><time>'+esc(d.toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'}))+'</time><div><strong>'+esc(r.title)+'</strong>'+(r.detail?'<small>'+esc(r.detail)+'</small>':'')+'</div></div>';count++}
- list.innerHTML=html||'<p>Aucune activité enregistrée pour ces filtres.</p>'}
- period.onchange=cat.onchange=draw;draw();
+ return wrap;
 }
-let tab82='journal';
-// V82 — Journal d'activité en onglets (Journal, Suivi du jour, Dérogations) : tout le détail reste visible, un onglet à la fois, sans défilement.
-function tabs82(root,tabs){
- const bar=document.createElement('div');bar.className='v53switch tabs82';bar.style.gridTemplateColumns='repeat('+tabs.length+',minmax(0,1fr))';
- const show=id=>{tab82=id;for(const [k,,el] of tabs)if(el)el.hidden=k!==id;for(const b of bar.children)b.setAttribute('aria-pressed',String(b.dataset.t82===id));window.fitEcran?.run?.();};
- for(const [k,label] of tabs){const b=document.createElement('button');b.type='button';b.dataset.t82=k;b.textContent=label;b.onclick=()=>show(k);bar.append(b)}
- root.prepend(bar);show(tabs.some(t=>t[0]===tab82&&t[2])?tab82:'journal');
+const TAIL88s=60000;
+function suivi88(events){
+ const el=suivi76(events),rows=[...el.querySelectorAll(':scope>.row76')];
+ if(rows.length){const list=document.createElement('div');list.className='list88s';rows[0].before(list);pages88(list,rows,'suivi:'+(suiviDay76||''))}
+ for(const b of el.querySelectorAll('[data-d76]')){const old=b.onclick;b.onclick=()=>{old();const next=suivi88(events);el.replaceWith(next);fitAll88(next)}}
+ return el;
 }
+const css88=document.createElement('style');css88.textContent='.top88{display:flex;justify-content:space-between;align-items:center;margin:-10px 0 0}.top88 small{color:var(--v33sub,#8e8e93)}.top88 button{min-width:36px;min-height:32px;border-radius:50%;padding:0}#tab88{margin-top:8px}.act88 .last88{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 8px}.act88 .last88 .v33label{flex:1}.act88 .last88 strong{font-size:17px}.dot88{width:10px;height:10px;border-radius:50%;background:#8e8e93;flex:none}.dot88.on{background:#34c759}.stats88{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px}.stats88 p{margin:0;padding:8px 10px;border-radius:12px;background:var(--v33card,#fff);display:flex;flex-direction:column}.stats88 strong{font-size:17px}.stats88 small{color:var(--v33sub,#8e8e93);font-size:11px}.week88{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;padding:8px;border-radius:12px;background:var(--v33card,#fff);margin:0 0 8px}.week88 button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:68px;padding:4px 0;border:0;border-radius:8px;background:transparent;min-height:0}.week88 i{display:block;width:60%;border-radius:4px;background:#0a84ff55}.week88 button[aria-pressed=true]{background:#0a84ff18}.week88 button[aria-pressed=true] i{background:#0a84ff}.week88 small{font-size:11px;color:var(--v33sub,#8e8e93)}.head88{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 4px}.head88 button{border:0;background:transparent;color:#0a84ff;padding:4px 0;min-height:0;font-weight:600}.head88 small{color:var(--v33sub,#8e8e93)}.row88{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:48px;padding:6px 12px}.row88 time{width:42px;flex:none;font-variant-numeric:tabular-nums;color:var(--v33sub,#8e8e93);font-size:13px}.row88 .v33label{flex:1;min-width:0}.row88 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.dur88{flex:none;color:var(--v33sub,#8e8e93)}.pager88{display:flex;justify-content:center;align-items:center;gap:14px;margin:6px 0 0}.pager88 button{min-width:40px;min-height:32px;padding:0}.pager88 span{font-size:13px;color:var(--v33sub,#8e8e93)}.derog88{padding:4px 2px}.derog88 form{display:grid;gap:6px;margin:8px 0;padding:10px;border-radius:12px;background:var(--v33card,#fff)}';document.head.append(css88);
 let suiviDay76='';
 function tasks78(events){
  const today=a29ISO(new Date()),rows=events.filter(x=>{const d=x.data;return (d.assigned71||['Karim','Parents'].includes(d.request47))&&d.status!=='Annulé'&&!(d.status==='Terminé'&&(d.doneAt78||'')<shiftDay76(today,-7))});
@@ -117,7 +144,7 @@ async function supervision(section='journal',replay=false){
  if(!await isHK()||!leavePreview68())return;
  const owner=cloudUser.uid;
  currentView='supervision53';if(!replay)v33Track('supervision53');navUpdate('more');
- v33Shell('Journal d’activité','<div class="a29top"><strong>Youssef</strong><button type="button" class="primary" id="v53refresh">Actualiser</button></div><div id="v52report" role="status"></div>');
+ v33Shell('Activité de Youssef','<div class="top88"><small id="v88stamp">Chargement…</small><button type="button" id="v53refresh" aria-label="Actualiser">↻</button></div><div id="v52report" role="status"></div>');
  const root=document.getElementById('v52report'),refresh=document.getElementById('v53refresh');
 
  let generation=0;
@@ -125,7 +152,7 @@ async function supervision(section='journal',replay=false){
  async function fetchReport(){
    const n=++generation;
    if(!await isHK()||cloudUser?.uid!==owner||!root.isConnected||n!==generation)return;
-   root.textContent='Chargement…';
+   root.textContent='Chargement…';document.getElementById('v88stamp')&&(document.getElementById('v88stamp').textContent='Chargement…');
    try{
      const target=await target63(owner);
      const remote=await cloud.loadSupervision(target);
@@ -135,14 +162,13 @@ async function supervision(section='journal',replay=false){
      root.textContent='Chargement du journal…';
      const audited=await Promise.allSettled([cloud.loadAudit52(target),cloud.loadOverrides52(target)]);
      if(n!==generation||!root.isConnected||!await isHK()||cloudUser?.uid!==owner)return;
-     journal66(root,snapshot,mirror53(remote.progress),remote.progress,audited[0].status==='fulfilled'?audited[0].value:null);
-     root.prepend(suivi76(studentView58.latestRows(remote.progress?.v28Records?.events)));
-     const panel=document.createElement('details');panel.className='panel';root.append(panel);
-     const h=document.createElement('summary');h.textContent='Dérogations HK';panel.append(h);
-     tabs82(root,[['journal','Journal',root.querySelector('.journal66')],['suivi','Suivi du jour',root.querySelector('.suivi76')],['derog','Dérogations',panel]]);panel.open=true;
+     const audit=audited[0].status==='fulfilled'?audited[0].value:null,stamp=document.getElementById('v88stamp');
+     if(stamp)stamp.textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'});
+     const panel=document.createElement('div');panel.className='derog88';
+     tabs88(root,{activity:()=>activity88(audit,remote.progress),suivi:()=>suivi88(studentView58.latestRows(remote.progress?.v28Records?.events)),derog:()=>panel});
      if(audited[1].status!=='fulfilled'){const note=document.createElement('p');note.textContent='Dérogations indisponibles : règles Firebase supplémentaires nécessaires.';panel.append(note);return}
      const overrides=audited[1].value,active=restriction52(snapshot,overrides);
-     const p=document.createElement('p');p.textContent=active.critical.length+' tâche(s) critique(s) non couvertes. Une dérogation ne change jamais l’échéance et ne valide pas la tâche.';panel.append(p);
+     const p=document.createElement('p');p.className='muted';p.textContent=active.critical.length+' tâche(s) critique(s) non couvertes. Une dérogation ne change jamais l’échéance et ne valide pas la tâche.';panel.append(p);
      for(const row of active.pending.filter(x=>!x.planned||x.critical)){
        const f=document.createElement('form');const label=document.createElement('strong');label.textContent=row.title;f.append(label);
        const reason=document.createElement('textarea');reason.placeholder='Justification obligatoire';reason.required=true;reason.maxLength=1000;f.append(reason);
