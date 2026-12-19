@@ -1,11 +1,12 @@
 import {mergeProgress74,equal74} from './v74-sync-merge.mjs?v=74';
 import './v73-notice-policy.js?v=73';
 import {validateAssignment71,mergeAssignments71} from './v71-assigned.mjs?v=71';
+import {cleanPrefs76} from './v76-push-plan.mjs?v=76';
 // Draft V4 adapter. Pass the exact Web configuration from Firebase console.
 // No invitation secret or privileged credential is embedded in this module.
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getFirestore,doc,getDocFromServer,onSnapshot,setDoc,runTransaction,serverTimestamp,collection,getDocs,getDocsFromServer,query,orderBy,limit,Timestamp,addDoc,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {getFirestore,doc,getDocFromServer,deleteDoc,onSnapshot,setDoc,runTransaction,serverTimestamp,collection,getDocs,getDocsFromServer,query,orderBy,limit,Timestamp,addDoc,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 export async function createSync(config) {
   const app=initializeApp(config), auth=getAuth(app), db=getFirestore(app);
   await setPersistence(auth,browserLocalPersistence);
@@ -15,6 +16,15 @@ export async function createSync(config) {
   async function assignmentRows(target){const owner=uid();const snap=await getDocsFromServer(collection(db,'users',target,'assignedTasks71'));if(uid()!==owner)throw Error('Compte modifié');return snap.docs.map(x=>({id:x.id,data:x.data()}));}
   async function isStudent71(owner){const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(owner));return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')==='3e34fa8e96920d152f53f4e1e9157be4256a4ecc8cddecdb6d818fb98513082d';}
   return {
+    // V76 — notifications iPhone. Un document par appareil, réglages par compte.
+    async savePushDevice76(id,sub,label){
+      const owner=uid();
+      if(!/^[a-z0-9-]{8,40}$/.test(id)||typeof sub?.endpoint!=='string'||!/^https:\/\//.test(sub.endpoint)||typeof sub.keys?.p256dh!=='string'||typeof sub.keys?.auth!=='string')throw Error('Abonnement invalide');
+      await setDoc(doc(db,'users',owner,'push76',id),{subscription:{endpoint:sub.endpoint.slice(0,800),keys:{p256dh:sub.keys.p256dh.slice(0,200),auth:sub.keys.auth.slice(0,100)}},label:String(label||'').slice(0,20),updatedAt:serverTimestamp()});
+    },
+    async deletePushDevice76(id){const owner=uid();if(!/^[a-z0-9-]{8,40}$/.test(id))return;await deleteDoc(doc(db,'users',owner,'push76',id));},
+    async loadNotifyPrefs76(){const owner=uid();const snap=await getDocFromServer(doc(db,'users',owner,'settings76','notifications'));if(uid()!==owner)throw Error('Compte modifié');return cleanPrefs76(snap.data());},
+    async saveNotifyPrefs76(prefs){const owner=uid(),clean=cleanPrefs76(prefs);await setDoc(doc(db,'users',owner,'settings76','notifications'),{...clean,updatedAt:serverTimestamp()});return clean;},
     async supervisorAccess71(){const owner=uid();const snap=await getDocFromServer(doc(db,'supervisionAccess71',owner));if(uid()!==owner)throw Error('Compte modifié');const d=snap.data();return d?.role==='parent'&&typeof d.studentUid==='string'?{target:d.studentUid,role:'parent'}:null;},
     async assignTask71(target,id,values){
       const owner=uid(),data=validateAssignment71(values);
