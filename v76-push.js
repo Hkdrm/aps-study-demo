@@ -50,5 +50,46 @@ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.aps76==='open
 if(new URLSearchParams(location.search).has('v')){let tries=0;const t=setInterval(()=>{if(openFrom(location.href)||++tries>40){clearInterval(t);history.replaceState(null,'',location.pathname)}},250)}
 // Garde l'abonnement à jour si l'appareil l'a déjà autorisé (sans redemander).
 addEventListener('load',()=>{if(supported()&&Notification.permission==='granted')registration().catch(()=>{})});
-window.apsPush76=Object.freeze({status,enable,disable,test,loadPrefs,savePrefs,standalone,ios});
+// ——— Écran Plus › Notifications ———
+let lastStatus=null;try{lastStatus=JSON.parse(localStorage.getItem('aps-push76-status')||'null')}catch{}
+const remember=st=>{lastStatus=st;try{localStorage.setItem('aps-push76-status',JSON.stringify(st))}catch{}return st};
+function cachedText(){return lastStatus?.state==='on'?'Activées':lastStatus?'Désactivées':''}
+const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LEADS=[[10,'10 min avant'],[15,'15 min avant'],[30,'30 min avant'],[60,'1 h avant'],[120,'2 h avant'],[1440,'La veille']];
+const SW=[['tasks','Tâches à venir','Rappel avant chaque tâche de l’agenda'],['morning','Récap du matin','Ma journée, à l’heure choisie'],['exams','Examens et évaluations','7 jours avant, la veille et le matin même'],['assigned','Nouvelle tâche de HK','Quand une tâche t’est assignée'],['pending','Tâches à renseigner','À 20 h, si une tâche passée reste « Prévu »']];
+let prefs=null,busy=false,msg='';
+function render(st){
+  const app=document.getElementById('app');if(!app||currentView!=='notify76')return;
+  const p=prefs,dis=!p?' disabled':'';
+  let top='<section class="panel v76status"><span class="v76dot '+E(st.state)+'"></span><span class="v33label"><strong>'+E(st.text)+'</strong>';
+  if(st.state==='install')top+='<small>Dans Safari : bouton Partager, puis « Sur l’écran d’accueil ». Ouvre ensuite APS Study depuis la nouvelle icône.</small>';
+  if(st.state==='denied')top+='<small>Réglages de l’iPhone › Notifications › APS Study › Autoriser.</small>';
+  top+='</span></section><section class="v33list">';
+  if(st.state==='off')top+='<button class="v33row v76cta" data-a="enable"'+(busy?' disabled':'')+'>Activer sur cet appareil</button>';
+  if(st.state==='on')top+='<button class="v33row v76cta" data-a="test">Envoyer une notification de test</button><button class="v33row v76cta v76muted" data-a="disable">Désactiver sur cet appareil</button>';
+  top+='</section>'+(msg?'<p class="v76msg">'+E(msg)+'</p>':'');
+  let rows='<h3>Recevoir</h3><section class="v33list">';
+  for(const [k,t,sub] of SW){rows+='<label class="v33row"><span class="v33label"><strong>'+t+'</strong><small>'+sub+'</small></span><input type="checkbox" role="switch" class="v76sw" data-k="'+k+'"'+(p?.[k]?' checked':'')+dis+'></label>';
+    if(k==='tasks')rows+='<label class="v33row"><span class="v33label"><strong>Moment du rappel</strong></span><select data-k="lead"'+dis+'>'+LEADS.map(([v,l])=>'<option value="'+v+'"'+(p?.lead===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>';
+    if(k==='morning')rows+='<label class="v33row"><span class="v33label"><strong>Heure du récap</strong></span><input type="time" data-k="morningAt" value="'+E(p?.morningAt||'07:30')+'"'+dis+'></label>'}
+  rows+='</section><h3>Calme</h3><section class="v33list"><label class="v33row"><span class="v33label"><strong>Silence de 21 h à 8 h</strong><small>Les rappels sont reportés à 8 h</small></span><input type="checkbox" role="switch" class="v76sw" data-k="quiet"'+(p?.quiet?' checked':'')+dis+'></label></section>';
+  rows+='<p class="v76foot">Les réglages suivent ton compte sur tous tes appareils. Toutes les notifications restent aussi dans la cloche. Envoi gratuit, avec un retard possible de quelques minutes.</p>';
+  v33Shell('Notifications',top+rows,'more');
+  const wrap=app.querySelector('.v33wrap');
+  wrap.onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b||busy)return;busy=true;msg='';
+    try{const a=b.dataset.a;if(a==='enable'){remember(await enable());msg='Notifications activées.'}else if(a==='disable'){remember(await disable());msg='Désactivées sur cet appareil.'}else if(a==='test'){await test();msg='Notification de test envoyée.'}}
+    catch(err){msg=err?.message||'Action impossible.'}busy=false;render(lastStatus||st)};
+  wrap.onchange=async e=>{const k=e.target.dataset.k;if(!k||!prefs)return;const next={...prefs,[k]:e.target.type==='checkbox'?e.target.checked:k==='lead'?Number(e.target.value):e.target.value};
+    try{prefs=await savePrefs(next);msg=''}catch(err){msg='Réglage non enregistré : '+(err?.message||'erreur')}render(lastStatus||st)};
+}
+async function view(){
+  try{currentView='notify76'}catch{}
+  msg='';render(lastStatus||{state:'off',text:'Vérification…'});
+  const st=remember(await status().catch(()=>({state:'unsupported',text:'Notifications non disponibles'})));
+  try{prefs=await loadPrefs()}catch{prefs=null;msg='Réglages indisponibles hors connexion.'}
+  render(st);
+}
+window.v76NotifyView=view;
+const css=document.createElement('style');css.textContent='.v76val{color:var(--v33sub);font-size:14px;white-space:nowrap}.v76me{display:flex;align-items:center;gap:12px}.v76av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#5ac8fa,#0a84ff);color:#fff;font-size:20px;font-weight:600}.v33icon.gray{background:#8e8e93}.v76status{display:flex;gap:12px;align-items:center}.v76dot{flex:none;width:10px;height:10px;border-radius:50%;background:#8e8e93}.v76dot.on{background:#30d158}.v76dot.denied,.v76dot.unsupported{background:#ff453a}.v76dot.install{background:#ff9f0a}.v76cta{justify-content:center;color:#0a84ff;font-weight:600}.v76muted{color:var(--v33sub);font-weight:400}.v76msg,.v76foot{margin:0 4px;font-size:12px;color:var(--v33sub)}.v76sw{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;border-radius:999px;background:rgba(120,120,128,.32)!important;position:relative;transition:background .2s;margin:0;cursor:pointer}.v76sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .2s}.v76sw:checked,.v33row input.v76sw:checked{background:#30d158!important;border:0}.v33row input.v76sw{border:0;padding:0;min-height:0}.v76sw:checked::after{transform:translateX(20px)}.v76sw:disabled{opacity:.5}@media (prefers-reduced-motion:reduce){.v76sw,.v76sw::after{transition:none}}';document.head.append(css);
+window.apsPush76=Object.freeze({status,enable,disable,test,loadPrefs,savePrefs,standalone,ios,cachedText});
 })();
