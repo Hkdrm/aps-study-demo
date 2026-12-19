@@ -1,3 +1,13 @@
+## V84 — 2026-12-19 — HK
+**Nouvelles tâches visibles à l’ouverture, Ma journée plus claire**
+- Une tâche ajoutée par HK (ou les parents) s’affiche maintenant à l’ouverture de l’app de Youssef, même sans échéance, tant qu’il ne l’a pas traitée (date choisie, commentaire ou « C’est fait »). La fenêtre se ferme avec ×, elle ne bloque rien.
+- Ma journée : les nouvelles tâches à traiter apparaissent en premier (« Nouvelle tâche de Karim… Touche pour la traiter »), aussi dans la vue superviseur.
+- Ma journée : les créneaux passés à renseigner sont regroupés sur une ligne « Fait ou pas fait ? » qu’on ouvre d’un toucher ; réponses « Oui, fait », « En partie », « Non ».
+- Doublons du planning de l’école (ex. « APS1 - Validation Partie 2 - … » à côté de l’examen officiel du 14.12) : signalés ⚠️ dans Ma journée et dans la fiche de l’événement, avec un bouton « Supprimer » ; c’est à Youssef de les retirer, rien n’est effacé automatiquement. La liste des experts est retirée du titre dans Ma journée.
+- Textes plus explicites : « Mes tâches » / « Tâches de Youssef », « sans date », « Tout est à jour ».
+- Ouvrir une tâche sans date ne montre plus « Invalid Date » dans l’Agenda.
+- Temps de travail : environ 0,5 h (estimation).
+
 ## V83 — 2026-12-19 — HK
 **Vue superviseur sans défilement, Journal d’activité complet**
 - Journal d’activité (vue HK) : trois onglets, Journal, Suivi du jour et Dérogations. Tout le détail est visible sans rien déplier, un onglet à la fois.
