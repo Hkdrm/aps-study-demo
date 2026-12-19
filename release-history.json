@@ -1,5 +1,18 @@
 [
   {
+    "release": 79,
+    "date": "2026-12-19",
+    "origin": "HK",
+    "hours": 0.5,
+    "title": "Vue superviseur complète en lecture seule",
+    "items": [
+      "Vue superviseur › Plus : les boutons (Notifications, Sauvegarde, Flashcards, Questions IA, Mon organisation, Vacances, Nouveautés) ouvrent de nouveau leur écran en lecture seule, avec le profil de Youssef.",
+      "Vue superviseur › Notifications : nouvel écran avec les notifications reçues par Youssef (non lues signalées) et ses réglages, grisés.",
+      "Vue superviseur › Mon bilan : onglets Officiels, Entraînement et Progression actifs ; Progression mène aux niveaux, aux chapitres, à l’historique et aux erreurs.",
+      "Vue superviseur › Agenda : boutons inactifs retirés ; plus aucune page « sans consultation en lecture seule »."
+    ]
+  },
+  {
     "release": 78,
     "date": "2026-12-19",
     "origin": "HK",

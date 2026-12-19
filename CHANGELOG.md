@@ -1,3 +1,11 @@
+## V79 — 2026-12-19 — HK
+**Vue superviseur complète en lecture seule**
+- Vue superviseur › Plus : les boutons (Notifications, Sauvegarde, Flashcards, Questions IA, Mon organisation, Vacances, Nouveautés) ouvrent de nouveau leur écran en lecture seule, avec le profil de Youssef.
+- Vue superviseur › Notifications : nouvel écran avec les notifications reçues par Youssef (non lues signalées) et ses réglages, grisés.
+- Vue superviseur › Mon bilan : onglets Officiels, Entraînement et Progression actifs ; Progression mène aux niveaux, aux chapitres, à l’historique et aux erreurs.
+- Vue superviseur › Agenda : boutons inactifs retirés ; plus aucune page « sans consultation en lecture seule ».
+- Temps de travail : environ 0,5 h (estimation).
+
 ## V78 — 2026-12-19 — HK
 **Notifications 24 h sur 24, tâches et agenda simplifiés**
 - Notifications reçues 24 h sur 24 par défaut ; l’ancien silence imposé de 21 h à 8 h est retiré.

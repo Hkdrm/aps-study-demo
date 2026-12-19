@@ -75,7 +75,17 @@ export async function createSync(config) {
       if(uid()!==owner)throw Error('Compte modifié');
       const source=snap.exists()?snap.data().progress??null:null;
       let rows=[];try{rows=await assignmentRows(target)}catch(e){if(e.code!=='permission-denied')throw e;}
-      return {version:snap.exists()?snap.data().version:0,progress:mergeAssignments71(source,rows)};
+      // V79 : l'historique de la cloche de Youssef (même document) pour l'écran Notifications en lecture seule.
+      const notices=snap.exists()&&Array.isArray(snap.data().notices72)?snap.data().notices72:[];
+      return {version:snap.exists()?snap.data().version:0,progress:mergeAssignments71(source,rows),notices72:notices};
+    },
+    // V79 : réglages de notifications de Youssef, en lecture seule pour HK et les parents (règle settings76 « allow get: if supervision71 »).
+    async loadSupervisionPrefs76(target){
+      const owner=uid();
+      if(typeof target!=='string'||!target||target.length>128||target.includes('/'))throw Error('Compte invalide');
+      const snap=await getDocFromServer(doc(db,'users',target,'settings76','notifications'));
+      if(uid()!==owner)throw Error('Compte modifié');
+      return snap.exists()?cleanPrefs76(snap.data()):null;
     },
     async load(){
       const owner=uid(),snap=await getDocFromServer(progress()),base=snap.exists()?snap.data():{version:0,progress:null};
