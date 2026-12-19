@@ -1,5 +1,19 @@
 [
   {
+    "release": 83,
+    "date": "2026-12-19",
+    "origin": "HK",
+    "hours": 0.5,
+    "title": "Vue superviseur sans défilement, Journal d’activité complet",
+    "items": [
+      "Journal d’activité (vue HK) : trois onglets, Journal, Suivi du jour et Dérogations. Tout le détail est visible sans rien déplier, un onglet à la fois.",
+      "Journal : toutes les activités de Youssef (ouvertures, consultations, tâches, QCM, chronomètres) restent affichées jour par jour, en pages ‹ 1 / N › ; le titre du jour reste visible sur chaque page et les filtres Période / Activité fonctionnent comme avant.",
+      "Suivi du jour : créneaux renseignés et temps réalisé de nouveau affichés directement.",
+      "Accueil (élève et superviseur) : Ma journée en pages quand il y a des créneaux à renseigner, textes longs résumés ; la rangée Objectifs / Formation / Mon bilan et la ligne d’heures restent visibles.",
+      "Écrans vérifiés à la hauteur réelle d’un iPhone (barres du haut et du bas comprises), élève et superviseur : aucun défilement."
+    ]
+  },
+  {
     "release": 82,
     "date": "2026-12-19",
     "origin": "HK",
