@@ -1,5 +1,18 @@
 [
   {
+    "release": 85,
+    "date": "2026-12-19",
+    "origin": "HK",
+    "hours": 0.5,
+    "title": "Tâche à traiter : menus bloqués jusqu’au traitement",
+    "items": [
+      "Tant qu’une tâche demandée par HK (ou les parents) n’est pas traitée, Youssef ne peut ouvrir aucun autre menu : la fenêtre « Nouvelle tâche à traiter » reste affichée, sans bouton pour la fermer.",
+      "Pour la débloquer, il ouvre la tâche et choisit une des trois réponses : « Je la ferai le… », « Commentaire » ou « C’est fait ». Si la fiche est fermée sans réponse, la fenêtre revient.",
+      "Les vues superviseur et parents ne sont pas concernées.",
+      "Fiche d’un événement : le bouton « Supprimer » n’apparaît plus sur les tâches (seulement sur les événements simples, comme le doublon importé de l’école)."
+    ]
+  },
+  {
     "release": 84,
     "date": "2026-12-19",
     "origin": "HK",

@@ -1,3 +1,11 @@
+## V85 — 2026-12-19 — HK
+**Tâche à traiter : menus bloqués jusqu’au traitement**
+- Tant qu’une tâche demandée par HK (ou les parents) n’est pas traitée, Youssef ne peut ouvrir aucun autre menu : la fenêtre « Nouvelle tâche à traiter » reste affichée, sans bouton pour la fermer.
+- Pour la débloquer, il ouvre la tâche et choisit une des trois réponses : « Je la ferai le… », « Commentaire » ou « C’est fait ». Si la fiche est fermée sans réponse, la fenêtre revient.
+- Les vues superviseur et parents ne sont pas concernées.
+- Fiche d’un événement : le bouton « Supprimer » n’apparaît plus sur les tâches (seulement sur les événements simples, comme le doublon importé de l’école).
+- Temps de travail : environ 0,5 h (estimation).
+
 ## V84 — 2026-12-19 — HK
 **Nouvelles tâches visibles à l’ouverture, Ma journée plus claire**
 - Une tâche ajoutée par HK (ou les parents) s’affiche maintenant à l’ouverture de l’app de Youssef, même sans échéance, tant qu’il ne l’a pas traitée (date choisie, commentaire ou « C’est fait »). La fenêtre se ferme avec ×, elle ne bloque rien.

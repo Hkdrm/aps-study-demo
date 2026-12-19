@@ -1,6 +1,6 @@
 // V53, supervision. Never copies remote progress into S or local progress.
 // Identity check only controls navigation; Firestore rules are the authorization boundary.
-import {supervisionSnapshot,restriction52,popupModel64,freshTasks83} from './v52-policy.mjs?v=83';
+import {supervisionSnapshot,restriction52,popupModel64,freshTasks83} from './v52-policy.mjs?v=85';
 import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs?v=64';
 import * as studentView58 from './v53-student-view.mjs?v=83';
 import {categories71,validateAssignment71} from './v71-assigned.mjs?v=71';
