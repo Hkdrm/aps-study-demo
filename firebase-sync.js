@@ -1,10 +1,11 @@
+import {mergeProgress74,equal74} from './v74-sync-merge.mjs?v=74';
 import './v73-notice-policy.js?v=73';
 import {validateAssignment71,mergeAssignments71} from './v71-assigned.mjs?v=71';
 // Draft V4 adapter. Pass the exact Web configuration from Firebase console.
 // No invitation secret or privileged credential is embedded in this module.
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,browserLocalPersistence,setPersistence} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getFirestore,doc,getDocFromServer,setDoc,runTransaction,serverTimestamp,collection,getDocs,getDocsFromServer,query,orderBy,limit,Timestamp,addDoc,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {getFirestore,doc,getDocFromServer,onSnapshot,setDoc,runTransaction,serverTimestamp,collection,getDocs,getDocsFromServer,query,orderBy,limit,Timestamp,addDoc,where} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 export async function createSync(config) {
   const app=initializeApp(config), auth=getAuth(app), db=getFirestore(app);
   await setPersistence(auth,browserLocalPersistence);
@@ -64,10 +65,11 @@ export async function createSync(config) {
       if(uid()!==owner)throw Error('Compte modifié');
       const source=snap.exists()?snap.data().progress??null:null;
       let rows=[];try{rows=await assignmentRows(target)}catch(e){if(e.code!=='permission-denied')throw e;}
-      return {progress:mergeAssignments71(source,rows)};
+      return {version:snap.exists()?snap.data().version:0,progress:mergeAssignments71(source,rows)};
     },
     async load(){
       const owner=uid(),snap=await getDocFromServer(progress()),base=snap.exists()?snap.data():{version:0,progress:null};
+      if(uid()!==owner)throw Error('Compte modifié');
       if(await isStudent71(owner)){let rows=[];try{rows=await assignmentRows(owner)}catch(e){if(e.code!=='permission-denied')throw e;}if(uid()!==owner)throw Error('Compte modifié');return {...base,progress:mergeAssignments71(base.progress,rows)};}
       return base;
     },
@@ -85,6 +87,33 @@ export async function createSync(config) {
         return result;
       });
     },
+    mergeProgress:mergeProgress74,
+    equalProgress:equal74,
+    watchProgress(target,changed,failed){
+      const owner=uid(),who=target??owner;
+      if(typeof who!=='string'||!who||who.length>128||who.includes('/'))throw Error('Compte invalide');
+      let last;
+      return onSnapshot(doc(db,'users',who,'progress','production'),{includeMetadataChanges:true},snap=>{
+        if(auth.currentUser?.uid!==owner||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+        const version=snap.exists()?snap.data().version:0;
+        if(version===last)return;last=version;changed(version);
+      },()=>{if(auth.currentUser?.uid===owner)failed?.();});
+    },
+    async saveMerged(data,validate){
+      const owner=uid(),ref=progress();
+      return runTransaction(db,async tx=>{
+        const snap=await tx.get(ref);if(uid()!==owner)throw Error('Compte modifié');
+        const prior=snap.exists()?snap.data():null,version=prior?.version??0;
+        if(!Number.isSafeInteger(version)||version<0)throw Error('Conflit non fusionnable : version invalide');
+        const merged=mergeProgress74(prior?.progress??null,data,validate);
+        if(prior?.progress&&equal74(prior.progress,merged))return {version,progress:merged};
+        // Leave room for Firestore metadata and notifications; never discard records to fit.
+        if(new TextEncoder().encode(JSON.stringify({...prior,version:version+1,progress:merged})).length>900000)throw Error('Sauvegarde trop volumineuse : données locales conservées');
+        if(snap.exists())tx.update(ref,{version:version+1,progress:merged,updatedAt:serverTimestamp()});
+        else tx.set(ref,{version:version+1,progress:merged,updatedAt:serverTimestamp()});
+        return {version:version+1,progress:merged};
+      });
+    },
     async save(data,expectedVersion){
       const ref=progress();
       if(!Array.isArray(data?.history)||!Array.isArray(data?.answers)) throw Error('Données invalides');
@@ -97,3 +126,4 @@ export async function createSync(config) {
     }
   };
 }
+
