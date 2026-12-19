@@ -467,10 +467,10 @@ function mirrorMore79(body){
  +'<h3>À propos</h3><section class="v33list">'+row('info','blue','Nouveautés','releaseHistory39',ver)+'</section>';
  for(const b of body.querySelectorAll('[data-m79]'))b.onclick=()=>mirrorPage55(b.dataset.m79);
 }
-const prefRows79=[['tasks','Tâches à venir'],['morning','Récap du matin'],['exams','Examens et évaluations'],['assigned','Nouvelle tâche de HK'],['pending','Tâches à renseigner'],['versions','Nouvelle version'],['quiet','Silence de 21 h à 8 h']];
+const prefRows79=[['tasks','Tâches à venir'],['morning','Récap du matin'],['exams','Examens et évaluations'],['assigned','Nouvelle tâche de HK'],['pending','Tâches à renseigner'],['versions','Nouvelle version'],['quiet','Heures de silence']];
 const leads79={10:'10 min avant',15:'15 min avant',30:'30 min avant',60:'1 h avant',120:'2 h avant',1440:'La veille'};
 function prefsMarkup79(p){
- return prefRows79.filter(([k])=>typeof p[k]==='boolean').map(([k,l])=>{const sub=k==='tasks'?leads79[p.lead]||'':k==='morning'?String(p.morningAt||''):'';
+ return prefRows79.filter(([k])=>typeof p[k]==='boolean').map(([k,l])=>{const sub=k==='tasks'?leads79[p.lead]||'':k==='morning'?String(p.morningAt||''):k==='quiet'?(p.quiet&&p.quietFrom&&p.quietTo?'De '+p.quietFrom+' à '+p.quietTo:'Aucune · notifications 24 h sur 24'):'';
   return '<label class="v33row"><span class="v33label"><strong>'+l+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><input type="checkbox" role="switch" class="v76sw" disabled'+(p[k]?' checked':'')+' aria-label="'+esc(l)+' : '+(p[k]?'activé':'désactivé')+'"></label>'}).join('');
 }
 function mirrorNotify79(body){
