@@ -84,6 +84,14 @@ function journal66(root,snapshot,model,progress,audit){
  list.innerHTML=html||'<p>Aucune activité enregistrée pour ces filtres.</p>'}
  period.onchange=cat.onchange=draw;draw();
 }
+let tab82='journal';
+// V82 — Journal d'activité en onglets (Journal, Suivi du jour, Dérogations) : tout le détail reste visible, un onglet à la fois, sans défilement.
+function tabs82(root,tabs){
+ const bar=document.createElement('div');bar.className='v53switch tabs82';bar.style.gridTemplateColumns='repeat('+tabs.length+',minmax(0,1fr))';
+ const show=id=>{tab82=id;for(const [k,,el] of tabs)if(el)el.hidden=k!==id;for(const b of bar.children)b.setAttribute('aria-pressed',String(b.dataset.t82===id));window.fitEcran?.run?.();};
+ for(const [k,label] of tabs){const b=document.createElement('button');b.type='button';b.dataset.t82=k;b.textContent=label;b.onclick=()=>show(k);bar.append(b)}
+ root.prepend(bar);show(tabs.some(t=>t[0]===tab82&&t[2])?tab82:'journal');
+}
 let suiviDay76='';
 function tasks78(events){
  const today=a29ISO(new Date()),rows=events.filter(x=>{const d=x.data;return (d.assigned71||['Karim','Parents'].includes(d.request47))&&d.status!=='Annulé'&&!(d.status==='Terminé'&&(d.doneAt78||'')<shiftDay76(today,-7))});
@@ -131,6 +139,7 @@ async function supervision(section='journal',replay=false){
      root.prepend(suivi76(studentView58.latestRows(remote.progress?.v28Records?.events)));
      const panel=document.createElement('details');panel.className='panel';root.append(panel);
      const h=document.createElement('summary');h.textContent='Dérogations HK';panel.append(h);
+     tabs82(root,[['journal','Journal',root.querySelector('.journal66')],['suivi','Suivi du jour',root.querySelector('.suivi76')],['derog','Dérogations',panel]]);panel.open=true;
      if(audited[1].status!=='fulfilled'){const note=document.createElement('p');note.textContent='Dérogations indisponibles : règles Firebase supplémentaires nécessaires.';panel.append(note);return}
      const overrides=audited[1].value,active=restriction52(snapshot,overrides);
      const p=document.createElement('p');p.textContent=active.critical.length+' tâche(s) critique(s) non couvertes. Une dérogation ne change jamais l’échéance et ne valide pas la tâche.';panel.append(p);
