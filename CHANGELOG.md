@@ -1,3 +1,12 @@
+## V80 — 2026-12-19 — HK
+**Écrans sans défilement sur iPhone**
+- Chaque écran (élève et vue superviseur) tient maintenant sur un écran d’iPhone, sans défiler vers le bas ; aucune fonction retirée.
+- Les rubriques qui ne tiennent pas sont repliées en lignes « titre › » : un toucher les ouvre, une seule reste ouverte à la fois.
+- Les longues listes (Mes erreurs, Historique, Nouveautés, Mes cours, catégories de tâches…) passent en pages ‹ 1 / N ›, dont la taille s’adapte à l’écran.
+- Mise en page plus compacte : en-tête réduit, Accueil resserré (compteurs, Ma journée, raccourcis), textes longs résumés sur 2 lignes (toucher pour lire la suite).
+- La ligne « heures de travail » se met à jour aussi dans la vue superviseur.
+- Temps de travail : environ 1 h (estimation).
+
 ## V79 — 2026-12-19 — HK
 **Vue superviseur complète en lecture seule**
 - Vue superviseur › Plus : les boutons (Notifications, Sauvegarde, Flashcards, Questions IA, Mon organisation, Vacances, Nouveautés) ouvrent de nouveau leur écran en lecture seule, avec le profil de Youssef.
