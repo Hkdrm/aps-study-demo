@@ -1,3 +1,11 @@
+## V77 — 2026-12-19 — HK
+**Accueil style Apple, Résultats repensés et temps de travail**
+- Accueil au style Apple : grand titre, couleurs iOS, cartes arrondies, Ma journée plus lisible et barre d’onglets en verre ; aucune fonction ni donnée modifiée.
+- Résultats : prochaine étape en haut, examens officiels par statut ou par module avec la moyenne pondérée, entraînement par dernier score et tendance.
+- Agenda : un examen importé du calendrier de l’école n’apparaît plus en double avec l’examen officiel du même jour ; aucune donnée effacée.
+- Notifications : nouvelle option « Nouvelle version », activée par défaut ; temps de travail affiché sur l’Accueil et détaillé dans Nouveautés.
+- Temps de travail : environ 0,5 h (estimation).
+
 ## V76 — 2026-12-19 — HK
 **Ma journée, notifications iPhone et examens officiels**
 - Ma journée remplace le carrousel de l’accueil : créneaux passés à renseigner (Fait, En partie, Pas fait), sélecteur Calendrier | Tâches dans l’Agenda, suivi par jour dans le Journal HK, parents en lecture seule.

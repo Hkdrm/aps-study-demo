@@ -9,7 +9,7 @@ import {plan76,cleanPrefs76} from '../v76-push-plan.mjs';
  * @param {boolean} o.dry  calcule sans envoyer ni écrire
  * @param {Function} o.stamp valeur d'horodatage serveur
  */
-export async function run76({db,send,now,window,dry=false,stamp=()=>new Date(),log=console.log}){
+export async function run76({db,send,now,window,dry=false,stamp=()=>new Date(),log=console.log,release=null}){
   const devices=await db.collectionGroup('push76').get(),byUser=new Map();
   for(const d of devices.docs){const uid=d.ref.parent.parent?.id;if(!uid)continue;if(!byUser.has(uid))byUser.set(uid,[]);byUser.get(uid).push(d)}
   let total=0,failed=0;
@@ -23,7 +23,7 @@ export async function run76({db,send,now,window,dry=false,stamp=()=>new Date(),l
     ]);
     const sentMap={...(sentSnap.exists?sentSnap.data()?.keys||{}:{})};
     const assigned=assignedSnap.docs.map(x=>({id:x.id,title:String(x.data().title||''),at:x.data().at?.toMillis?.()??NaN}));
-    const messages=plan76({progress:prog.exists?prog.data()?.progress:null,prefs:cleanPrefs76(prefsSnap.exists?prefsSnap.data():null),now,window,sent:new Set(Object.keys(sentMap)),assigned});
+    const messages=plan76({progress:prog.exists?prog.data()?.progress:null,prefs:cleanPrefs76(prefsSnap.exists?prefsSnap.data():null),now,window,sent:new Set(Object.keys(sentMap)),assigned,release});
     if(!messages.length)continue;
     for(const m of messages){
       let delivered=false;

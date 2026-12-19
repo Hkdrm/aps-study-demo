@@ -67,3 +67,21 @@ test('sécurité : clé publique identique partout, aucune clé privée dans le 
  assert.doesNotMatch(sw,/addEventListener\(['"]fetch/);
  for(const f of fs.readdirSync(new URL('.',import.meta.url)))if(/\.(js|mjs|json|html|yml)$/.test(f)&&!f.endsWith(".test.mjs"))assert.doesNotMatch(fs.readFileSync(new URL('./'+f,import.meta.url),'utf8'),/"private_key"|BEGIN PRIVATE KEY/);
 });
+test('V77 : nouvelle version annoncée une fois, dans les 3 jours, hors silence',()=>{
+ const release={release:77,date:'2026-12-20',title:'Résultats officiels'};
+ const r=plan76({progress:prog([]),prefs:{morning:false},now:at('2026-12-20','10:00'),release});
+ assert.equal(r.length,1);assert.equal(r[0].key,'version:77');assert.match(r[0].body,/Nouvelle version V77 : Résultats officiels/);
+ assert.equal(plan76({progress:prog([]),prefs:{},now:at('2026-12-20','10:00'),release,sent:new Set(['version:77'])}).length,0);
+ assert.equal(plan76({progress:prog([]),prefs:{},now:at('2026-12-20','22:00'),release}).length,0,'silence');
+ assert.equal(plan76({progress:prog([]),prefs:{},now:at('2026-12-24','10:00'),release}).length,0,'trop ancienne');
+ assert.equal(plan76({progress:prog([]),prefs:{versions:false},now:at('2026-12-20','10:00'),release}).length,0,'désactivée');
+ assert.equal(cleanPrefs76({}).versions,true);
+});
+import {hoursText76} from './v76-push-plan.mjs';
+test('V77 : heures de travail dans la notification de version',()=>{
+ assert.equal(hoursText76({hours:4,origin:'HK'}),' · environ 4 h de travail');
+ assert.equal(hoursText76({hours:2.3,origin:'HK'}),' · environ 2,5 h de travail');
+ assert.equal(hoursText76({}),'');assert.equal(hoursText76({hours:-1}),'');
+ const r=plan76({progress:prog([]),prefs:{morning:false},now:at('2026-12-20','10:00'),release:{release:77,date:'2026-12-20',title:'Résultats',hours:4,origin:'HK'}});
+ assert.match(r[0].body,/Nouvelle version V77 : Résultats · environ 4 h de travail$/);
+});
