@@ -1,9 +1,11 @@
 // V52 – visible, student-only workflow. No claim of server-enforced browser navigation.
-import {supervisionSnapshot,restriction52,validPlan52,resolved,popupModel64,freshTasks83,freshModel83} from './v52-policy.mjs?v=83';
+import {supervisionSnapshot,restriction52,validPlan52,resolved,popupModel64,freshTasks83,freshModel83} from './v52-policy.mjs?v=85';
 const STUDENT_FINGERPRINT='3e34fa8e96920d152f53f4e1e9157be4256a4ecc8cddecdb6d818fb98513082d';
 let actor='',student=false,roleGeneration=0,identityPending='',overrides=[],lastOverride=0,overrideLoading=false,opened='',lastPopup='',lastLevel=-1,auditBusy=false;
 const rawGo=go,rawWrite=v28Write,rawBegin=begin,rawOfficial=startOfficial;
 const resources=new Set(['home','tasks33','category33','agenda','study','revise','reviseFull','reviseExpress','reviseTools','courses','flash','more','backup','releaseHistory39','formation','digital33','aiHistory34','goals33','review33','vacances','formationEdit33','formationLegacy33','report']);
+// V85 (demande HK) : tant qu'une tâche demandée n'est pas traitée, aucun autre menu ; la fenêtre reste ouverte (pas de ×) jusqu'au traitement.
+const freshOk=new Set(['home']);
 const allowed=(view,level)=>level===0||resources.has(view)||(level===1&&['bilan','stats49','history','chapters','errors','levels'].includes(view));
 const titleFor=id=>{const [i,j]=String(id).split('-').map(Number);return V32_GROUPS[i]?.[2]?.[j]?.split('|')[0]||null};
 const snapshot=()=>supervisionSnapshot(S,Date.now(),titleFor,[{...a42ResourceTask,at:'2026-12-15T00:00:00Z',rev:'baseline'}]);
@@ -88,7 +90,7 @@ function freshRow83(row){
  b.append(t,d);b.onclick=()=>openTask(row);return b;
 }
 function renderFresh83(rows,append){
- if(!append){const model=freshModel83(rows);dialog.replaceChildren();popupHeader65(dialog,model,true);const p=document.createElement('p');p.textContent=model.info;dialog.append(p)}
+ if(!append){const model=freshModel83(rows);dialog.replaceChildren();popupHeader65(dialog,model,false);const p=document.createElement('p');p.textContent=model.info;dialog.append(p)}
  else{const h=document.createElement('h3');h.textContent='À traiter aussi ('+rows.length+')';dialog.append(h)}
  for(const row of rows)dialog.append(freshRow83(row));
 }
@@ -120,7 +122,7 @@ function check(force=false){
  if(!model&&!fresh.length){if(dialog.open)dialog.close();lastPopup='';return}
  const sig=(model?p.level+':'+p.pending.map(r=>r.key+':'+r.critical+':'+r.planned).join('|'):'0')+'|'+freshModel83(fresh)?.signature;
  if(!model&&dialog.open&&!fresh.some(r=>dialog.dataset.fresh83?.includes(r.key))){dialog.close()}
- if(!session?.active&&!document.hidden&&(force&&model||sig!==lastPopup)&&!document.querySelector('#a30dialog[open],#v34dialog[open],#v43dialog[open],#box46[open],dialog[open]:not(#v52gate)')){
+ if(!session?.active&&!document.hidden&&(force||sig!==lastPopup||!model&&!dialog.open)&&!document.querySelector('#a30dialog[open],#v34dialog[open],#v43dialog[open],#box46[open],dialog[open]:not(#v52gate)')){
    lastPopup=sig;record('popup','','',String(p.level));
    if(model){renderPopup(p);if(fresh.length&&dialog.open)renderFresh83(fresh,true)}
    else{renderFresh83(fresh,false);if(!dialog.open)dialog.showModal()}
@@ -130,7 +132,7 @@ function check(force=false){
 go=function(view,...args){
  if(isStudent()){
    const p=policy();
-   if(!allowed(view,p.level)){record('blocked','',String(view));check(true);return}
+   if(!allowed(view,p.level)||!freshOk.has(view)&&fresh83(new Set()).length){record('blocked','',String(view));check(true);return}
    if(view!==currentView)record('view','',String(view));
  }
  const result=rawGo(view,...args);if(isStudent()){if(view==='backup'){const app=document.getElementById('app');const note=document.createElement('p');note.textContent='Suivi pédagogique : les ouvertures, actions, reports et régularisations sont journalisés.';app?.append(note)}queueMicrotask(()=>check())}return result;
@@ -158,6 +160,7 @@ v28Write=function(kind,data,id,deleted=false){
  if(ok&&['events','coaching'].includes(kind))record('task_update',kind+':'+String(id||'new'),'',String(data.status||''));
  return ok;
 };
+document.addEventListener('close',()=>setTimeout(()=>{if(isStudent())check()},60),true);
 setInterval(()=>{refreshIdentity();if(isStudent()){refreshOverrides().then(()=>check());flushAudit()}},15000);
 window.addEventListener('focus',()=>{refreshIdentity();refreshOverrides(true).then(()=>check());flushAudit()});
 window.addEventListener('online',()=>{refreshOverrides(true).then(()=>check());flushAudit()});

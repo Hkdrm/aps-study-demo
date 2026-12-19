@@ -82,5 +82,5 @@ export function freshTasks83(rows){
 }
 export function freshModel83(rows){
  if(!rows.length)return null;
- return {title:rows.length>1?'Nouvelles tâches à traiter':'Nouvelle tâche à traiter',info:'Ouvre la tâche et choisis : « Je la ferai le… », « Commentaire » ou « C’est fait ».',rows,signature:'fresh:'+rows.map(r=>r.key).join('|')};
+ return {title:rows.length>1?'Nouvelles tâches à traiter':'Nouvelle tâche à traiter',info:'Ouvre chaque tâche et choisis : « Je la ferai le… », « Commentaire » ou « C’est fait ». Tant que ce n’est pas fait, les autres menus restent fermés.',rows,signature:'fresh:'+rows.map(r=>r.key).join('|')};
 }
