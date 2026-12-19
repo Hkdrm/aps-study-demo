@@ -1,5 +1,5 @@
 // V52 – visible, student-only workflow. No claim of server-enforced browser navigation.
-import {supervisionSnapshot,restriction52,validPlan52,resolved,popupModel64} from './v52-policy.mjs?v=71';
+import {supervisionSnapshot,restriction52,validPlan52,resolved,popupModel64,freshTasks83,freshModel83} from './v52-policy.mjs?v=83';
 const STUDENT_FINGERPRINT='3e34fa8e96920d152f53f4e1e9157be4256a4ecc8cddecdb6d818fb98513082d';
 let actor='',student=false,roleGeneration=0,identityPending='',overrides=[],lastOverride=0,overrideLoading=false,opened='',lastPopup='',lastLevel=-1,auditBusy=false;
 const rawGo=go,rawWrite=v28Write,rawBegin=begin,rawOfficial=startOfficial;
@@ -80,6 +80,18 @@ function openTask(row){
  if(row.kind==='events')open47(row.id);
  else{const [i,j]=row.id.split('-').map(Number);v43OpenCategory(i,j)}
 }
+const fresh83=lateKeys=>freshTasks83(a29Rows()).filter(r=>!lateKeys.has(r.key));
+function freshRow83(row){
+ const b=document.createElement('button');b.type='button';b.className='popup65row';
+ const t=document.createElement('strong');t.textContent=row.title+' ›';
+ const d=document.createElement('small');d.textContent=(row.by?'Demandée par '+row.by+' · ':'')+(row.due?'Échéance : '+date55(row.due):'Sans échéance');
+ b.append(t,d);b.onclick=()=>openTask(row);return b;
+}
+function renderFresh83(rows,append){
+ if(!append){const model=freshModel83(rows);dialog.replaceChildren();popupHeader65(dialog,model,true);const p=document.createElement('p');p.textContent=model.info;dialog.append(p)}
+ else{const h=document.createElement('h3');h.textContent='À traiter aussi ('+rows.length+')';dialog.append(h)}
+ for(const row of rows)dialog.append(freshRow83(row));
+}
 function renderPopup(p){
  if(!isStudent()||!p.pending.length||session?.active)return;
  const model=popupModel64(p);if(!model)return;const {rows,title,info}=model;
@@ -104,10 +116,15 @@ function check(force=false){
  if(!isStudent()){if(dialog.open)dialog.close();return}
  const p=policy();
  if(p.level!==lastLevel){record('restriction','','',String(p.level));lastLevel=p.level}
- if(p.level===0){if(dialog.open)dialog.close();lastPopup='';return}
- const sig=p.level+':'+p.pending.map(r=>r.key+':'+r.critical+':'+r.planned).join('|');
- if(!session?.active&&!document.hidden&&(force||sig!==lastPopup)&&!document.querySelector('#a30dialog[open],#v34dialog[open],#v43dialog[open],#box46[open]')){
-   lastPopup=sig;record('popup','','',String(p.level));renderPopup(p);
+ const model=p.level?popupModel64(p):null,fresh=fresh83(new Set(model?model.rows.map(r=>r.key):[]));
+ if(!model&&!fresh.length){if(dialog.open)dialog.close();lastPopup='';return}
+ const sig=(model?p.level+':'+p.pending.map(r=>r.key+':'+r.critical+':'+r.planned).join('|'):'0')+'|'+freshModel83(fresh)?.signature;
+ if(!model&&dialog.open&&!fresh.some(r=>dialog.dataset.fresh83?.includes(r.key))){dialog.close()}
+ if(!session?.active&&!document.hidden&&(force&&model||sig!==lastPopup)&&!document.querySelector('#a30dialog[open],#v34dialog[open],#v43dialog[open],#box46[open],dialog[open]:not(#v52gate)')){
+   lastPopup=sig;record('popup','','',String(p.level));
+   if(model){renderPopup(p);if(fresh.length&&dialog.open)renderFresh83(fresh,true)}
+   else{renderFresh83(fresh,false);if(!dialog.open)dialog.showModal()}
+   dialog.dataset.fresh83=fresh.map(r=>r.key).join('|');
  }
 }
 go=function(view,...args){
