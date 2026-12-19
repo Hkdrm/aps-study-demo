@@ -15,10 +15,12 @@ async function load(){
   return loading;
 }
 function place(){
-  const app=document.getElementById('app');if(!app||typeof currentView==='undefined'||currentView!=='home')return;
-  const host=app.querySelector('.home66')||app.querySelector('.v33wrap')||app;
+  // V79 : aussi sur l'Accueil du miroir superviseur (même vue que Youssef).
+  const home=()=>typeof currentView!=='undefined'&&(currentView==='home'||currentView==='mirror55:home');
+  const app=document.getElementById('app');if(!app||!home())return;
+  const host=app.querySelector('#mirror55page')||app.querySelector('.home66')||app.querySelector('.v33wrap')||app;
   if(!host||host.querySelector('.hours77'))return;
-  load().then(h=>{if(!h||currentView!=='home'||host.querySelector('.hours77')||!host.isConnected)return;
+  load().then(h=>{if(!h||!home()||host.querySelector('.hours77')||!host.isConnected)return;
     const b=document.createElement('button');b.type='button';b.className='hours77';
     b.innerHTML='<span aria-hidden="true">⏱</span><span>Environ <strong>'+String(h).replace('.',',')+' h</strong> de travail sur ton app</span><span class="v33chevron" aria-hidden="true">›</span>';
     b.setAttribute('aria-label','Environ '+String(h).replace('.',',')+' heures de travail sur ton app. Voir les nouveautés');
