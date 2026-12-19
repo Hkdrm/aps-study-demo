@@ -1,10 +1,10 @@
 // V53, supervision. Never copies remote progress into S or local progress.
 // Identity check only controls navigation; Firestore rules are the authorization boundary.
-import {supervisionSnapshot,restriction52,popupModel64} from './v52-policy.mjs?v=71';
+import {supervisionSnapshot,restriction52,popupModel64,freshTasks83} from './v52-policy.mjs?v=85';
 import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs?v=64';
-import * as studentView58 from './v53-student-view.mjs?v=71';
+import * as studentView58 from './v53-student-view.mjs?v=83';
 import {categories71,validateAssignment71} from './v71-assigned.mjs?v=71';
-import {toFill76,dayRows76,daySummary76,answer76,tone76,hours76,shiftDay76,isSlot76} from './v76-day.mjs?v=76';
+import {toFill76,dayRows76,daySummary76,answer76,tone76,hours76,shiftDay76,isSlot76,cleanTitle83} from './v76-day.mjs?v=83';
 const {projectStudent}=studentView58;
 const pedagogicalNotices57=studentView58.pedagogicalNotices57||(()=>[]);
 const HK_FINGERPRINT='7c477a93b45d63e4bf5496fca3321fa3fcc6b03b49c42d2ba9d6fb09746ee27e';
@@ -84,7 +84,23 @@ function journal66(root,snapshot,model,progress,audit){
  list.innerHTML=html||'<p>Aucune activité enregistrée pour ces filtres.</p>'}
  period.onchange=cat.onchange=draw;draw();
 }
+let tab82='journal';
+// V82 — Journal d'activité en onglets (Journal, Suivi du jour, Dérogations) : tout le détail reste visible, un onglet à la fois, sans défilement.
+function tabs82(root,tabs){
+ const bar=document.createElement('div');bar.className='v53switch tabs82';bar.style.gridTemplateColumns='repeat('+tabs.length+',minmax(0,1fr))';
+ const show=id=>{tab82=id;for(const [k,,el] of tabs)if(el)el.hidden=k!==id;for(const b of bar.children)b.setAttribute('aria-pressed',String(b.dataset.t82===id));window.fitEcran?.run?.();};
+ for(const [k,label] of tabs){const b=document.createElement('button');b.type='button';b.dataset.t82=k;b.textContent=label;b.onclick=()=>show(k);bar.append(b)}
+ root.prepend(bar);show(tabs.some(t=>t[0]===tab82&&t[2])?tab82:'journal');
+}
 let suiviDay76='';
+function tasks78(events){
+ const today=a29ISO(new Date()),rows=events.filter(x=>{const d=x.data;return (d.assigned71||['Karim','Parents'].includes(d.request47))&&d.status!=='Annulé'&&!(d.status==='Terminé'&&(d.doneAt78||'')<shiftDay76(today,-7))});
+ const open=x=>x.data.status!=='Terminé'&&!x.data.note78&&(x.data.pending48||!x.data.date);
+ rows.sort((a,b)=>Number(open(b))-Number(open(a))||Number(a.data.status==='Terminé')-Number(b.data.status==='Terminé')||String(due48(a.data)||'9').localeCompare(String(due48(b.data)||'9')));
+ if(!rows.length)return '';
+ const waiting=rows.filter(open).length;
+ return '<h4>Tâches demandées'+(waiting?' · <span class="soon76">'+waiting+' pas encore traitée'+(waiting>1?'s':'')+'</span>':'')+'</h4>'+rows.slice(0,6).map(x=>{const d=x.data,t=d.status==='Terminé'?'ok':open(x)?'':'part';return '<div class="row76"><span class="time76">'+esc(due48(d)?date55(due48(d)).slice(0,5):'—')+'</span><i class="bar76" style="background:'+(t==='ok'?'#1f8f4e':t==='part'?'#d97a0b':'#91a2bc')+'"></i><span class="txt76"><strong>'+esc(d.title)+'</strong><small'+(open(x)?' class="soon76"':'')+'>'+esc(treat78(d))+'</small></span>'+mark76(d)+'</div>'}).join('')+(rows.length>6?'<p><small>+ '+(rows.length-6)+' autres dans Tâches.</small></p>':'');
+}
 function suivi76(events){
  const wrap=document.createElement('section');wrap.className='panel suivi76';
  const draw=()=>{
@@ -92,7 +108,7 @@ function suivi76(events){
   wrap.innerHTML='<div class="a29top"><button type="button" data-d76="-1" aria-label="Jour précédent">‹</button><h3>Suivi · '+esc(fmt76(day,{weekday:'long',day:'numeric',month:'long'}))+'</h3><button type="button" data-d76="1" aria-label="Jour suivant"'+(day>=today?' disabled':'')+'>›</button></div>'+
   '<div class="stats76"><p><small>Créneaux renseignés</small><strong>'+sum.filled+' / '+sum.slots+'</strong></p><p><small>Temps réalisé</small><strong>'+hours76(sum.doneMinutes)+'</strong>'+(sum.partMinutes?'<small>+ '+hours76(sum.partMinutes)+' en partie</small>':'')+'</p></div>'+
   (rows.length?rows.map(x=>{const d=x.data,note=d.report76||d.comment47||'',open=isSlot76(x)&&(!d.status||d.status==='Prévu')&&day<today;return '<div class="row76"><span class="time76">'+slot76(d)+'</span><i class="bar76" style="background:'+esc(a29Color(d.kind))+'"></i><span class="txt76"><strong>'+esc(d.title)+'</strong><small'+(open?' class="soon76"':'')+'>'+(open?'Pas encore renseigné':esc(d.status||'Prévu'))+(note?' · « '+esc(note)+' »':'')+'</small></span>'+mark76(d)+'</div>'}).join(''):'<p>Aucun créneau ce jour-là.</p>')+
-  (wait?'<p><small>'+wait+' créneau'+(wait>1?'x':'')+' à renseigner par Youssef : il le voit en haut de son accueil.</small></p>':'');
+  (wait?'<p><small>'+wait+' créneau'+(wait>1?'x':'')+' à renseigner par Youssef : il le voit en haut de son accueil.</small></p>':'')+tasks78(events);
   for(const b of wrap.querySelectorAll('[data-d76]'))b.onclick=()=>{suiviDay76=shiftDay76(day,Number(b.dataset.d76));if(suiviDay76>today)suiviDay76=today;draw()};
  };
  draw();return wrap;
@@ -123,6 +139,7 @@ async function supervision(section='journal',replay=false){
      root.prepend(suivi76(studentView58.latestRows(remote.progress?.v28Records?.events)));
      const panel=document.createElement('details');panel.className='panel';root.append(panel);
      const h=document.createElement('summary');h.textContent='Dérogations HK';panel.append(h);
+     tabs82(root,[['journal','Journal',root.querySelector('.journal66')],['suivi','Suivi du jour',root.querySelector('.suivi76')],['derog','Dérogations',panel]]);panel.open=true;
      if(audited[1].status!=='fulfilled'){const note=document.createElement('p');note.textContent='Dérogations indisponibles : règles Firebase supplémentaires nécessaires.';panel.append(note);return}
      const overrides=audited[1].value,active=restriction52(snapshot,overrides);
      const p=document.createElement('p');p.textContent=active.critical.length+' tâche(s) critique(s) non couvertes. Une dérogation ne change jamais l’échéance et ne valide pas la tâche.';panel.append(p);
@@ -156,7 +173,7 @@ more=function(){
 };
 
 const originalHome=home, originalGo55=go;
-let mirrorRequest63=0,mirrorQuote63='',homeGeneration53=0,mirrorOwner55='',remote55=null,mirrorMode55=false,mirrorTab55='official';
+let mirrorRequest63=0,mirrorQuote63='',homeGeneration53=0,mirrorOwner55='',remote55=null,mirrorMode55=false,mirrorTab55='official',mirrorNotices79=[],reviewTab79='practice',noticeAll79=false;
 let mirrorWatch74=null,mirrorTarget74='',mirrorVersion74=0,mirrorRequested74=0,mirrorPending74=false,mirrorRefreshTask74=null,mirrorLast74=0;
 function stopMirrorWatch74(){
   mirrorWatch74?.();mirrorWatch74=null;mirrorTarget74='';mirrorPending74=false;mirrorRequested74=0;mirrorLast74=0;
@@ -182,8 +199,8 @@ async function refreshMirror74(){
       if(!mirrorMode55||!cloudReady||cloudUser?.uid!==owner||mirrorOwner55!==owner||mirrorTarget74!==target||request!==mirrorRequest63||!await isSupervisor71())return;
       if(!r.progress||mirrorBusy74()||!currentView.startsWith('mirror55:')){mirrorPending74=true;return;}
       const changed=JSON.stringify(remote55)!==JSON.stringify(r.progress);
-      remote55=r.progress;mirrorVersion74=r.version??mirrorVersion74;mirrorLast74=Date.now();mirrorPending74=mirrorVersion74<mirrorRequested74;
-      if(changed){const view=currentView.slice('mirror55:'.length);if(['home','agenda','tasks33','bilan','digital33','stats49','current','late','missing','formation','review33'].includes(view))mirrorPage55(view,false);}
+      remote55=r.progress;if(r.notices72)mirrorNotices79=r.notices72;mirrorVersion74=r.version??mirrorVersion74;mirrorLast74=Date.now();mirrorPending74=mirrorVersion74<mirrorRequested74;
+      if(changed){const view=currentView.slice('mirror55:'.length);if(['home','agenda','tasks33','bilan','digital33','stats49','current','late','missing','formation','review33','more','notify76'].includes(view))mirrorPage55(view,false);}
     }catch{mirrorPending74=true;mirrorLast74=Date.now();}
     finally{mirrorRefreshTask74=null;}
   })();return mirrorRefreshTask74;
@@ -240,14 +257,19 @@ const fmt76=(day,o)=>new Date(day+'T12:00:00').toLocaleDateString('fr-CH',o);
 function slot76(d){return d.allDay||!d.time?'Journée':d.time+(d.endTime?'<br>'+esc(d.endTime):'')}
 function mark76(d){const t=tone76(d.status);return '<i class="mark76 '+t+'" aria-label="'+esc(d.status||'Prévu')+'">'+(t==='ok'?'✓':t==='part'?'½':t==='no'?'✕':'')+'</i>'}
 function day76Markup(m,mirror){
- const today=a29ISO(new Date()),fill=toFill76(m.events,today),rows=dayRows76(m.events,today,a29Occurs);
+ const today=a29ISO(new Date()),fill=toFill76(m.events,today),rows=dayRows76(m.events,today,a29Occurs),fresh=freshTasks83(m.events);
  const pending=m.events.filter(x=>x.data.pending48&&!['Terminé','Annulé'].includes(x.data.status)).length,late=m.late.length;
- let html='<section class="v33list focus51 day76" aria-label="Ma journée"><div class="head51"><strong>Ma journée</strong>'+(fill.length?'<small class="tag51 soon">'+fill.length+' à renseigner</small>':'')+'</div>';
+ let html='<section class="v33list focus51 day76" aria-label="Ma journée"><div class="head51"><strong>Ma journée</strong></div>';
+ // V83 : 1) nouvelles tâches demandées, pas encore traitées (même sans date).
+ html+=fresh.slice(0,3).map(r=>'<button type="button" class="row76 new83" data-h55="event76" data-id="'+esc(r.id)+'"><span class="time76">À traiter</span><i class="bar76"></i><span class="txt76"><strong>'+esc(r.title)+'</strong><small>'+esc((r.by?'Nouvelle tâche de '+r.by:'Nouvelle tâche')+(r.due?', à faire avant le '+fmt76(r.due,{day:'numeric',month:'short'}):', sans échéance')+'. '+(mirror?'Youssef ne l’a pas encore traitée.':'Touche pour la traiter.'))+'</small></span></button>').join('')+(fresh.length>3?'<button type="button" class="v33link" data-h55="tasks33">+ '+(fresh.length-3)+' nouvelle(s) tâche(s) ›</button>':'');
+ // 2) aujourd'hui.
+ html+=rows.length?rows.slice(0,5).map(x=>{const d=x.data;return '<button type="button" class="row76" data-h55="event76" data-id="'+esc(x.id)+'" data-day="'+today+'"><span class="time76">'+slot76(d)+'</span><i class="bar76" style="background:'+esc(a29Color(d.kind))+'"></i><span class="txt76"><strong>'+esc(cleanTitle83(d.title))+'</strong><small>'+esc(d.request47?'Tâche de '+d.request47:d.kind||'')+(d.status&&d.status!=='Prévu'?' · '+esc(d.status):'')+'</small></span>'+mark76(d)+'</button>'}).join('')+(rows.length>5?'<button type="button" class="v33link" data-h55="agenda">+ '+(rows.length-5)+' dans l’agenda ›</button>':''):'<p class="priority69empty">'+(fresh.length?'Rien d’autre de prévu aujourd’hui dans '+(mirror?'son':'ton')+' agenda.':'Rien de prévu aujourd’hui dans '+(mirror?'son':'ton')+' agenda.')+'</p>';
+ // 3) créneaux passés à renseigner : une seule ligne, dépliable.
  if(fill.length){const x=fill[0],d=x.data;
-  html+='<div class="ask76" data-ask76="'+esc(x.id)+'"><strong>'+esc(fmt76(d.date,{weekday:'short',day:'numeric',month:'short'}))+' · '+esc(d.time)+(d.endTime?'–'+esc(d.endTime):'')+'</strong><span>'+esc(d.title)+'</span>'+
-  (mirror?'<small>Pas encore renseigné par Youssef.</small>':'<small>Qu’est-ce qui a été fait ?</small><div class="pick76"><button type="button" data-a76="ok">Fait</button><button type="button" data-a76="part">En partie</button><button type="button" data-a76="no">Pas fait</button></div><input data-t76 maxlength="1000" aria-label="Ce que j’ai fait" placeholder="En une phrase : ce que j’ai fait"><p role="status" data-s76></p>')+'</div>';}
- html+=rows.length?rows.slice(0,5).map(x=>{const d=x.data;return '<button type="button" class="row76" data-h55="event76" data-id="'+esc(x.id)+'" data-day="'+today+'"><span class="time76">'+slot76(d)+'</span><i class="bar76" style="background:'+esc(a29Color(d.kind))+'"></i><span class="txt76"><strong>'+esc(d.title)+'</strong><small>'+esc(d.request47?'Tâche de '+d.request47:d.kind||'')+(d.status&&d.status!=='Prévu'?' · '+esc(d.status):'')+'</small></span>'+mark76(d)+'</button>'}).join('')+(rows.length>5?'<button type="button" class="v33link" data-h55="agenda">+ '+(rows.length-5)+' dans l’agenda ›</button>':''):'<p class="priority69empty">Rien de prévu aujourd’hui dans l’agenda.</p>';
- html+='<button type="button" class="row51" data-h55="tasks33"><span>Tâches</span><b class="tag51 '+(late?'late':'')+'">'+(late||pending?[late?late+' en retard':'',pending?pending+' à programmer':''].filter(Boolean).join(' · '):'À jour')+' ›</b></button></section>';
+  html+='<details class="fill83"><summary class="row51"><span>'+(mirror?'Créneaux sans réponse':'Fait ou pas fait ?')+'</span><b class="tag51 soon">'+fill.length+' à renseigner ›</b></summary>'+
+  '<div class="ask76" data-ask76="'+esc(x.id)+'"><strong>'+esc(fmt76(d.date,{weekday:'short',day:'numeric',month:'short'}))+' · '+esc(d.time)+(d.endTime?'–'+esc(d.endTime):'')+'</strong><span>'+esc(cleanTitle83(d.title))+'</span>'+
+  (mirror?'<small>Youssef n’a pas encore dit s’il a fait ce créneau.'+(fill.length>1?' '+(fill.length-1)+' autre'+(fill.length>2?'s':'')+' en attente.':'')+'</small>':(typeof a30Dup83==='function'&&a30Dup83(x)?'<button type="button" class="dup83btn" data-h55="event76" data-id="'+esc(x.id)+'" data-day="'+esc(d.date)+'">⚠️ Doublon de l’examen officiel ? Ouvre-le pour le supprimer ›</button>':'')+'<small>As-tu fait ce qui était prévu dans ce créneau ?</small><div class="pick76"><button type="button" data-a76="ok">Oui, fait</button><button type="button" data-a76="part">En partie</button><button type="button" data-a76="no">Non</button></div><input data-t76 maxlength="1000" aria-label="Ce que j’ai fait" placeholder="En une phrase : ce que j’ai fait"><p role="status" data-s76></p>')+'</div></details>';}
+ html+='<button type="button" class="row51" data-h55="tasks33"><span>'+(mirror?'Tâches de Youssef':'Mes tâches')+'</span><b class="tag51 '+(late?'late':'')+'">'+(late||pending?[late?late+' en retard':'',pending?pending+' sans date':''].filter(Boolean).join(' · '):'Tout est à jour')+' ›</b></button></section>';
  return html;
 }
 function bindDay76(host,m,mirror){
@@ -278,7 +300,7 @@ function bindHome55(host,m,mirror){
  for(const b of host.querySelectorAll('[data-h55]'))b.onclick=()=>{
   const k=b.dataset.h55;
   if(k==='current'||k==='late')return homeTasks69(host,m,k,mirror);
-  if(k==='event76'){const x=m.events.find(x=>x.id===b.dataset.id);if(!x)return;return mirror?mirrorDirectTask65({kind:'events',id:x.id}):v43Event(x.id,b.dataset.day||x.data.date)}
+  if(k==='event76'){const x=m.events.find(x=>x.id===b.dataset.id);if(!x)return;return mirror?mirrorDirectTask65({kind:'events',id:x.id}):x.data.assigned71?assignedDetail71(x):v43Event(x.id,b.dataset.day||x.data.date)}
   if(k==='quote'){const q=host.querySelector('.v33quote'),d=host.querySelector('#v43dialog');if(q&&d){d.innerHTML='<div class="a29top"><strong>Rappel du jour</strong><button type="button" aria-label="Fermer">×</button></div>'+q.outerHTML;d.querySelector('button').onclick=()=>d.close();d.showModal()}return}
   if(mirror&&k==='priority'){const r=priorities[Number(b.dataset.i)];if(r?.i!==undefined)return mirrorDirectTask65({kind:'coaching',id:r.i+'-'+r.j});const x=m.events.find(x=>x.id===r?.id);if(x)return mirrorDirectTask65({kind:'events',id:x.id});return mirrorPage55('tasks33')}
   if(mirror){if(k==='priority'||k==='ai'||['current','late','missing'].includes(k))return mirrorPage55(k==='ai'?'digital33':k==='priority'?'tasks33':k);
@@ -314,7 +336,7 @@ async function openMirror63(view='home'){
    const target=await target63(owner),r=await cloud.loadSupervision(target);
    if(!current()||!await isSupervisor71()||!current())return;
    if(!r.progress){status.textContent='Aucune progression de Youssef disponible sur Firebase.';retry.hidden=false;return}
-   remote55=r.progress;mirrorPage55(view,false);startMirrorWatch74(owner,target,r.version);checkPopup64(owner,request,target);
+   remote55=r.progress;mirrorNotices79=r.notices72||[];mirrorPage55(view,false);startMirrorWatch74(owner,target,r.version);checkPopup64(owner,request,target);
  }catch{if(current()){status.textContent='Impossible de charger le profil Youssef. Vérifie la connexion ou les autorisations Firebase.';retry.hidden=false}}
 }
 let popupSig64='',popupOwner64='';
@@ -350,7 +372,7 @@ function mirrorDirectTask65(row){
  box.querySelector('details').open=true;box.querySelector('button').onclick=()=>box.close();
  box.addEventListener('close',()=>box.remove(),{once:true});document.body.append(box);box.showModal();
 }
-window.apsCalendar65=n=>{if(!mirrorMode55||currentView!=='mirror55:agenda'||!remote55)return;mirrorDate57=mirrorAgendaMode57==='month'?new Date(mirrorDate57.getFullYear(),mirrorDate57.getMonth()+n,1,12):a29Add(mirrorDate57,n*7);const body=document.getElementById('mirror55page');if(body)mirrorAgenda57(body,mirror53(remote55))};
+window.apsCalendar65=n=>{if(!mirrorMode55||currentView!=='mirror55:agenda'||!remote55)return;mirrorDate57=mirrorAgendaMode57==='month'?a29MonthStart81(mirrorDate57,n):a29Add(mirrorDate57,n*7);const body=document.getElementById('mirror55page');if(body)mirrorAgenda57(body,mirror53(remote55))};
 window.apsSupervision66=()=>supervision('journal',true);
 window.apsReplay65=(view,param)=>{if(view==='aps1Detail'&&aps1Label(param))aps1Scope=param;if(view==='aps3Detail'&&typeof param==='string'&&aps3Label(param))aps3Scope=param;if(view==='tasks33'&&param)taskUI65=JSON.parse(param);else if(view==='tasks33')taskUI65={tab:'categories',category:'',filter:'all'};mirrorPage55(view,false)};
 function mirrorTasks65(host,m){
@@ -371,11 +393,13 @@ function mirrorTasks65(host,m){
 let mirrorDate57=new Date(),mirrorAgendaMode57='week',mirrorFilter57='all';
 function mirrorAgenda57(container,m){
  container.innerHTML=agendaMarkup57(m.events,mirrorDate57,mirrorAgendaMode57,mirrorFilter57,true);
+ // V79 : pas de bouton inactif dans le miroir (ajout, import, export) ; la mention « Lecture seule » reste.
+ container.querySelector('[aria-label="Ajouter un événement"]')?.remove();for(const b of container.querySelectorAll('.a29top > button[disabled]')){const row=b.parentElement;b.remove();if(row&&!row.children.length)row.remove()}
  for(const b of container.querySelectorAll('[data-agenda-action57]'))b.onclick=()=>{
   const a=b.dataset.agendaAction57;
-  if(a==='a29Shift(-1)'||a==='a29Shift(1)'){const n=a==='a29Shift(-1)'?-1:1;mirrorDate57=mirrorAgendaMode57==='month'?new Date(mirrorDate57.getFullYear(),mirrorDate57.getMonth()+n,1,12):a29Add(mirrorDate57,n*7);return mirrorAgenda57(container,m)}
+  if(a==='a29Shift(-1)'||a==='a29Shift(1)'){const n=a==='a29Shift(-1)'?-1:1;mirrorDate57=mirrorAgendaMode57==='month'?a29MonthStart81(mirrorDate57,n):a29Add(mirrorDate57,n*7);return mirrorAgenda57(container,m)}
   const mode=a.match(/^a29SetMode\('(week|month)'\)$/);if(mode){mirrorAgendaMode57=mode[1];return mirrorAgenda57(container,m)}
-  const choose=a.match(/^a29Choose\('(\d{4}-\d{2}-\d{2})'(,false)?\)$/);if(choose){mirrorDate57=a29Parse(choose[1]);mirrorAgendaMode57='week';if(choose[2])mirrorFilter57='all';return mirrorAgenda57(container,m)}
+  const choose=a.match(/^a29Choose\('(\d{4}-\d{2}-\d{2})'(,false)?\)$/);if(choose){mirrorDate57=a29Parse(choose[1]);if(choose[2])mirrorFilter57='all';return mirrorAgenda57(container,m)}
   const filter=a.match(/^a41SetFilter\('(all|exams|revision|work)'\)$/);if(filter){mirrorFilter57=filter[1];return mirrorAgenda57(container,m)}
   if(a==='a30Show(this.dataset.id,this.dataset.day)'||a==='open47(this.dataset.id)'){const x=m.events.find(r=>r.id===b.dataset.id);if(x)mirrorEvent57(container,x,b.dataset.day||x.data.date);return}
   if(a==='a40OpenPlan()'){const d=container.querySelector('#a30dialog'),body=container.querySelector('#a30body');body.innerHTML='<div class="a29top"><h3>Mon planning de réussite</h3><button type="button" data-close57>×</button></div>'+a41PlanList(m.events.filter(x=>x.data.planSource&&x.data.status!=='Annulé'));body.querySelector('[data-close57]').onclick=()=>d.close();d.showModal()}
@@ -435,16 +459,60 @@ function leavePreview68(){
 }
 function previewNote68(body){body.insertAdjacentHTML('afterbegin','<p class="muted" role="status">Mode essai · Rien n’est enregistré.</p>')}
 window.apsSeg76=v=>mirrorMode55?mirrorPage55(v):go(v);
+// V79 — vue superviseur : Plus, Notifications et Mon bilan en lecture seule (HK et parents).
+const noticeViews79=new Set(['home','agenda','tasks33','bilan','history','digital33','releaseHistory39']);
+function mirrorResults79(body,m,tab,set,title=''){
+ let html=resultsBody55(m.events,m.grades,remote55,tab,false);if(title)html=html.replace('<h2>Résultats</h2>','<h2>'+esc(title)+'</h2>');
+ if(tab==='progress')html+='<div class="panel menu-list">'+[['levels','Progression des niveaux'],['reviseFull','Maîtrise par chapitre'],['history','Historique des QCM'],['errors','Ses erreurs']].map(([v,l])=>'<button type="button" data-r79="'+v+'">'+l+' ›</button>').join('')+'</div>';
+ body.innerHTML=html;
+ for(const b of body.querySelectorAll('[data-results55]'))b.onclick=()=>set(b.dataset.results55);
+ for(const b of body.querySelectorAll('[data-r79]'))b.onclick=()=>mirrorPage55(b.dataset.r79);
+}
+function mirrorNoticeRows79(){
+ let hist=[];try{hist=window.apsNotices72?.historical?.(remote55,[],V32_GROUPS)||[]}catch{}
+ try{return globalThis.apsNoticePolicy73.merge(mirrorNotices79,hist)}catch{return []}
+}
+function mirrorMore79(body){
+ const unread=mirrorNoticeRows79().filter(x=>!x.read).length,ver=(document.title.match(/V\d+/)||[''])[0];
+ const row=(icon,color,label,page,val='',sub='')=>'<button type="button" class="v33row" data-m79="'+page+'">'+v33Icon(icon,color)+'<span class="v33label"><strong>'+label+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(val?'<span class="v76val">'+esc(val)+'</span>':'')+v33Chevron()+'</button>';
+ body.innerHTML='<h2>Plus</h2><section class="panel v76me"><span class="v76av">Y</span><span class="v33label"><strong>Youssef</strong><small>Profil suivi · lecture seule</small></span></section>'
+ +'<h3>Réglages</h3><section class="v33list">'+row('bell','red','Notifications','notify76',unread?unread+' non lue'+(unread>1?'s':''):'')+row('save','gray','Sauvegarde et récupération','backup')+'</section>'
+ +'<h3>Outils</h3><section class="v33list">'+row('cards','orange','Flashcards','flash')+row('sparkles','purple','Historique des questions IA','aiHistory34')+row('calendar','green','Mon organisation','stats49','','Délais et temps de travail')+row('sun','orange','Vacances','vacances')+'</section>'
+ +'<h3>À propos</h3><section class="v33list">'+row('info','blue','Nouveautés','releaseHistory39',ver)+'</section>';
+ for(const b of body.querySelectorAll('[data-m79]'))b.onclick=()=>mirrorPage55(b.dataset.m79);
+}
+const prefRows79=[['tasks','Tâches à venir'],['morning','Récap du matin'],['exams','Examens et évaluations'],['assigned','Nouvelle tâche de HK'],['pending','Tâches à renseigner'],['versions','Nouvelle version'],['quiet','Heures de silence']];
+const leads79={10:'10 min avant',15:'15 min avant',30:'30 min avant',60:'1 h avant',120:'2 h avant',1440:'La veille'};
+function prefsMarkup79(p){
+ return prefRows79.filter(([k])=>typeof p[k]==='boolean').map(([k,l])=>{const sub=k==='tasks'?leads79[p.lead]||'':k==='morning'?String(p.morningAt||''):k==='quiet'?(p.quiet&&p.quietFrom&&p.quietTo?'De '+p.quietFrom+' à '+p.quietTo:'Aucune · notifications 24 h sur 24'):'';
+  return '<label class="v33row"><span class="v33label"><strong>'+l+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><input type="checkbox" role="switch" class="v76sw" disabled'+(p[k]?' checked':'')+' aria-label="'+esc(l)+' : '+(p[k]?'activé':'désactivé')+'"></label>'}).join('');
+}
+function mirrorNotify79(body){
+ const rows=mirrorNoticeRows79(),unread=rows.filter(x=>!x.read).length,shown=noticeAll79?rows.slice(0,60):rows.slice(0,3),today=a29ISO(new Date()),yesterday=a29ISO(a29Add(new Date(),-1));
+ const when=t=>{const d=new Date(t),day=a29ISO(d);return (day===today?'Aujourd’hui':day===yesterday?'Hier':d.toLocaleDateString('fr-CH',{day:'numeric',month:'short'}))+' '+d.toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'})};
+ body.innerHTML='<h2>Notifications</h2><h3>Reçues par Youssef'+(unread?' · '+unread+' non lue'+(unread>1?'s':''):'')+'</h3><section class="v33list">'
+ +(shown.map((x,i)=>'<button type="button" class="v33row" data-n79="'+i+'"><span class="v33label"><strong>'+(x.read?'':'<span style="color:#0a84ff" aria-label="non lue">● </span>')+esc(x.title)+'</strong><small>'+esc(when(x.t))+(x.body?' · '+esc(x.body):'')+'</small></span>'+(noticeViews79.has(x.view)?v33Chevron():'')+'</button>').join('')||'<p class="v33row">Aucune notification.</p>')
+ +(rows.length>shown.length?'<button type="button" class="v33row" data-n79all><span class="v33label"><strong>Tout voir ('+rows.length+')</strong></span></button>':'')+'</section>'
+ +'<h3>Ses réglages</h3><section class="v33list" id="prefs79"><p class="v33row">Chargement…</p></section><p class="v76foot">Lecture seule : seul Youssef peut changer ces réglages, depuis Plus › Notifications sur son appareil.</p>';
+ for(const b of body.querySelectorAll('[data-n79]'))b.onclick=()=>{const x=shown[Number(b.dataset.n79)];if(!x||!noticeViews79.has(x.view))return;const day=x.day;if(x.view==='agenda'&&day){mirrorDate57=a29Parse(day);mirrorAgendaMode57='week'}mirrorPage55(x.view)};
+ const all=body.querySelector('[data-n79all]');if(all)all.onclick=()=>{noticeAll79=true;mirrorNotify79(body)};
+ const box=body.querySelector('#prefs79'),owner=mirrorOwner55;
+ target63(owner).then(t=>cloud.loadSupervisionPrefs76?cloud.loadSupervisionPrefs76(t):Promise.reject(Error('indisponible'))).then(p=>{
+  if(!box.isConnected||cloudUser?.uid!==owner)return;
+  box.innerHTML=p?prefsMarkup79(p):'<p class="v33row">Youssef n’a pas encore ouvert ses réglages de notifications.</p>';
+ }).catch(e=>{if(box.isConnected)box.innerHTML='<p class="v33row">'+(/permission|insufficient/i.test(String(e?.code||e?.message))?'Réglages pas encore visibles : la règle Firebase de lecture doit être publiée.':'Réglages indisponibles pour le moment.')+'</p>'});
+}
 function mirrorPage55(view,refresh=false){
  if(!leavePreview68())return;
+ view={category33:'tasks33',chapters:'reviseFull'}[view]||view; // V79 : pages élève sans miroir propre → équivalent en lecture seule
  if(!mirrorMode55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized){stopMirrorWatch74();mirrorMode55=false;remote55=null;return originalGo55('home')}
  if(!remote55)return openMirror63(view);
  const app=document.getElementById('app');if(!app)return;
- const title={agenda:'Agenda',bilan:'Résultats',tasks33:'Mes tâches',digital33:'Intelligence artificielle',formation:'Ma formation',goals33:'Mes objectifs',vacances:'Vacances',review33:'Mon bilan',current:'Aujourd’hui',late:'À rattraper',missing:'Manquants',study:'Étudier',more:'Plus',stats49:'Mon organisation',backup:'Compte et sauvegarde',aiHistory34:'Historique des questions',courses:'Cours et ressources',flash:'Flashcards',releaseHistory39:'À propos · Versions'}[view]||'Suivi';
- currentView='mirror55:'+view;v33Track(currentView,view==='aps1Detail'?aps1Scope:view==='aps3Detail'?aps3Scope:null);navUpdate(view==='tasks33'?'agenda':['home','agenda','bilan','study','more'].includes(view)?view:['stats49','backup','aiHistory34','courses','flash','releaseHistory39'].includes(view)?'more':['revise','reviseFull','reviseExpress','reviseTools','setup','tests','errors','history','aps1Menu','aps3Menu','aps1Detail','aps3Detail','levels','coverageAudit'].includes(view)?'study':'home');
+ const title={agenda:'Agenda',bilan:'Résultats',tasks33:'Mes tâches',digital33:'Intelligence artificielle',formation:'Ma formation',goals33:'Mes objectifs',vacances:'Vacances',review33:'Mon bilan',current:'Aujourd’hui',late:'À rattraper',missing:'Manquants',study:'Étudier',more:'Plus',stats49:'Mon organisation',backup:'Compte et sauvegarde',aiHistory34:'Historique des questions',courses:'Cours et ressources',flash:'Flashcards',releaseHistory39:'À propos · Versions',notify76:'Notifications'}[view]||'Suivi';
+ currentView='mirror55:'+view;v33Track(currentView,view==='aps1Detail'?aps1Scope:view==='aps3Detail'?aps3Scope:null);navUpdate(view==='tasks33'?'agenda':['home','agenda','bilan','study','more'].includes(view)?view:['stats49','backup','aiHistory34','courses','flash','releaseHistory39','vacances','notify76'].includes(view)?'more':['revise','reviseFull','reviseExpress','reviseTools','setup','tests','errors','history','aps1Menu','aps3Menu','aps1Detail','aps3Detail','levels','coverageAudit'].includes(view)?'study':'home');
  app.innerHTML='<div class="v33wrap v33dashboard v53mirror v64stack">'+'<div class="hk66bar"><small>Youssef · Supervision</small>'+hkToolbar64()+'<button type="button" id="mirrorRefresh63" aria-label="Actualiser">↻</button></div><div id="mirror55page" class="v64stack'+(view==='home'?' v43home':'')+'"></div></div>';bindHK64(app);app.querySelector('#mirrorRefresh63').onclick=()=>openMirror63(view);if(view==='home')scheduleAppUpdate();
  const body=app.querySelector('#mirror55page');
- if(refresh){const owner=mirrorOwner55;target63(owner).then(target=>cloud.loadSupervision(target)).then(async r=>{if(r.progress&&mirrorMode55&&cloudUser?.uid===owner&&currentView==='mirror55:'+view&&body.isConnected&&!body.querySelector('dialog[open]')&&!body.contains?.(document.activeElement)&&await isSupervisor71()){remote55=r.progress;mirrorPage55(view,false)}}).catch(()=>{})}
+ if(refresh){const owner=mirrorOwner55;target63(owner).then(target=>cloud.loadSupervision(target)).then(async r=>{if(r.progress&&mirrorMode55&&cloudUser?.uid===owner&&currentView==='mirror55:'+view&&body.isConnected&&!body.querySelector('dialog[open]')&&!body.contains?.(document.activeElement)&&await isSupervisor71()){remote55=r.progress;if(r.notices72)mirrorNotices79=r.notices72;mirrorPage55(view,false)}}).catch(()=>{})}
  if(!remote55){body.textContent='Progression indisponible. Retour à l’accueil pour actualiser.';return}
  const m=mirror53(remote55);try{badge57()}catch{}
  if(view==='home'){body.innerHTML=homeMarkup55(m,mirrorQuote63,role71==='HK'?'Karim':(cloudUser?.displayName?.split(' ')[0]||'Parents'),true);bindHome55(body,m,true);return}
@@ -464,7 +532,10 @@ function mirrorPage55(view,refresh=false){
  if(view==='coverageAudit'){body.innerHTML='<h2>Audit de préparation à l’examen</h2><section class="panel">'+D.topics.map((name,t)=>'<p>'+esc(name)+' · '+[1,2,3].map(l=>'N'+l+' : '+D.qs.filter(q=>q.t===t&&q.levelV6===l).length).join(' · ')+'</p>').join('')+'</section>';return}
  if(view==='setup'){setup(body);previewNote68(body);return}
  if(view==='tests'){tests(body);previewNote68(body);return}
- if(view==='bilan'){body.innerHTML=resultsBody55(m.events,m.grades,remote55,mirrorTab55,false);for(const b of body.querySelectorAll('[data-results55]'))b.onclick=()=>{mirrorTab55=b.dataset.results55;mirrorPage55('bilan',false)};return}
+ if(view==='bilan'){mirrorResults79(body,m,mirrorTab55,t=>{mirrorTab55=t;mirrorPage55('bilan',false)});return}
+ if(view==='review33'){mirrorResults79(body,m,reviewTab79,t=>{reviewTab79=t;mirrorPage55('review33',false)},'Mon bilan');return}
+ if(view==='more'){mirrorMore79(body);return}
+ if(view==='notify76'){mirrorNotify79(body);return}
  let content='';
  if(view==='tasks33'){mirrorTasks65(body,m);return}
  if(view==='digital33'){window.apsIA70.render(body,remote55,true);return}
@@ -473,12 +544,9 @@ function mirrorPage55(view,refresh=false){
  else if(view==='goals33')content='<section class="v33list"><p>Objectif quotidien : '+esc(m.goal.goal||45)+' min de QCM</p>'+Object.entries(m.weeklyGoals).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>'<p>'+esc(k)+' · '+v+' min</p>').join('')+'</section>';
  else if(view==='vacances')content='<section class="v33list"><p>'+esc(m.vacation.start||'Dates à renseigner')+' — '+esc(m.vacation.end||'')+'</p></section>';
  else if(view==='study'){body.innerHTML=studyMarkup57([{id:'1',name:'APS 1'},{id:'3',name:'APS 3'},...m.modules]).replaceAll('onclick=','data-study57=');for(const b of body.querySelectorAll('[data-study57]'))b.onclick=()=>{const r=b.dataset.study57.match(/^go\('([A-Za-z0-9]+)'\)$/);if(r&&['revise','setup','tests','errors','reviseTools'].includes(r[1]))mirrorPage55(r[1])};return}
- else if(view==='review33')content=resultsBody55(m.events,m.grades,remote55,'practice',false);
  else if(view==='backup')content='<section class="v33list"><div class="v33row"><span class="v33label"><strong>Progression synchronisée</strong><small>Lecture Firebase du profil Youssef</small></span></div><div class="v33row"><span class="v33label"><strong>Sessions QCM</strong><small>'+esc(String(remote55.history?.length||0))+' enregistrées</small></span></div><div class="v33row"><span class="v33label"><strong>Épreuves et notes</strong><small>'+esc(String(m.grades.length))+' note(s) enregistrée(s)</small></span></div></section><p><small>Le compte Google, les sauvegardes locales et les réglages de Youssef ne peuvent pas être modifiés depuis cet espace.</small></p>';
  else if(view==='stats49'){const total=m.groups.reduce((a,g)=>a+g.total,0),done=m.groups.reduce((a,g)=>a+g.done,0);content='<section class="v33grid"><div class="v33tile"><small>Tâches terminées</small><strong>'+done+'/'+total+'</strong></div><div class="v33tile"><small>À rattraper</small><strong>'+m.late.length+'</strong></div><div class="v33tile"><small>QCM enregistrés</small><strong>'+esc(String(remote55.history?.length||0))+'</strong></div></section><h3>Priorités</h3><section class="v33list">'+items53(priorities51(m.priorities,a29ISO(new Date())))+'</section>'}
- else if(view==='more')content=moreMarkup57().replaceAll('onclick=','data-more57=').split('<details class="panel"><summary>Détail des corrections')[0];
  body.innerHTML='<h2>'+esc(title)+'</h2>'+(content||'<p>Cette rubrique ne dispose pas encore d’une consultation en lecture seule.</p>');
- for(const b of body.querySelectorAll('[data-more57]')){const page=b.dataset.page;b.onclick=()=>{if(page==='notify')showNotices57();else mirrorPage55(page)}}
 
 }
 home=function(){if(mirrorMode55&&cloudUser?.uid===mirrorOwner55)return mirrorPage55('home');const result=originalHome(),host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){try{renderStudent64(host)}catch{}enhanceHKHome53(host,run).catch(()=>{})}return result};

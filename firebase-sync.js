@@ -1,7 +1,7 @@
 import {mergeProgress74,equal74} from './v74-sync-merge.mjs?v=74';
 import './v73-notice-policy.js?v=73';
 import {validateAssignment71,mergeAssignments71} from './v71-assigned.mjs?v=71';
-import {cleanPrefs76} from './v76-push-plan.mjs?v=77';
+import {cleanPrefs76} from './v76-push-plan.mjs?v=78';
 // Draft V4 adapter. Pass the exact Web configuration from Firebase console.
 // No invitation secret or privileged credential is embedded in this module.
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
@@ -75,7 +75,17 @@ export async function createSync(config) {
       if(uid()!==owner)throw Error('Compte modifié');
       const source=snap.exists()?snap.data().progress??null:null;
       let rows=[];try{rows=await assignmentRows(target)}catch(e){if(e.code!=='permission-denied')throw e;}
-      return {version:snap.exists()?snap.data().version:0,progress:mergeAssignments71(source,rows)};
+      // V79 : l'historique de la cloche de Youssef (même document) pour l'écran Notifications en lecture seule.
+      const notices=snap.exists()&&Array.isArray(snap.data().notices72)?snap.data().notices72:[];
+      return {version:snap.exists()?snap.data().version:0,progress:mergeAssignments71(source,rows),notices72:notices};
+    },
+    // V79 : réglages de notifications de Youssef, en lecture seule pour HK et les parents (règle settings76 « allow get: if supervision71 »).
+    async loadSupervisionPrefs76(target){
+      const owner=uid();
+      if(typeof target!=='string'||!target||target.length>128||target.includes('/'))throw Error('Compte invalide');
+      const snap=await getDocFromServer(doc(db,'users',target,'settings76','notifications'));
+      if(uid()!==owner)throw Error('Compte modifié');
+      return snap.exists()?cleanPrefs76(snap.data()):null;
     },
     async load(){
       const owner=uid(),snap=await getDocFromServer(progress()),base=snap.exists()?snap.data():{version:0,progress:null};
