@@ -1,5 +1,18 @@
 [
   {
+    "release": 87,
+    "date": "2026-12-19",
+    "origin": "HK",
+    "hours": 0.5,
+    "title": "« Faire maintenant » sur les tâches demandées",
+    "items": [
+      "Fiche d’une tâche demandée : nouveau bouton « ▶ Faire maintenant ». Il ouvre pendant 30 min seulement ce dont la tâche a besoin : l’Agenda au bon jour (Mettre à jour, Ajouter à l’agenda, Compléter), Étudier (Apprendre / Réviser) ou toute l’app (Autre action).",
+      "Un bandeau rouge « Tâche en cours : … · Répondre › » ramène à la fiche pour répondre (date, commentaire ou « C’est fait »).",
+      "Dès que la tâche est traitée, le bandeau disparaît et tous les menus se rouvrent ; les autres menus restent fermés pendant le travail.",
+      "Testé pour les 5 types de tâche, dont « changer les horaires de lundi » (Agenda ouvert sur lundi, horaire modifié et enregistré)."
+    ]
+  },
+  {
     "release": 86,
     "date": "2026-12-19",
     "origin": "HK",
