@@ -1,3 +1,13 @@
+## V82 — 2026-12-19 — HK
+**Agenda : toucher une date, plus clair**
+- Toucher un jour le sélectionne et affiche ses événements juste en dessous, sans changer de vue : on reste en Semaine ou en Mois.
+- « Aujourd’hui » revient au jour même sans réinitialiser la vue ni les filtres ; il est grisé quand on y est déjà.
+- Le titre du jour affiché est écrit en entier (ex. « Dimanche 20 décembre », « Aujourd’hui · samedi 19 décembre ») et aujourd’hui est en rouge, comme sur iPhone.
+- « Tâches en retard » reste à sa place quel que soit le jour touché (la liste ne bouge plus).
+- Balayer l’écran Agenda vers la gauche ou la droite change de semaine ou de mois, au lieu d’ouvrir un autre onglet ; en mode Mois, on arrive sur aujourd’hui dans le mois en cours.
+- Vue superviseur › Agenda : même comportement, en lecture seule.
+- Temps de travail : environ 0,5 h (estimation).
+
 ## V81 — 2026-12-19 — HK
 **Agenda repensé, plus simple**
 - Agenda : la semaine s’affiche en pastilles comme dans Calendrier sur iPhone (jour choisi en bleu, aujourd’hui en rouge).
