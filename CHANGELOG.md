@@ -1,3 +1,11 @@
+## V87 — 2026-12-19 — HK
+**« Faire maintenant » sur les tâches demandées**
+- Fiche d’une tâche demandée : nouveau bouton « ▶ Faire maintenant ». Il ouvre pendant 30 min seulement ce dont la tâche a besoin : l’Agenda au bon jour (Mettre à jour, Ajouter à l’agenda, Compléter), Étudier (Apprendre / Réviser) ou toute l’app (Autre action).
+- Un bandeau rouge « Tâche en cours : … · Répondre › » ramène à la fiche pour répondre (date, commentaire ou « C’est fait »).
+- Dès que la tâche est traitée, le bandeau disparaît et tous les menus se rouvrent ; les autres menus restent fermés pendant le travail.
+- Testé pour les 5 types de tâche, dont « changer les horaires de lundi » (Agenda ouvert sur lundi, horaire modifié et enregistré).
+- Temps de travail : environ 0,5 h (estimation).
+
 ## V86 — 2026-12-19 — HK
 **Accueil superviseur : plus de défilement avec la rangée Créneaux sans réponse**
 - Ma journée : les rangées Créneaux sans réponse et Tâches de Youssef sont resserrées quand l’écran est plein, pour que l’Accueil (élève et superviseur) tienne sans défiler sur iPhone.
