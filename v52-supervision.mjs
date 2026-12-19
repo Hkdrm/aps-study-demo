@@ -142,6 +142,50 @@ more=function(){
 
 const originalHome=home, originalGo55=go;
 let mirrorRequest63=0,mirrorQuote63='',homeGeneration53=0,mirrorOwner55='',remote55=null,mirrorMode55=false,mirrorTab55='official';
+let mirrorWatch74=null,mirrorTarget74='',mirrorVersion74=0,mirrorRequested74=0,mirrorPending74=false,mirrorRefreshTask74=null,mirrorLast74=0;
+function stopMirrorWatch74(){
+  mirrorWatch74?.();mirrorWatch74=null;mirrorTarget74='';mirrorPending74=false;mirrorRequested74=0;mirrorLast74=0;
+}
+function startMirrorWatch74(owner,target,version){
+  stopMirrorWatch74();mirrorTarget74=target;mirrorVersion74=version??0;mirrorLast74=Date.now();
+  if(typeof cloud.watchProgress!=='function')return;
+  try{mirrorWatch74=cloud.watchProgress(target,v=>{
+    if(!mirrorMode55||cloudUser?.uid!==owner||mirrorTarget74!==target||v===mirrorVersion74)return;
+    mirrorRequested74=Math.max(mirrorRequested74,v);mirrorPending74=true;void refreshMirror74();
+  },()=>{if(mirrorOwner55===owner&&mirrorTarget74===target){mirrorWatch74?.();mirrorWatch74=null;mirrorPending74=true;}});}catch{mirrorPending74=true;}
+}
+function mirrorBusy74(){return document.hidden||session?.active||session?.preview||document.querySelector('dialog[open]')||document.activeElement?.matches?.('input,textarea,select');}
+async function refreshMirror74(){
+  if(!mirrorMode55||!cloudReady||!cloudAuthorized||cloudUser?.uid!==mirrorOwner55||!mirrorTarget74){stopMirrorWatch74();return;}
+  if(mirrorBusy74()||!currentView.startsWith('mirror55:')){mirrorPending74=true;return;}
+  if(mirrorRefreshTask74)return mirrorRefreshTask74;
+  const owner=mirrorOwner55,target=mirrorTarget74,request=mirrorRequest63;
+  mirrorRefreshTask74=(async()=>{
+    try{
+      if(!await isSupervisor71())return;
+      const r=await cloud.loadSupervision(target);
+      if(!mirrorMode55||!cloudReady||cloudUser?.uid!==owner||mirrorOwner55!==owner||mirrorTarget74!==target||request!==mirrorRequest63||!await isSupervisor71())return;
+      if(!r.progress||mirrorBusy74()||!currentView.startsWith('mirror55:')){mirrorPending74=true;return;}
+      const changed=JSON.stringify(remote55)!==JSON.stringify(r.progress);
+      remote55=r.progress;mirrorVersion74=r.version??mirrorVersion74;mirrorLast74=Date.now();mirrorPending74=mirrorVersion74<mirrorRequested74;
+      if(changed){const view=currentView.slice('mirror55:'.length);if(['home','agenda','tasks33','bilan','digital33','stats49','current','late','missing','formation','review33'].includes(view))mirrorPage55(view,false);}
+    }catch{mirrorPending74=true;mirrorLast74=Date.now();}
+    finally{mirrorRefreshTask74=null;}
+  })();return mirrorRefreshTask74;
+}
+function requestMirrorRefresh74(){if(mirrorMode55){mirrorPending74=true;void refreshMirror74();}}
+if(typeof window!=='undefined'){
+ window.addEventListener('focus',requestMirrorRefresh74);
+ window.addEventListener('pageshow',requestMirrorRefresh74);
+ window.addEventListener('online',requestMirrorRefresh74);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestMirrorRefresh74();});
+ setInterval(()=>{
+  if(!mirrorMode55||cloudUser?.uid!==mirrorOwner55){if(mirrorTarget74)stopMirrorWatch74();return;}
+  if(mirrorBusy74())return;
+  if(mirrorPending74||!mirrorWatch74&&Date.now()-mirrorLast74>=30000)void refreshMirror74();
+ },15000);
+}
+
 function hkToolbar64(){return role71==='HK'?'<button type="button" class="hk66journal" data-hk64="journal">Journal HK ›</button>':''}
 function bindHK64(host){for(const b of host.querySelectorAll('[data-hk64]'))b.onclick=()=>supervision(b.dataset.hk64);
  const bar=host.querySelector('.hk66bar');
@@ -231,7 +275,7 @@ function renderStudent64(host){
 }
 async function enhanceHKHome53(host,run){
  if(!host)return;
- if(!await isSupervisor71()){mirrorMode55=false;remote55=null;mirrorOwner55='';document.getElementById('hkPopup64')?.close?.();return}
+ if(!await isSupervisor71()){stopMirrorWatch74();mirrorMode55=false;remote55=null;mirrorOwner55='';document.getElementById('hkPopup64')?.close?.();return}
  if(run!==homeGeneration53||!host.isConnected||currentView!=='home')return;
  mirrorQuote63=host.querySelector('.v33quote')?.outerHTML||mirrorQuote63;await openMirror63('home');
 }
@@ -239,7 +283,7 @@ async function openMirror63(view='home'){
  const owner=cloudUser?.uid,request=++mirrorRequest63;
  if(!await isSupervisor71()||cloudUser?.uid!==owner||request!==mirrorRequest63)return;
  const app=document.getElementById('app');if(!app)return;
- mirrorOwner55=owner;mirrorMode55=true;remote55=null;currentView='mirror55:'+view;navUpdate(sharedPage62(view));
+ stopMirrorWatch74();mirrorOwner55=owner;mirrorMode55=true;remote55=null;currentView='mirror55:'+view;navUpdate(sharedPage62(view));
  app.innerHTML='<div class="v33wrap v33dashboard v53mirror v64stack">'+hkToolbar64()+'<p role="status" id="mirror63status">Chargement de la progression de Youssef…</p><button type="button" id="retry63" hidden>Réessayer</button></div>';bindHK64(app);
  const status=app.querySelector('#mirror63status'),retry=app.querySelector('#retry63');
  retry.onclick=()=>openMirror63(view);
@@ -248,7 +292,7 @@ async function openMirror63(view='home'){
    const target=await target63(owner),r=await cloud.loadSupervision(target);
    if(!current()||!await isSupervisor71()||!current())return;
    if(!r.progress){status.textContent='Aucune progression de Youssef disponible sur Firebase.';retry.hidden=false;return}
-   remote55=r.progress;mirrorPage55(view,false);checkPopup64(owner,request,target);
+   remote55=r.progress;mirrorPage55(view,false);startMirrorWatch74(owner,target,r.version);checkPopup64(owner,request,target);
  }catch{if(current()){status.textContent='Impossible de charger le profil Youssef. Vérifie la connexion ou les autorisations Firebase.';retry.hidden=false}}
 }
 let popupSig64='',popupOwner64='';
@@ -370,7 +414,7 @@ function leavePreview68(){
 function previewNote68(body){body.insertAdjacentHTML('afterbegin','<p class="muted" role="status">Mode essai · Rien n’est enregistré.</p>')}
 function mirrorPage55(view,refresh=false){
  if(!leavePreview68())return;
- if(!mirrorMode55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized){mirrorMode55=false;remote55=null;return originalGo55('home')}
+ if(!mirrorMode55||cloudUser?.uid!==mirrorOwner55||!cloudReady||!cloudAuthorized){stopMirrorWatch74();mirrorMode55=false;remote55=null;return originalGo55('home')}
  if(!remote55)return openMirror63(view);
  const app=document.getElementById('app');if(!app)return;
  const title={agenda:'Agenda',bilan:'Résultats',tasks33:'Mes tâches',digital33:'Intelligence artificielle',formation:'Ma formation',goals33:'Mes objectifs',vacances:'Vacances',review33:'Mon bilan',current:'Aujourd’hui',late:'À rattraper',missing:'Manquants',study:'Étudier',more:'Plus',stats49:'Mon organisation',backup:'Compte et sauvegarde',aiHistory34:'Historique des questions',courses:'Cours et ressources',flash:'Flashcards',releaseHistory39:'À propos · Versions'}[view]||'Suivi';
@@ -417,7 +461,8 @@ function mirrorPage55(view,refresh=false){
 home=function(){if(mirrorMode55&&cloudUser?.uid===mirrorOwner55)return mirrorPage55('home');const result=originalHome(),host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){try{renderStudent64(host)}catch{}enhanceHKHome53(host,run).catch(()=>{})}return result};
 go=function(view,...args){
  if(mirrorMode55&&cloudUser?.uid===mirrorOwner55)return mirrorPage55(view);
- if(mirrorMode55){if(session?.preview){pauseQcmTime();clearInterval(timer);session=null;}mirrorMode55=false;remote55=null;++mirrorRequest63;document.getElementById('hkPopup64')?.close?.()}
+ if(mirrorMode55){if(session?.preview){pauseQcmTime();clearInterval(timer);session=null;}stopMirrorWatch74();mirrorMode55=false;remote55=null;++mirrorRequest63;document.getElementById('hkPopup64')?.close?.()}
  return originalGo55(view,...args);
 };
 if(currentView==='home'&&cloudReady){const host=document.querySelector('#app .v33dashboard'),run=++homeGeneration53;if(host){renderStudent64(host);enhanceHKHome53(host,run).catch(()=>{})}}
+
