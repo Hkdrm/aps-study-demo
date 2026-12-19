@@ -56,6 +56,7 @@
   #app.fit80dense .v43home .v33greeting{display:flex;align-items:baseline;gap:8px;flex-direction:row-reverse;justify-content:flex-end}
   #app.fit80dense .v43ia .v43bar{display:none}#app.fit80dense .v43home .v43ia .v33row{padding:6px 12px!important}
   #app.fit80dense .v43counts button{padding:5px 8px!important}#app.fit80dense .v43counts button small{font-size:10px}
+  #app.fit80dense .day76 .row51{min-height:34px!important;padding:3px 0!important}#app.fit80dense .day76 .row76{padding:3px 0!important}
   #app.fit80dense .ask76 small{display:none}#app.fit80dense .ask76 button{min-height:30px!important;padding:4px!important;margin:2px 0!important}#app.fit80dense .ask76 input,#app.fit80dense .ask76 textarea{min-height:30px!important;height:30px;margin:2px 0!important}#app.fit80dense .v43home{gap:6px!important}#app.fit80dense .home66shortcuts .v33tile{padding:5px 8px!important}#app.fit80dense .home66shortcuts .v33icon{width:22px!important;height:22px!important}#app.fit80dense .v43ia small{display:none!important}#app.fit80dense .hours77{min-height:26px!important;padding:2px 8px!important}
   #app.fit80dense .fit80pager{margin:2px 0}#app.fit80dense .fit80pager button{min-height:30px}
   #app.fit80dense .fit80clamp{-webkit-line-clamp:1!important}

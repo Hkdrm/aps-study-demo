@@ -1,3 +1,8 @@
+## V86 — 2026-12-19 — HK
+**Accueil superviseur : plus de défilement avec la rangée Créneaux sans réponse**
+- Ma journée : les rangées Créneaux sans réponse et Tâches de Youssef sont resserrées quand l’écran est plein, pour que l’Accueil (élève et superviseur) tienne sans défiler sur iPhone.
+- Temps de travail : environ 0,5 h (estimation).
+
 ## V85 — 2026-12-19 — HK
 **Tâche à traiter : menus bloqués jusqu’au traitement**
 - Tant qu’une tâche demandée par HK (ou les parents) n’est pas traitée, Youssef ne peut ouvrir aucun autre menu : la fenêtre « Nouvelle tâche à traiter » reste affichée, sans bouton pour la fermer.
