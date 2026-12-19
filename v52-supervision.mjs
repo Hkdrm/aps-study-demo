@@ -358,7 +358,7 @@ function mirrorDirectTask65(row){
  box.querySelector('details').open=true;box.querySelector('button').onclick=()=>box.close();
  box.addEventListener('close',()=>box.remove(),{once:true});document.body.append(box);box.showModal();
 }
-window.apsCalendar65=n=>{if(!mirrorMode55||currentView!=='mirror55:agenda'||!remote55)return;mirrorDate57=mirrorAgendaMode57==='month'?new Date(mirrorDate57.getFullYear(),mirrorDate57.getMonth()+n,1,12):a29Add(mirrorDate57,n*7);const body=document.getElementById('mirror55page');if(body)mirrorAgenda57(body,mirror53(remote55))};
+window.apsCalendar65=n=>{if(!mirrorMode55||currentView!=='mirror55:agenda'||!remote55)return;mirrorDate57=mirrorAgendaMode57==='month'?a29MonthStart81(mirrorDate57,n):a29Add(mirrorDate57,n*7);const body=document.getElementById('mirror55page');if(body)mirrorAgenda57(body,mirror53(remote55))};
 window.apsSupervision66=()=>supervision('journal',true);
 window.apsReplay65=(view,param)=>{if(view==='aps1Detail'&&aps1Label(param))aps1Scope=param;if(view==='aps3Detail'&&typeof param==='string'&&aps3Label(param))aps3Scope=param;if(view==='tasks33'&&param)taskUI65=JSON.parse(param);else if(view==='tasks33')taskUI65={tab:'categories',category:'',filter:'all'};mirrorPage55(view,false)};
 function mirrorTasks65(host,m){
@@ -383,9 +383,9 @@ function mirrorAgenda57(container,m){
  container.querySelector('[aria-label="Ajouter un événement"]')?.remove();for(const b of container.querySelectorAll('.a29top > button[disabled]')){const row=b.parentElement;b.remove();if(row&&!row.children.length)row.remove()}
  for(const b of container.querySelectorAll('[data-agenda-action57]'))b.onclick=()=>{
   const a=b.dataset.agendaAction57;
-  if(a==='a29Shift(-1)'||a==='a29Shift(1)'){const n=a==='a29Shift(-1)'?-1:1;mirrorDate57=mirrorAgendaMode57==='month'?new Date(mirrorDate57.getFullYear(),mirrorDate57.getMonth()+n,1,12):a29Add(mirrorDate57,n*7);return mirrorAgenda57(container,m)}
+  if(a==='a29Shift(-1)'||a==='a29Shift(1)'){const n=a==='a29Shift(-1)'?-1:1;mirrorDate57=mirrorAgendaMode57==='month'?a29MonthStart81(mirrorDate57,n):a29Add(mirrorDate57,n*7);return mirrorAgenda57(container,m)}
   const mode=a.match(/^a29SetMode\('(week|month)'\)$/);if(mode){mirrorAgendaMode57=mode[1];return mirrorAgenda57(container,m)}
-  const choose=a.match(/^a29Choose\('(\d{4}-\d{2}-\d{2})'(,false)?\)$/);if(choose){mirrorDate57=a29Parse(choose[1]);mirrorAgendaMode57='week';if(choose[2])mirrorFilter57='all';return mirrorAgenda57(container,m)}
+  const choose=a.match(/^a29Choose\('(\d{4}-\d{2}-\d{2})'(,false)?\)$/);if(choose){mirrorDate57=a29Parse(choose[1]);if(choose[2])mirrorFilter57='all';return mirrorAgenda57(container,m)}
   const filter=a.match(/^a41SetFilter\('(all|exams|revision|work)'\)$/);if(filter){mirrorFilter57=filter[1];return mirrorAgenda57(container,m)}
   if(a==='a30Show(this.dataset.id,this.dataset.day)'||a==='open47(this.dataset.id)'){const x=m.events.find(r=>r.id===b.dataset.id);if(x)mirrorEvent57(container,x,b.dataset.day||x.data.date);return}
   if(a==='a40OpenPlan()'){const d=container.querySelector('#a30dialog'),body=container.querySelector('#a30body');body.innerHTML='<div class="a29top"><h3>Mon planning de réussite</h3><button type="button" data-close57>×</button></div>'+a41PlanList(m.events.filter(x=>x.data.planSource&&x.data.status!=='Annulé'));body.querySelector('[data-close57]').onclick=()=>d.close();d.showModal()}
