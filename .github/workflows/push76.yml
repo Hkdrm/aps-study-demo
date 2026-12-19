@@ -1,0 +1,31 @@
+name: Notifications iPhone (V76)
+on:
+  schedule:
+    - cron: '*/15 * * * *'   # GitHub peut retarder de quelques minutes
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Essai sans envoi (1 = oui)'
+        default: '0'
+permissions:
+  contents: read
+concurrency:
+  group: push76
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: tools
+      - run: node tools/push76-send.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
+          WINDOW_MIN: '20'
