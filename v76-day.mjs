@@ -35,8 +35,8 @@ export function tone76(status){return status==='Terminé'?'ok':status==='En part
 export function answer76(data,key,text,now=new Date().toISOString()){
  const status=answers76[key];if(!status)throw Error('Réponse invalide.');
  const note=String(text||'').trim().slice(0,1000),task=!!(data.task47||data.request47||data.assigned71);
- if(task&&status==='Terminé'&&!note&&!data.comment47)throw Error('Pour une tâche, écris en une phrase ce que tu as fait.');
  const out={...data,status,report76:note,report76At:now};
+ if(task&&status==='Terminé')out.doneAt78=now.slice(0,10);
  if(task&&note)out.comment47=note;
  return out;
 }

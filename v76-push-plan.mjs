@@ -11,7 +11,9 @@ export const DEFAULT_PREFS76=Object.freeze({
   exams:true,        // examens J-7, J-1 et le matin même
   assigned:true,     // nouvelle tâche assignée par HK
   pending:false,     // le soir : tâches passées restées « Prévu »
-  quiet:true,        // silence 21 h - 8 h
+  quiet:false,       // V78 : 24 h sur 24 par défaut ; silence choisi par l'élève
+  quietFrom:'22:00',
+  quietTo:'07:00',
   versions:true      // V77 : nouvelle version publiée (demande HK)
 });
 const LEADS=[10,15,30,60,120,1440];
@@ -22,6 +24,10 @@ export function cleanPrefs76(raw){
   for(const k of ['tasks','morning','exams','assigned','pending','quiet','versions'])if(typeof raw?.[k]==='boolean')p[k]=raw[k];
   if(LEADS.includes(Number(raw?.lead)))p.lead=Number(raw.lead);
   if(/^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw?.morningAt||'')))p.morningAt=raw.morningAt;
+  for(const k of ['quietFrom','quietTo'])if(/^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw?.[k]||'')))p[k]=raw[k];
+  // Avant la V78, le silence 21 h - 8 h était imposé par défaut : sans plage choisie, on repasse en 24 h sur 24.
+  if(raw&&!raw.quietFrom)p.quiet=false;
+  if(p.quietFrom===p.quietTo)p.quiet=false;
   return p;
 }
 
@@ -65,9 +71,10 @@ const leadText=m=>m>=1440?'Demain':m>=60?'Dans '+(m/60)+' h':'Dans '+m+' min';
 export function plan76({progress,prefs,now,window=20*60000,sent=new Set(),assigned=[],release=null}){
   const p=cleanPrefs76(prefs),out=[],push=(key,body,url,title='APS Study')=>{if(!sent.has(key)&&!out.some(x=>x.key===key))out.push({key,title,body:short(body,180),url,tag:key})};
   const local=zurichParts76(now);
-  const isQuiet=t=>{const h=zurichParts76(t).hour;return p.quiet&&(h>=21||h<8)};
-  // Pendant le silence (21 h - 8 h), un rappel est reporté à 8 h au lieu d'être perdu.
-  const deliver=t=>{if(!isQuiet(t))return t;const q=zurichParts76(t);return zurichToUtc76(q.hour>=21?addDays(q.day,1):q.day,'08:00')};
+  const mins=v=>+v.slice(0,2)*60+ +v.slice(3),qa=mins(p.quietFrom),qb=mins(p.quietTo);
+  const isQuiet=t=>{if(!p.quiet)return false;const q=zurichParts76(t),m=mins(q.time);return qa<qb?(m>=qa&&m<qb):(m>=qa||m<qb)};
+  // Pendant le silence choisi, un rappel est reporté à la fin de la plage au lieu d'être perdu.
+  const deliver=t=>{if(!isQuiet(t))return t;const q=zurichParts76(t),m=mins(q.time);return zurichToUtc76(qa>qb&&m>=qa?addDays(q.day,1):q.day,p.quietTo)};
   const inWindow=t=>t<=now&&t>now-window;
   const events=latestRows76(progress?.v28Records?.events).filter(x=>x.data?.title&&validDay(x.data.date)&&!['Annulé','Terminé'].includes(x.data.status));
 

@@ -27,7 +27,7 @@ assert.equal(done.status,'Terminé');assert.equal(done.report76,'Fiches 1 et 2')
 assert.equal(answer76(base,'part','').status,'En partie');assert.equal(answer76(base,'no','').status,'Pas fait');
 assert.throws(()=>answer76(base,'maybe',''));
 const task={...base,task47:true,request47:'Karim'};
-assert.throws(()=>answer76(task,'ok',''),/Pour une tâche/);
+assert.equal(answer76(task,'ok','','2026-12-19T10:00:00Z').doneAt78,'2026-12-19','a task done from Ma journée records its date');
 assert.equal(answer76(task,'ok','Rendu').comment47,'Rendu');
 assert.equal(answer76(task,'no','').status,'Pas fait','a task not done stays open');
 assert.equal(isSlot76({id:'x',data:{date:'2026-12-18',time:'00:00'}}),true);

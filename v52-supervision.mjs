@@ -85,6 +85,14 @@ function journal66(root,snapshot,model,progress,audit){
  period.onchange=cat.onchange=draw;draw();
 }
 let suiviDay76='';
+function tasks78(events){
+ const today=a29ISO(new Date()),rows=events.filter(x=>{const d=x.data;return (d.assigned71||['Karim','Parents'].includes(d.request47))&&d.status!=='Annulé'&&!(d.status==='Terminé'&&(d.doneAt78||'')<shiftDay76(today,-7))});
+ const open=x=>x.data.status!=='Terminé'&&!x.data.note78&&(x.data.pending48||!x.data.date);
+ rows.sort((a,b)=>Number(open(b))-Number(open(a))||Number(a.data.status==='Terminé')-Number(b.data.status==='Terminé')||String(due48(a.data)||'9').localeCompare(String(due48(b.data)||'9')));
+ if(!rows.length)return '';
+ const waiting=rows.filter(open).length;
+ return '<h4>Tâches demandées'+(waiting?' · <span class="soon76">'+waiting+' pas encore traitée'+(waiting>1?'s':'')+'</span>':'')+'</h4>'+rows.slice(0,6).map(x=>{const d=x.data,t=d.status==='Terminé'?'ok':open(x)?'':'part';return '<div class="row76"><span class="time76">'+esc(due48(d)?date55(due48(d)).slice(0,5):'—')+'</span><i class="bar76" style="background:'+(t==='ok'?'#1f8f4e':t==='part'?'#d97a0b':'#91a2bc')+'"></i><span class="txt76"><strong>'+esc(d.title)+'</strong><small'+(open(x)?' class="soon76"':'')+'>'+esc(treat78(d))+'</small></span>'+mark76(d)+'</div>'}).join('')+(rows.length>6?'<p><small>+ '+(rows.length-6)+' autres dans Tâches.</small></p>':'');
+}
 function suivi76(events){
  const wrap=document.createElement('section');wrap.className='panel suivi76';
  const draw=()=>{
@@ -92,7 +100,7 @@ function suivi76(events){
   wrap.innerHTML='<div class="a29top"><button type="button" data-d76="-1" aria-label="Jour précédent">‹</button><h3>Suivi · '+esc(fmt76(day,{weekday:'long',day:'numeric',month:'long'}))+'</h3><button type="button" data-d76="1" aria-label="Jour suivant"'+(day>=today?' disabled':'')+'>›</button></div>'+
   '<div class="stats76"><p><small>Créneaux renseignés</small><strong>'+sum.filled+' / '+sum.slots+'</strong></p><p><small>Temps réalisé</small><strong>'+hours76(sum.doneMinutes)+'</strong>'+(sum.partMinutes?'<small>+ '+hours76(sum.partMinutes)+' en partie</small>':'')+'</p></div>'+
   (rows.length?rows.map(x=>{const d=x.data,note=d.report76||d.comment47||'',open=isSlot76(x)&&(!d.status||d.status==='Prévu')&&day<today;return '<div class="row76"><span class="time76">'+slot76(d)+'</span><i class="bar76" style="background:'+esc(a29Color(d.kind))+'"></i><span class="txt76"><strong>'+esc(d.title)+'</strong><small'+(open?' class="soon76"':'')+'>'+(open?'Pas encore renseigné':esc(d.status||'Prévu'))+(note?' · « '+esc(note)+' »':'')+'</small></span>'+mark76(d)+'</div>'}).join(''):'<p>Aucun créneau ce jour-là.</p>')+
-  (wait?'<p><small>'+wait+' créneau'+(wait>1?'x':'')+' à renseigner par Youssef : il le voit en haut de son accueil.</small></p>':'');
+  (wait?'<p><small>'+wait+' créneau'+(wait>1?'x':'')+' à renseigner par Youssef : il le voit en haut de son accueil.</small></p>':'')+tasks78(events);
   for(const b of wrap.querySelectorAll('[data-d76]'))b.onclick=()=>{suiviDay76=shiftDay76(day,Number(b.dataset.d76));if(suiviDay76>today)suiviDay76=today;draw()};
  };
  draw();return wrap;
