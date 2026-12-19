@@ -1,3 +1,4 @@
+import './v73-notice-policy.js?v=73';
 import {validateAssignment71,mergeAssignments71} from './v71-assigned.mjs?v=71';
 // Draft V4 adapter. Pass the exact Web configuration from Firebase console.
 // No invitation secret or privileged credential is embedded in this module.
@@ -70,13 +71,27 @@ export async function createSync(config) {
       if(await isStudent71(owner)){let rows=[];try{rows=await assignmentRows(owner)}catch(e){if(e.code!=='permission-denied')throw e;}if(uid()!==owner)throw Error('Compte modifié');return {...base,progress:mergeAssignments71(base.progress,rows)};}
       return base;
     },
+    async mergeNotices72(rows){
+      const owner=uid(),ref=progress();
+      return runTransaction(db,async tx=>{
+        const snap=await tx.get(ref);if(uid()!==owner)throw Error('Compte modifié');
+        const old=snap.data()?.notices72||[];
+        const result=globalThis.apsNoticePolicy73.merge(old,rows);
+        if(JSON.stringify(old)!==JSON.stringify(result)){
+          if(new TextEncoder().encode(JSON.stringify({...snap.data(),notices72:result})).length>850000)throw Error('Historique local : taille de sauvegarde maximale');
+          if(snap.exists())tx.update(ref,{notices72:result});
+          else tx.set(ref,{version:0,progress:{history:[],answers:[]},notices72:result});
+        }
+        return result;
+      });
+    },
     async save(data,expectedVersion){
       const ref=progress();
       if(!Array.isArray(data?.history)||!Array.isArray(data?.answers)) throw Error('Données invalides');
       return runTransaction(db,async tx=>{
         const snap=await tx.get(ref), version=snap.exists()?snap.data().version:0;
         if(version!==expectedVersion) throw Error('Conflit : une autre sauvegarde existe. Exporter les données locales avant de restaurer.');
-        tx.set(ref,{version:version+1,progress:data,updatedAt:serverTimestamp()});
+        if(snap.exists())tx.update(ref,{version:version+1,progress:data,updatedAt:serverTimestamp()});else tx.set(ref,{version:version+1,progress:data,updatedAt:serverTimestamp()});
         return version+1;
       });
     }
