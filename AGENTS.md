@@ -8,7 +8,7 @@ Publication: récupérer le dernier HEAD et réconcilier toute modification conc
 
 À chaque publication, maintenir aussi release-history.json : entrée datée, nouveautés compréhensibles, historique depuis V36 conservé. Synchroniser avec CHANGELOG.md et le secours local de v39History dans index.html. Vérifier la rubrique Plus et l’accès depuis le numéro de version.
 
-Temps de travail : à chaque publication, demander à la personne qui publie le temps passé sur la version et le renseigner dans le champ hours (nombre d'heures) de release-history.json et de son secours local; ne jamais l'estimer ni l'inventer, laisser vide sans réponse.
+Temps de travail (demande HK) : à chaque publication, renseigner obligatoirement le champ hours (nombre d'heures, au demi-heure près) de la nouvelle version dans release-history.json et son secours local. Utiliser le temps donné par la personne qui publie; à défaut, l'estimer à partir de la durée réelle des séances de travail de la version (échanges et commits), et l'indiquer comme estimation dans la demande de validation. Le total affiché sur l'Accueil = temps-travail.json (avant V76) + somme des hours.
 
 Origine des versions : renseigner le champ origin dans release-history.json, son secours local et CHANGELOG.md. Utiliser HK pour une évolution demandée par HK, Youssef pour une évolution demandée par Youssef, HK et Youssef si l’origine est partagée, ou Origine à confirmer si elle ne peut pas être établie. Ne pas déduire le demandeur du seul assistant ou compte technique qui publie. Conserver les attributions antérieures.
 
