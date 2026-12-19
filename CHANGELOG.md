@@ -1,3 +1,12 @@
+## V81 — 2026-12-19 — HK
+**Agenda repensé, plus simple**
+- Agenda : la semaine s’affiche en pastilles comme dans Calendrier sur iPhone (jour choisi en bleu, aujourd’hui en rouge).
+- « À programmer », « Tâches en retard » et « Planning de réussite » sont regroupés dans une petite liste qu’on ouvre d’un toucher.
+- En dessous, la journée choisie avec les heures à gauche, le statut de chaque créneau et les filtres en petites pastilles.
+- Mode Mois : on touche un jour pour voir ses événements ; l’écran tient sans défiler, en clair comme en sombre.
+- Vue superviseur › Agenda : même présentation, en lecture seule.
+- Temps de travail : environ 0,5 h (estimation).
+
 ## V80 — 2026-12-19 — HK
 **Écrans sans défilement sur iPhone**
 - Chaque écran (élève et vue superviseur) tient maintenant sur un écran d’iPhone, sans défiler vers le bas ; aucune fonction retirée.
