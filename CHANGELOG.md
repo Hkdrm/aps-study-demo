@@ -1,7 +1,11 @@
 ## V78 — 2026-12-19 — HK
-**Notifications 24 h sur 24 et heures de silence au choix**
+**Notifications 24 h sur 24, tâches et agenda simplifiés**
 - Notifications reçues 24 h sur 24 par défaut ; l’ancien silence imposé de 21 h à 8 h est retiré.
 - Plus › Notifications : chacun choisit ses heures de silence (début et fin) ; les rappels tombant dans la plage sont reportés à sa fin.
+- Tâches : ouvrir une tâche ne la clôture plus. La fiche propose « Je la ferai le… », « Commentaire » et « C’est fait » (la date est enregistrée).
+- Suivi HK : liste des tâches demandées avec ce qui a été choisi ; celles pas encore traitées apparaissent en premier.
+- Agenda : Import et Export regroupés dans un bouton « ICS » ; semaine, Aujourd’hui et Sem./Mois sur une seule ligne.
+- Vue superviseur : la ligne « temps de travail » s’affiche aussi sur l’Accueil du superviseur.
 - Temps de travail : environ 0,5 h (estimation).
 
 ## V77 — 2026-12-19 — HK

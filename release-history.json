@@ -4,10 +4,14 @@
     "date": "2026-12-19",
     "origin": "HK",
     "hours": 0.5,
-    "title": "Notifications 24 h sur 24 et heures de silence au choix",
+    "title": "Notifications 24 h sur 24, tâches et agenda simplifiés",
     "items": [
       "Notifications reçues 24 h sur 24 par défaut ; l’ancien silence imposé de 21 h à 8 h est retiré.",
-      "Plus › Notifications : chacun choisit ses heures de silence (début et fin) ; les rappels tombant dans la plage sont reportés à sa fin."
+      "Plus › Notifications : chacun choisit ses heures de silence (début et fin) ; les rappels tombant dans la plage sont reportés à sa fin.",
+      "Tâches : ouvrir une tâche ne la clôture plus. La fiche propose « Je la ferai le… », « Commentaire » et « C’est fait » (la date est enregistrée).",
+      "Suivi HK : liste des tâches demandées avec ce qui a été choisi ; celles pas encore traitées apparaissent en premier.",
+      "Agenda : Import et Export regroupés dans un bouton « ICS » ; semaine, Aujourd’hui et Sem./Mois sur une seule ligne.",
+      "Vue superviseur : la ligne « temps de travail » s’affiche aussi sur l’Accueil du superviseur."
     ]
   },
   {
