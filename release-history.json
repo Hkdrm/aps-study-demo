@@ -1,5 +1,19 @@
 [
   {
+    "release": 81,
+    "date": "2026-12-19",
+    "origin": "HK",
+    "hours": 0.5,
+    "title": "Agenda repensé, plus simple",
+    "items": [
+      "Agenda : la semaine s’affiche en pastilles comme dans Calendrier sur iPhone (jour choisi en bleu, aujourd’hui en rouge).",
+      "« À programmer », « Tâches en retard » et « Planning de réussite » sont regroupés dans une petite liste qu’on ouvre d’un toucher.",
+      "En dessous, la journée choisie avec les heures à gauche, le statut de chaque créneau et les filtres en petites pastilles.",
+      "Mode Mois : on touche un jour pour voir ses événements ; l’écran tient sans défiler, en clair comme en sombre.",
+      "Vue superviseur › Agenda : même présentation, en lecture seule."
+    ]
+  },
+  {
     "release": 80,
     "date": "2026-12-19",
     "origin": "HK",
