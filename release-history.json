@@ -1,5 +1,17 @@
 [
   {
+    "release": 76,
+    "date": "2026-12-19",
+    "origin": "HK",
+    "title": "Ma journée, notifications iPhone et examens officiels",
+    "items": [
+      "Ma journée remplace le carrousel de l’accueil : créneaux passés à renseigner (Fait, En partie, Pas fait), sélecteur Calendrier | Tâches dans l’Agenda, suivi par jour dans le Journal HK, parents en lecture seule.",
+      "Notifications sur iPhone, même app fermée : rappel avant chaque tâche, récap du matin, examens, nouvelle tâche de HK, silence de 21 h à 8 h ; app installable sur l’écran d’accueil, envoi gratuit sans changement de formule Firebase.",
+      "Menu Plus réorganisé (Réglages, Outils, À propos) avec un écran Notifications ; doublons retirés, aucune fonction supprimée.",
+      "Agenda et Examens blancs alignés sur les consignes officielles APS 1 et APS 3 (horaires, lieu, prochain examen)."
+    ]
+  },
+  {
     "release": 75,
     "date": "2026-12-19",
     "origin": "HK",
