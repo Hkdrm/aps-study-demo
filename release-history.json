@@ -1,5 +1,16 @@
 [
   {
+    "release": 75,
+    "date": "2026-12-19",
+    "origin": "HK",
+    "title": "Import manuel du planning",
+    "items": [
+      "Import ICS / CSV visible dans Agenda, avec aperçu et contrôle des doublons.",
+      "Sauvegarde locale suivie d’une vérification Firebase ; statut explicite si la synchronisation reste en attente.",
+      "Options visibles en supervision, sans modification du planning ; aucun abonnement au calendrier de l’école."
+    ]
+  },
+  {
     "release": 74,
     "date": "2026-12-19",
     "origin": "HK",
