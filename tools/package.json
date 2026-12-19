@@ -1,0 +1,10 @@
+{
+  "name": "aps-study-push76",
+  "private": true,
+  "type": "module",
+  "description": "Robot d'envoi des notifications iPhone APS Study (GitHub Actions).",
+  "dependencies": {
+    "firebase-admin": "14.7.0",
+    "web-push": "4.0.0"
+  }
+}
