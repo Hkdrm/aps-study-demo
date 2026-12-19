@@ -20,8 +20,8 @@ function place(){
   if(!host||host.querySelector('.hours77'))return;
   load().then(h=>{if(!h||currentView!=='home'||host.querySelector('.hours77')||!host.isConnected)return;
     const b=document.createElement('button');b.type='button';b.className='hours77';
-    b.innerHTML='<span aria-hidden="true">⏱</span><span>Environ <strong>'+String(h).replace('.',',')+' h</strong> de travail de Karim sur ton app</span><span class="v33chevron" aria-hidden="true">›</span>';
-    b.setAttribute('aria-label','Environ '+String(h).replace('.',',')+' heures de travail de Karim sur ton app. Voir les nouveautés');
+    b.innerHTML='<span aria-hidden="true">⏱</span><span>Environ <strong>'+String(h).replace('.',',')+' h</strong> de travail sur ton app</span><span class="v33chevron" aria-hidden="true">›</span>';
+    b.setAttribute('aria-label','Environ '+String(h).replace('.',',')+' heures de travail sur ton app. Voir les nouveautés');
     b.onclick=()=>go('releaseHistory39');host.append(b)});
 }
 new MutationObserver(place).observe(document.getElementById('app')||document.body,{childList:true});

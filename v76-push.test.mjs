@@ -79,9 +79,9 @@ test('V77 : nouvelle version annoncée une fois, dans les 3 jours, hors silence'
 });
 import {hoursText76} from './v76-push-plan.mjs';
 test('V77 : heures de travail dans la notification de version',()=>{
- assert.equal(hoursText76({hours:4,origin:'HK'}),' · environ 4 h de travail de HK');
- assert.equal(hoursText76({hours:2.3,origin:'HK'}),' · environ 2,5 h de travail de HK');
+ assert.equal(hoursText76({hours:4,origin:'HK'}),' · environ 4 h de travail');
+ assert.equal(hoursText76({hours:2.3,origin:'HK'}),' · environ 2,5 h de travail');
  assert.equal(hoursText76({}),'');assert.equal(hoursText76({hours:-1}),'');
  const r=plan76({progress:prog([]),prefs:{morning:false},now:at('2026-12-20','10:00'),release:{release:77,date:'2026-12-20',title:'Résultats',hours:4,origin:'HK'}});
- assert.match(r[0].body,/Nouvelle version V77 : Résultats · environ 4 h de travail de HK/);
+ assert.match(r[0].body,/Nouvelle version V77 : Résultats · environ 4 h de travail$/);
 });
