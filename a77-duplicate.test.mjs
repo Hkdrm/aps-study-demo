@@ -22,3 +22,8 @@ test('a29Rows masque la copie importée sans effacer de données',()=>{
  assert.match(html,/for\(const y of rows\)if\(a77SameExam\(x,y\)\)hidden\.add\(y\.id\)/);
  assert.doesNotMatch(html.match(/function a29Rows\(\)\{[\s\S]*?\n\}/)[0],/updateProgress|deleted:true/);
 });
+test('V77 : temps de travail — fichiers valides et total attendu',()=>{
+ const a=JSON.parse(fs.readFileSync(new URL('./temps-travail.json',import.meta.url),'utf8')),h=JSON.parse(fs.readFileSync(new URL('./release-history.json',import.meta.url),'utf8'));
+ const total=a.avant+h.reduce((s,r)=>s+(Number(r.hours)||0),0);
+ assert.equal(total,41.5);assert.match(html,/v77-hours\.js\?v=77/);
+});
