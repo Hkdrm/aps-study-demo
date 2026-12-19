@@ -1,3 +1,18 @@
+## V77 — 2026-12-19 — HK
+**Accueil style Apple, Résultats repensés et temps de travail**
+- Accueil au style Apple : grand titre, couleurs iOS, cartes arrondies, Ma journée plus lisible et barre d’onglets en verre ; aucune fonction ni donnée modifiée.
+- Résultats : prochaine étape en haut, examens officiels par statut ou par module avec la moyenne pondérée, entraînement par dernier score et tendance.
+- Agenda : un examen importé du calendrier de l’école n’apparaît plus en double avec l’examen officiel du même jour ; aucune donnée effacée.
+- Notifications : nouvelle option « Nouvelle version », activée par défaut ; temps de travail affiché sur l’Accueil et détaillé dans Nouveautés.
+- Temps de travail : environ 0,5 h (estimation).
+
+## V76 — 2026-12-19 — HK
+**Ma journée, notifications iPhone et examens officiels**
+- Ma journée remplace le carrousel de l’accueil : créneaux passés à renseigner (Fait, En partie, Pas fait), sélecteur Calendrier | Tâches dans l’Agenda, suivi par jour dans le Journal HK, parents en lecture seule.
+- Notifications sur iPhone, même app fermée : rappel avant chaque tâche, récap du matin, examens, nouvelle tâche de HK, silence de 21 h à 8 h ; app installable sur l’écran d’accueil, envoi gratuit sans changement de formule Firebase.
+- Menu Plus réorganisé (Réglages, Outils, À propos) avec un écran Notifications ; doublons retirés, aucune fonction supprimée.
+- Agenda et Examens blancs alignés sur les consignes officielles APS 1 et APS 3 (horaires, lieu, prochain examen).
+
 ## V75 — 2026-12-19 — HK
 **Import manuel du planning**
 - Import ICS / CSV visible dans Agenda, avec aperçu et contrôle des doublons.
