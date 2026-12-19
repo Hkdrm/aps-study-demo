@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const index=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+const start=index.indexOf('const officialSpecDates75='),end=index.indexOf('function officialMenu(',start);
+const ctx=vm.createContext({esc:x=>String(x),a29Parse:s=>new Date(s+'T12:00:00Z'),a29Fmt:(d,o)=>d.toLocaleDateString('fr-CH',{...o,timeZone:'UTC'})});
+vm.runInContext(index.slice(start,end).replace('const officialSpecDates75','var officialSpecDates75'),ctx);
+const ev=(id,date,module,extra={})=>({id,data:{date,time:'08:30',kind:'Examen officiel',module,title:'APS '+module+' – '+id,...extra}});
+const rows=[ev('Partie 2','2026-12-14','1'),ev('Partie 3','2027-05-18','1',{location:'Site de Beaulieu'}),ev('Validation','2026-12-15','3'),ev('Annulé','2027-01-10','3',{status:'Annulé'})];
+test('examen blanc suit la prochaine date de l’agenda',()=>{const h=ctx.officialAgenda75(1,rows,'2026-12-19');assert.match(h,/Partie 3/);assert.match(h,/2027/);assert.match(h,/Beaulieu/);assert.match(h,/ 8h30/);assert.match(h,/pas encore dans l’app/);});
+test('date des consignes : pas d’avertissement',()=>{assert.doesNotMatch(ctx.officialAgenda75(1,rows,'2026-12-01'),/pas encore/);});
+test('aucun examen à venir ni examen annulé affiché',()=>{assert.match(ctx.officialAgenda75(3,rows,'2026-12-19'),/Aucun examen APS 3 à venir/);});
+test('agenda : vraie durée et lieu des examens de décembre',()=>{assert.match(index,/"date":"2026-12-14","time":"08:30","endTime":"10:00","location":"Site de Beaulieu"/);assert.match(index,/"date":"2026-12-15","time":"08:30","endTime":"09:45","location":"Site de Beaulieu"/);});
