@@ -1,3 +1,9 @@
+## V78 — 2026-12-19 — HK
+**Notifications 24 h sur 24 et heures de silence au choix**
+- Notifications reçues 24 h sur 24 par défaut ; l’ancien silence imposé de 21 h à 8 h est retiré.
+- Plus › Notifications : chacun choisit ses heures de silence (début et fin) ; les rappels tombant dans la plage sont reportés à sa fin.
+- Temps de travail : environ 0,5 h (estimation).
+
 ## V77 — 2026-12-19 — HK
 **Accueil style Apple, Résultats repensés et temps de travail**
 - Accueil au style Apple : grand titre, couleurs iOS, cartes arrondies, Ma journée plus lisible et barre d’onglets en verre ; aucune fonction ni donnée modifiée.

@@ -27,17 +27,26 @@ test('la dernière révision compte',()=>{
  const rows=latestRows76([ev('a',{title:'v1',date:'2026-12-21',time:'14:00'},'r1','2026-12-01T10:00:00Z'),ev('a',{title:'v2',date:'2026-12-21',time:'16:00'},'r2','2026-12-02T10:00:00Z')]);
  assert.equal(rows.length,1);assert.equal(rows[0].data.title,'v2');
 });
-test('silence 21 h - 8 h : reporté à 8 h, jamais perdu',()=>{
+test('V78 : 24 h sur 24 par défaut, silence choisi reporté à la fin de la plage',()=>{
  const p=prog([ev('a',{title:'Cours',date:'2026-12-21',time:'08:30'})]);
- assert.equal(plan76({progress:p,prefs:{morning:false},now:at('2026-12-21','07:35')}).length,0);
- assert.deepEqual(keys(plan76({progress:p,prefs:{},now:at('2026-12-21','08:05')})),['task']);
- assert.deepEqual(keys(plan76({progress:p,prefs:{quiet:false,morning:false},now:at('2026-12-21','07:35')})),['task']);
+ assert.deepEqual(keys(plan76({progress:p,prefs:{morning:false},now:at('2026-12-21','07:35')})),['task'],'pas de silence par défaut');
+ const q={morning:false,quiet:true,quietFrom:'22:00',quietTo:'07:45'};
+ assert.equal(plan76({progress:p,prefs:q,now:at('2026-12-21','07:35')}).length,0);
+ assert.deepEqual(keys(plan76({progress:p,prefs:q,now:at('2026-12-21','07:50')})),['task']);
+ const day={morning:false,quiet:true,quietFrom:'12:00',quietTo:'14:00'},p2=prog([ev('b',{title:'TP',date:'2026-12-21',time:'14:30'})]);
+ assert.equal(plan76({progress:p2,prefs:{...day,lead:120},now:at('2026-12-21','12:35')}).length,0,'plage de jour');
+ assert.deepEqual(keys(plan76({progress:p2,prefs:{...day,lead:120},now:at('2026-12-21','14:05')})),['task']);
+});
+test('V78 : ancien silence imposé (sans plage choisie) désactivé',()=>{
+ assert.equal(cleanPrefs76({quiet:true}).quiet,false);
+ assert.equal(cleanPrefs76({quiet:true,quietFrom:'23:00',quietTo:'06:30'}).quiet,true);
+ assert.equal(cleanPrefs76({quiet:true,quietFrom:'23:00',quietTo:'23:00'}).quiet,false);
 });
 test('examens J-7, J-1 et le jour même',()=>{
  const p=prog([ev('x',{title:'Module 4',date:'2027-01-20',time:'09:00',kind:'Examen officiel'})]);
  assert.deepEqual(keys(plan76({progress:p,prefs:{},now:at('2027-01-13','18:05')})),['exam']);
  assert.match(plan76({progress:p,prefs:{},now:at('2027-01-19','18:05')})[0].body,/^Demain : examen officiel · Module 4 à 09:00/);
- assert.match(plan76({progress:p,prefs:{},now:at('2027-01-20','08:05')})[0].body,/^Aujourd’hui/);
+ assert.match(plan76({progress:p,prefs:{},now:at('2027-01-20','07:05')})[0].body,/^Aujourd’hui/);
  assert.equal(plan76({progress:p,prefs:{exams:false},now:at('2027-01-19','18:05')}).length,0);
 });
 test('récap du matin à l’heure choisie',()=>{
@@ -54,7 +63,7 @@ test('tâches à renseigner le soir (désactivé par défaut)',()=>{
 test('nouvelle tâche de HK, pas pendant le silence',()=>{
  const a=[{id:'t1',title:'Fiche hygiène',at:at('2026-12-21','12:00')}];
  assert.equal(plan76({progress:prog([]),prefs:{},now:at('2026-12-21','12:10'),assigned:a}).length,1);
- assert.equal(plan76({progress:prog([]),prefs:{},now:at('2026-12-21','22:10'),assigned:a}).length,0);
+ assert.equal(plan76({progress:prog([]),prefs:{quiet:true,quietFrom:'21:00',quietTo:'08:00'},now:at('2026-12-21','22:10'),assigned:a}).length,0);
 });
 test('réglages nettoyés',()=>{
  assert.deepEqual(cleanPrefs76(null),{...DEFAULT_PREFS76});
@@ -72,7 +81,7 @@ test('V77 : nouvelle version annoncée une fois, dans les 3 jours, hors silence'
  const r=plan76({progress:prog([]),prefs:{morning:false},now:at('2026-12-20','10:00'),release});
  assert.equal(r.length,1);assert.equal(r[0].key,'version:77');assert.match(r[0].body,/Nouvelle version V77 : Résultats officiels/);
  assert.equal(plan76({progress:prog([]),prefs:{},now:at('2026-12-20','10:00'),release,sent:new Set(['version:77'])}).length,0);
- assert.equal(plan76({progress:prog([]),prefs:{},now:at('2026-12-20','22:00'),release}).length,0,'silence');
+ assert.equal(plan76({progress:prog([]),prefs:{quiet:true,quietFrom:'21:00',quietTo:'08:00'},now:at('2026-12-20','22:00'),release}).length,0,'silence');
  assert.equal(plan76({progress:prog([]),prefs:{},now:at('2026-12-24','10:00'),release}).length,0,'trop ancienne');
  assert.equal(plan76({progress:prog([]),prefs:{versions:false},now:at('2026-12-20','10:00'),release}).length,0,'désactivée');
  assert.equal(cleanPrefs76({}).versions,true);

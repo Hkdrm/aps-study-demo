@@ -1,7 +1,7 @@
 import {mergeProgress74,equal74} from './v74-sync-merge.mjs?v=74';
 import './v73-notice-policy.js?v=73';
 import {validateAssignment71,mergeAssignments71} from './v71-assigned.mjs?v=71';
-import {cleanPrefs76} from './v76-push-plan.mjs?v=77';
+import {cleanPrefs76} from './v76-push-plan.mjs?v=78';
 // Draft V4 adapter. Pass the exact Web configuration from Firebase console.
 // No invitation secret or privileged credential is embedded in this module.
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';

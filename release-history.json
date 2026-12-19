@@ -1,5 +1,16 @@
 [
   {
+    "release": 78,
+    "date": "2026-12-19",
+    "origin": "HK",
+    "hours": 0.5,
+    "title": "Notifications 24 h sur 24 et heures de silence au choix",
+    "items": [
+      "Notifications reçues 24 h sur 24 par défaut ; l’ancien silence imposé de 21 h à 8 h est retiré.",
+      "Plus › Notifications : chacun choisit ses heures de silence (début et fin) ; les rappels tombant dans la plage sont reportés à sa fin."
+    ]
+  },
+  {
     "release": 77,
     "date": "2026-12-19",
     "origin": "HK",
