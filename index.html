@@ -1041,12 +1041,14 @@ function mark49(key,action){
  }
  return v28Write('timing49',{key,action})
 }
+function proofOk78(key){return !window.apsProof78||apsProof78.workMs(S.v28Records?.timing49,key)>=apsProof78.MIN_MS}
 function live49(key){
  const rs=log49(key);let t=0,run=0;
  for(const r of rs){if(r.data.action==='start')run=Date.parse(r.at);if(r.data.action==='pause'&&run){t+=Math.max(0,Date.parse(r.at)-run);run=0}}
  const seconds=Math.floor((t+(run?Math.max(0,Date.now()-run):0))/1000);
  return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
 }
+if(typeof window!=='undefined')setInterval(()=>{if(!cloudReady||document.hidden)return;for(const b of document.querySelectorAll('[data-proof78][hidden]'))if(proofOk78(b.dataset.proof78)){b.hidden=false;document.querySelectorAll('[data-proofhint78]').forEach(h=>{if(h.dataset.proofhint78===b.dataset.proof78)h.remove()})}},1000);
 if(typeof window!=='undefined')setInterval(()=>{if(cloudReady&&!document.hidden)document.querySelectorAll('.live49').forEach(el=>el.textContent=live49(el.closest('.timer49').dataset.key))},1000);
 function controls49(key,done){
  if(done)return '';
@@ -1741,11 +1743,13 @@ function v28Rows(k){const m=new Map();for(const x of S.v28Records?.[k]||[]){cons
 function v28Id(){return crypto.randomUUID();}
 function v28Write(k,data,id,deleted=false){if(!cloudReady)return false;
 if(k==='events'&&id?.startsWith('assigned71:')&&(deleted||data.status==='Annulé')){alert('Cette tâche attribuée doit être traitée, pas supprimée.');return false;}
+if(!deleted&&id&&(k==='events'||k==='coaching')&&window.apsProof78){const prev78=(k==='events'?a29Rows():v28Rows('coaching')).find(x=>x.id===id)?.data,msg78=apsProof78.check({kind:k,prev:prev78,data,timing:S.v28Records?.timing49,key:(k==='events'?'e:':'c:')+id});if(msg78){alert(msg78);return false}}
 if(!deleted&&k==='events'&&isTask47(data)&&data.status==='Terminé'){
 const prev=id&&a29Rows().find(x=>x.id===id)?.data;
 if(prev?.status!=='Terminé'||!prev.comment47){
 const comment47=prompt('Qu’as-tu réalisé ou appris ? (obligatoire)')?.trim();
 if(!comment47){alert('La tâche reste ouverte. Un commentaire est obligatoire.');return false}
+if(window.apsProof78&&comment47.length<apsProof78.MIN_TEXT){alert('La tâche reste ouverte. Décris en au moins '+apsProof78.MIN_TEXT+' caractères ce que tu as réellement fait.');return false}
 data={...data,comment47:comment47.slice(0,3000)}
 }}
 const rec={id:id||v28Id(),rev:v28Id(),at:new Date().toISOString(),data,deleted};const ok=updateProgress(p=>{p.v28Records??={};(p.v28Records[k]??=[]).push(rec);if((k==="events"||k==="coaching")&&(deleted||["done","Terminé","Annulé","blocked","waiting","na"].includes(data.status))){const key=(k==="events"?"e:":"c:")+rec.id;if(active49(key))(p.v28Records.timing49??=[]).push({id:v28Id(),rev:v28Id(),at:rec.at,deleted:false,data:{key,action:"pause"}})}});if(!ok)alert('Enregistrement impossible.');else if(k==='events')scheduleSync(0);return ok;}
@@ -2141,7 +2145,7 @@ v32Task=function(i,j){
  const base=form47(i,j),body=base.slice(base.indexOf('<p>')).split('<form')[0].split('</details>')[0];
  return '<details class="v32task" data-track="c:'+i+'-'+j+'" id="t47-'+i+'-'+j+'"><summary>'+esc(title)+'<small> · '+labels[st]+(d.due&&st!=='done'?' · '+esc(d.due.split('-').reverse().join('/')):'')+'</small></summary>'+controls49('c:'+i+'-'+j,st==='done'||st==='na')+body+
  (st==='confirm'?'<p>Information déjà renseignée. Ajoute un commentaire pour confirmer.</p>':'')+
- '<form onsubmit="v32SaveTask(event,'+i+','+j+')"><label>Statut<select name="status" onchange="this.form.elements.comment.required=[&quot;done&quot;,&quot;blocked&quot;].includes(this.value)">'+Object.entries(labels).filter(([k])=>k!=='confirm').map(([k,v])=>'<option value="'+k+'" '+(k===st?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Échéance facultative<input type="date" name="due" value="'+esc(d.due||'')+'"></label><label>Commentaire · obligatoire pour terminer ou signaler un blocage<textarea name="comment" maxlength="3000" placeholder="Qu’as-tu réalisé ou qu’est-ce qui te bloque ?">'+esc(d.comment||'')+'</textarea></label><button type="submit" name="saveOnly" class="primary">Enregistrer</button>'+(st==='done'?'':' <button type="submit" name="finish">Terminer</button>')+'</form></details>'
+ '<form onsubmit="v32SaveTask(event,'+i+','+j+')"><label>Statut<select name="status" onchange="this.form.elements.comment.required=[&quot;done&quot;,&quot;blocked&quot;].includes(this.value)">'+Object.entries(labels).filter(([k])=>k!=='confirm').map(([k,v])=>'<option value="'+k+'" '+(k===st?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>Échéance facultative<input type="date" name="due" value="'+esc(d.due||'')+'"></label><label>Commentaire · obligatoire pour terminer ou signaler un blocage<textarea name="comment" maxlength="3000" placeholder="Qu’as-tu réalisé ou qu’est-ce qui te bloque ?">'+esc(d.comment||'')+'</textarea></label><button type="submit" name="saveOnly" class="primary">Enregistrer</button>'+(st==='done'?'':' <button type="submit" name="finish" data-proof78="c:'+i+'-'+j+'"'+(proofOk78('c:'+i+'-'+j)?'':' hidden')+'>Terminer</button>'+(proofOk78('c:'+i+'-'+j)?'':'<small data-proofhint78="c:'+i+'-'+j+'"> Lance le chronomètre : « Terminer » apparaît après 2 minutes de travail.</small>'))+'</form></details>'
 };
 v32SaveTask=function(e,i,j){
  e.preventDefault();const f=new FormData(e.target),comment=String(f.get('comment')||'').trim(),status=e.submitter?.name==='finish'?'done':f.get('status');
@@ -2171,7 +2175,7 @@ function assignedDetail71(row){
  const d=row.data,owner=cloudUser?.uid,box=document.createElement('dialog');box.className='panel';box.setAttribute('aria-label','Détails de la tâche');
  box.style.cssText='width:min(440px,calc(100% - 24px));max-height:85dvh;overflow:auto;padding:16px;border-radius:16px';
  const done=d.status==='Terminé',due=due48(d);
- box.innerHTML='<div class="a29top"><strong>'+esc(assignmentLabels71[d.taskCategory71]||'Tâche')+'</strong><button type="button" data-close71 aria-label="Fermer">×</button></div><h2>'+esc(d.title)+'</h2><small>'+esc(d.request47||'')+' · '+esc(due?'Échéance '+date55(due):'Sans échéance')+'</small><p style="white-space:pre-wrap">'+esc(d.description||'')+'</p>'+controls49('e:'+row.id,done)+(d.comment47?'<p><strong>Compte rendu</strong></p><p style="white-space:pre-wrap">'+esc(d.comment47)+'</p>':'')+(!done?'<form data-plan71><label>Programmer un jour (facultatif)<input name="day" type="date" '+(due?'max="'+esc(due)+'"':'')+' value="'+esc(d.pending48?'':d.date||'')+'"></label><button type="submit">Enregistrer le créneau</button></form>':'')+'<button type="button" class="primary" data-done71>'+(done?'Rouvrir la tâche':'Marquer terminée')+'</button><p role="status" data-status71></p>';
+ box.innerHTML='<div class="a29top"><strong>'+esc(assignmentLabels71[d.taskCategory71]||'Tâche')+'</strong><button type="button" data-close71 aria-label="Fermer">×</button></div><h2>'+esc(d.title)+'</h2><small>'+esc(d.request47||'')+' · '+esc(due?'Échéance '+date55(due):'Sans échéance')+'</small><p style="white-space:pre-wrap">'+esc(d.description||'')+'</p>'+controls49('e:'+row.id,done)+(d.comment47?'<p><strong>Compte rendu</strong></p><p style="white-space:pre-wrap">'+esc(d.comment47)+'</p>':'')+(!done?'<form data-plan71><label>Programmer un jour (facultatif)<input name="day" type="date" '+(due?'max="'+esc(due)+'"':'')+' value="'+esc(d.pending48?'':d.date||'')+'"></label><button type="submit">Enregistrer le créneau</button></form>':'')+(done||proofOk78('e:'+row.id)?'':'<p data-proofhint78="e:'+esc(row.id)+'"><small>Lance le chronomètre : « Marquer terminée » apparaît après 2 minutes de travail.</small></p>')+'<button type="button" class="primary" data-done71'+(done?'':' data-proof78="e:'+esc(row.id)+'"'+(proofOk78('e:'+row.id)?'':' hidden'))+'>'+(done?'Rouvrir la tâche':'Marquer terminée')+'</button><p role="status" data-status71></p>';
  const redraw=()=>{box.close();go('tasks33')};
  box.querySelector('[data-close71]').onclick=()=>box.close();box.addEventListener('close',()=>box.remove(),{once:true});
  const plan=box.querySelector('[data-plan71]');if(plan)plan.onsubmit=e=>{e.preventDefault();if(cloudUser?.uid!==owner)return;const current=a29Rows().find(x=>x.id===row.id);if(!current)return;const day=new FormData(plan).get('day');if(day&&due&&day>due)return;if(v28Write('events',{...current.data,date:day||due,pending48:!day,allDay:true,time:'',endDate:'',endTime:''},row.id))redraw()};
@@ -2515,4 +2519,4 @@ body:has(.home66) #v34fab{background:var(--h77-blue);bottom:calc(env(safe-area-i
 @media(prefers-reduced-motion:reduce){.home66 *,body:has(.home66) nav button{transition:none!important}}
 body:has(.home66) :focus-visible{outline:3px solid var(--h77-tint);outline-offset:2px}
 </style>
-<script src="./v70-ai.js?v=72"></script><script src="./v73-notice-policy.js?v=73"></script><script src="./v72-notices.js?v=76"></script><script src="./v76-push.js?v=77"></script><script src="./v77-hours.js?v=77"></script><script type="module" src="./v52-supervision.mjs?v=76"></script><script type="module" src="./v52-gate.mjs?v=71"></script></html>
+<script src="./v78-proof.js?v=78"></script><script src="./v70-ai.js?v=72"></script><script src="./v73-notice-policy.js?v=73"></script><script src="./v72-notices.js?v=76"></script><script src="./v76-push.js?v=77"></script><script src="./v77-hours.js?v=77"></script><script type="module" src="./v52-supervision.mjs?v=76"></script><script type="module" src="./v52-gate.mjs?v=71"></script></html>

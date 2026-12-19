@@ -85,13 +85,14 @@ function journal66(root,snapshot,model,progress,audit){
  period.onchange=cat.onchange=draw;draw();
 }
 let suiviDay76='';
-function suivi76(events){
+function quick78(x,timing){const d=x.data,P=window.apsProof78;return !!P&&d.status==='Terminé'&&P.isTask('events',d)&&P.workMs(timing,'e:'+x.id)<P.MIN_MS&&!P.slotPassed(d)}
+function suivi76(events,timing=[]){
  const wrap=document.createElement('section');wrap.className='panel suivi76';
  const draw=()=>{
   const today=a29ISO(new Date()),day=suiviDay76||shiftDay76(today,-1),rows=dayRows76(events,day,a29Occurs),sum=daySummary76(rows),wait=day<today?rows.filter(x=>isSlot76(x)&&(!x.data.status||x.data.status==='Prévu')).length:0;
   wrap.innerHTML='<div class="a29top"><button type="button" data-d76="-1" aria-label="Jour précédent">‹</button><h3>Suivi · '+esc(fmt76(day,{weekday:'long',day:'numeric',month:'long'}))+'</h3><button type="button" data-d76="1" aria-label="Jour suivant"'+(day>=today?' disabled':'')+'>›</button></div>'+
   '<div class="stats76"><p><small>Créneaux renseignés</small><strong>'+sum.filled+' / '+sum.slots+'</strong></p><p><small>Temps réalisé</small><strong>'+hours76(sum.doneMinutes)+'</strong>'+(sum.partMinutes?'<small>+ '+hours76(sum.partMinutes)+' en partie</small>':'')+'</p></div>'+
-  (rows.length?rows.map(x=>{const d=x.data,note=d.report76||d.comment47||'',open=isSlot76(x)&&(!d.status||d.status==='Prévu')&&day<today;return '<div class="row76"><span class="time76">'+slot76(d)+'</span><i class="bar76" style="background:'+esc(a29Color(d.kind))+'"></i><span class="txt76"><strong>'+esc(d.title)+'</strong><small'+(open?' class="soon76"':'')+'>'+(open?'Pas encore renseigné':esc(d.status||'Prévu'))+(note?' · « '+esc(note)+' »':'')+'</small></span>'+mark76(d)+'</div>'}).join(''):'<p>Aucun créneau ce jour-là.</p>')+
+  (rows.length?rows.map(x=>{const d=x.data,note=d.report76||d.comment47||'',open=isSlot76(x)&&(!d.status||d.status==='Prévu')&&day<today;return '<div class="row76"><span class="time76">'+slot76(d)+'</span><i class="bar76" style="background:'+esc(a29Color(d.kind))+'"></i><span class="txt76"><strong>'+esc(d.title)+'</strong><small'+(open?' class="soon76"':'')+'>'+(open?'Pas encore renseigné':esc(d.status||'Prévu'))+(note?' · « '+esc(note)+' »':'')+(quick78(x,timing)?'<b class="soon76"> · ⚠ clôturée sans temps de travail</b>':'')+'</small></span>'+mark76(d)+'</div>'}).join(''):'<p>Aucun créneau ce jour-là.</p>')+
   (wait?'<p><small>'+wait+' créneau'+(wait>1?'x':'')+' à renseigner par Youssef : il le voit en haut de son accueil.</small></p>':'');
   for(const b of wrap.querySelectorAll('[data-d76]'))b.onclick=()=>{suiviDay76=shiftDay76(day,Number(b.dataset.d76));if(suiviDay76>today)suiviDay76=today;draw()};
  };
@@ -120,7 +121,7 @@ async function supervision(section='journal',replay=false){
      const audited=await Promise.allSettled([cloud.loadAudit52(target),cloud.loadOverrides52(target)]);
      if(n!==generation||!root.isConnected||!await isHK()||cloudUser?.uid!==owner)return;
      journal66(root,snapshot,mirror53(remote.progress),remote.progress,audited[0].status==='fulfilled'?audited[0].value:null);
-     root.prepend(suivi76(studentView58.latestRows(remote.progress?.v28Records?.events)));
+     root.prepend(suivi76(studentView58.latestRows(remote.progress?.v28Records?.events),remote.progress?.v28Records?.timing49||[]));
      const panel=document.createElement('details');panel.className='panel';root.append(panel);
      const h=document.createElement('summary');h.textContent='Dérogations HK';panel.append(h);
      if(audited[1].status!=='fulfilled'){const note=document.createElement('p');note.textContent='Dérogations indisponibles : règles Firebase supplémentaires nécessaires.';panel.append(note);return}
