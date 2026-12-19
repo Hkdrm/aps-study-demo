@@ -56,7 +56,7 @@ const remember=st=>{lastStatus=st;try{localStorage.setItem('aps-push76-status',J
 function cachedText(){return lastStatus?.state==='on'?'Activées':lastStatus?'Désactivées':''}
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LEADS=[[10,'10 min avant'],[15,'15 min avant'],[30,'30 min avant'],[60,'1 h avant'],[120,'2 h avant'],[1440,'La veille']];
-const SW=[['tasks','Tâches à venir','Rappel avant chaque tâche de l’agenda'],['morning','Récap du matin','Ma journée, à l’heure choisie'],['exams','Examens et évaluations','7 jours avant, la veille et le matin même'],['assigned','Nouvelle tâche de HK','Quand une tâche t’est assignée'],['pending','Tâches à renseigner','À 20 h, si une tâche passée reste « Prévu »']];
+const SW=[['tasks','Tâches à venir','Rappel avant chaque tâche de l’agenda'],['morning','Récap du matin','Ma journée, à l’heure choisie'],['exams','Examens et évaluations','7 jours avant, la veille et le matin même'],['assigned','Nouvelle tâche de HK','Quand une tâche t’est assignée'],['pending','Tâches à renseigner','À 20 h, si une tâche passée reste « Prévu »'],['versions','Nouvelle version','Quand une mise à jour d’APS Study est publiée']];
 let prefs=null,busy=false,msg='';
 function render(st){
   const app=document.getElementById('app');if(!app||currentView!=='notify76')return;

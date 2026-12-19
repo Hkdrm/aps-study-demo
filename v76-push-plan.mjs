@@ -11,14 +11,15 @@ export const DEFAULT_PREFS76=Object.freeze({
   exams:true,        // examens J-7, J-1 et le matin même
   assigned:true,     // nouvelle tâche assignée par HK
   pending:false,     // le soir : tâches passées restées « Prévu »
-  quiet:true         // silence 21 h - 8 h
+  quiet:true,        // silence 21 h - 8 h
+  versions:true      // V77 : nouvelle version publiée (demande HK)
 });
 const LEADS=[10,15,30,60,120,1440];
 const EXAM_KINDS=['Examen officiel','Examen blanc'];
 
 export function cleanPrefs76(raw){
   const p={...DEFAULT_PREFS76};
-  for(const k of ['tasks','morning','exams','assigned','pending','quiet'])if(typeof raw?.[k]==='boolean')p[k]=raw[k];
+  for(const k of ['tasks','morning','exams','assigned','pending','quiet','versions'])if(typeof raw?.[k]==='boolean')p[k]=raw[k];
   if(LEADS.includes(Number(raw?.lead)))p.lead=Number(raw.lead);
   if(/^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw?.morningAt||'')))p.morningAt=raw.morningAt;
   return p;
@@ -56,9 +57,10 @@ const leadText=m=>m>=1440?'Demain':m>=60?'Dans '+(m/60)+' h':'Dans '+m+' min';
  * @param {number} o.window    largeur de la fenêtre d'envoi (ms), = intervalle du robot + marge
  * @param {Set<string>} o.sent clés déjà envoyées (anti-doublon)
  * @param {Array} o.assigned   tâches assignées [{id,title,at(ms)}]
+ * @param {object} o.release   dernière version publiée {release,date,title} (release-history.json)
  * @returns {Array<{key,title,body,url,tag}>}
  */
-export function plan76({progress,prefs,now,window=20*60000,sent=new Set(),assigned=[]}){
+export function plan76({progress,prefs,now,window=20*60000,sent=new Set(),assigned=[],release=null}){
   const p=cleanPrefs76(prefs),out=[],push=(key,body,url,title='APS Study')=>{if(!sent.has(key)&&!out.some(x=>x.key===key))out.push({key,title,body:short(body,180),url,tag:key})};
   const local=zurichParts76(now);
   const isQuiet=t=>{const h=zurichParts76(t).hour;return p.quiet&&(h>=21||h<8)};
@@ -96,6 +98,9 @@ export function plan76({progress,prefs,now,window=20*60000,sent=new Set(),assign
   if(p.assigned&&!isQuiet(now))for(const a of Array.isArray(assigned)?assigned:[]){
     if(a?.id&&a.title&&Number.isFinite(a.at)&&a.at>now-2*86400000)push('assigned:'+a.id,'Nouvelle tâche de HK : '+a.title,'./?v=agenda');
   }
+  // Nouvelle version : annoncée une fois, dans les 3 jours suivant sa date, hors silence.
+  if(p.versions&&!isQuiet(now)&&Number.isSafeInteger(release?.release)&&validDay(release.date)&&release.date<=local.day&&addDays(release.date,3)>=local.day)
+    push('version:'+release.release,'Nouvelle version V'+release.release+(release.title?' : '+release.title:''),'./?v=releaseHistory39');
   // Le récap du matin suit l'heure choisie, même avant 8 h : c'est un réglage explicite.
   return out;
 }
