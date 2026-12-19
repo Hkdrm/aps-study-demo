@@ -1,5 +1,16 @@
 [
   {
+    "release": 74,
+    "date": "2026-12-19",
+    "origin": "HK",
+    "title": "Synchronisation entre appareils",
+    "items": [
+      "Fusion des sauvegardes concurrentes sans suppression des tâches, rendez-vous, résultats et révisions.",
+      "Actualisation de l’agenda et de la supervision lorsque les données changent sur Firebase.",
+      "Reprise des sauvegardes en attente après une reconnexion ; aucun changement des règles, comptes ou quotas Firebase."
+    ]
+  },
+  {
     "release": 73,
     "date": "2026-12-18",
     "origin": "HK",

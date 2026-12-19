@@ -1,3 +1,9 @@
+## V74 — 2026-12-19 — HK
+**Synchronisation entre appareils**
+- Fusion des sauvegardes concurrentes sans suppression des tâches, rendez-vous, résultats et révisions.
+- Actualisation de l’agenda et de la supervision lorsque les données changent sur Firebase.
+- Reprise des sauvegardes en attente après une reconnexion ; aucun changement des règles, comptes ou quotas Firebase.
+
 ## V73 — 2026-12-18 — HK
 - Correction du compteur : historique antérieur V72 lu, nouvelles actions non lues.
 - Rappels séparés et annonces de versions retirées des notifications.
@@ -205,3 +211,4 @@
 - Accueil IA plus compact et rappels conditionnels.
 - Accès au parcours IA depuis l’accueil.
 - Actualisation automatique de l’application.
+
