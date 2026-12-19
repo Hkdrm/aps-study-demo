@@ -1,10 +1,10 @@
 // V53, supervision. Never copies remote progress into S or local progress.
 // Identity check only controls navigation; Firestore rules are the authorization boundary.
-import {supervisionSnapshot,restriction52,popupModel64} from './v52-policy.mjs?v=71';
+import {supervisionSnapshot,restriction52,popupModel64,freshTasks83} from './v52-policy.mjs?v=83';
 import {readTarget,rememberTarget,forgetTarget} from './v53-supervision-storage.mjs?v=64';
-import * as studentView58 from './v53-student-view.mjs?v=71';
+import * as studentView58 from './v53-student-view.mjs?v=83';
 import {categories71,validateAssignment71} from './v71-assigned.mjs?v=71';
-import {toFill76,dayRows76,daySummary76,answer76,tone76,hours76,shiftDay76,isSlot76} from './v76-day.mjs?v=76';
+import {toFill76,dayRows76,daySummary76,answer76,tone76,hours76,shiftDay76,isSlot76,cleanTitle83} from './v76-day.mjs?v=83';
 const {projectStudent}=studentView58;
 const pedagogicalNotices57=studentView58.pedagogicalNotices57||(()=>[]);
 const HK_FINGERPRINT='7c477a93b45d63e4bf5496fca3321fa3fcc6b03b49c42d2ba9d6fb09746ee27e';
@@ -257,14 +257,19 @@ const fmt76=(day,o)=>new Date(day+'T12:00:00').toLocaleDateString('fr-CH',o);
 function slot76(d){return d.allDay||!d.time?'Journée':d.time+(d.endTime?'<br>'+esc(d.endTime):'')}
 function mark76(d){const t=tone76(d.status);return '<i class="mark76 '+t+'" aria-label="'+esc(d.status||'Prévu')+'">'+(t==='ok'?'✓':t==='part'?'½':t==='no'?'✕':'')+'</i>'}
 function day76Markup(m,mirror){
- const today=a29ISO(new Date()),fill=toFill76(m.events,today),rows=dayRows76(m.events,today,a29Occurs);
+ const today=a29ISO(new Date()),fill=toFill76(m.events,today),rows=dayRows76(m.events,today,a29Occurs),fresh=freshTasks83(m.events);
  const pending=m.events.filter(x=>x.data.pending48&&!['Terminé','Annulé'].includes(x.data.status)).length,late=m.late.length;
- let html='<section class="v33list focus51 day76" aria-label="Ma journée"><div class="head51"><strong>Ma journée</strong>'+(fill.length?'<small class="tag51 soon">'+fill.length+' à renseigner</small>':'')+'</div>';
+ let html='<section class="v33list focus51 day76" aria-label="Ma journée"><div class="head51"><strong>Ma journée</strong></div>';
+ // V83 : 1) nouvelles tâches demandées, pas encore traitées (même sans date).
+ html+=fresh.slice(0,3).map(r=>'<button type="button" class="row76 new83" data-h55="event76" data-id="'+esc(r.id)+'"><span class="time76">À traiter</span><i class="bar76"></i><span class="txt76"><strong>'+esc(r.title)+'</strong><small>'+esc((r.by?'Nouvelle tâche de '+r.by:'Nouvelle tâche')+(r.due?', à faire avant le '+fmt76(r.due,{day:'numeric',month:'short'}):', sans échéance')+'. '+(mirror?'Youssef ne l’a pas encore traitée.':'Touche pour la traiter.'))+'</small></span></button>').join('')+(fresh.length>3?'<button type="button" class="v33link" data-h55="tasks33">+ '+(fresh.length-3)+' nouvelle(s) tâche(s) ›</button>':'');
+ // 2) aujourd'hui.
+ html+=rows.length?rows.slice(0,5).map(x=>{const d=x.data;return '<button type="button" class="row76" data-h55="event76" data-id="'+esc(x.id)+'" data-day="'+today+'"><span class="time76">'+slot76(d)+'</span><i class="bar76" style="background:'+esc(a29Color(d.kind))+'"></i><span class="txt76"><strong>'+esc(cleanTitle83(d.title))+'</strong><small>'+esc(d.request47?'Tâche de '+d.request47:d.kind||'')+(d.status&&d.status!=='Prévu'?' · '+esc(d.status):'')+'</small></span>'+mark76(d)+'</button>'}).join('')+(rows.length>5?'<button type="button" class="v33link" data-h55="agenda">+ '+(rows.length-5)+' dans l’agenda ›</button>':''):'<p class="priority69empty">'+(fresh.length?'Rien d’autre de prévu aujourd’hui dans '+(mirror?'son':'ton')+' agenda.':'Rien de prévu aujourd’hui dans '+(mirror?'son':'ton')+' agenda.')+'</p>';
+ // 3) créneaux passés à renseigner : une seule ligne, dépliable.
  if(fill.length){const x=fill[0],d=x.data;
-  html+='<div class="ask76" data-ask76="'+esc(x.id)+'"><strong>'+esc(fmt76(d.date,{weekday:'short',day:'numeric',month:'short'}))+' · '+esc(d.time)+(d.endTime?'–'+esc(d.endTime):'')+'</strong><span>'+esc(d.title)+'</span>'+
-  (mirror?'<small>Pas encore renseigné par Youssef.</small>':'<small>Qu’est-ce qui a été fait ?</small><div class="pick76"><button type="button" data-a76="ok">Fait</button><button type="button" data-a76="part">En partie</button><button type="button" data-a76="no">Pas fait</button></div><input data-t76 maxlength="1000" aria-label="Ce que j’ai fait" placeholder="En une phrase : ce que j’ai fait"><p role="status" data-s76></p>')+'</div>';}
- html+=rows.length?rows.slice(0,5).map(x=>{const d=x.data;return '<button type="button" class="row76" data-h55="event76" data-id="'+esc(x.id)+'" data-day="'+today+'"><span class="time76">'+slot76(d)+'</span><i class="bar76" style="background:'+esc(a29Color(d.kind))+'"></i><span class="txt76"><strong>'+esc(d.title)+'</strong><small>'+esc(d.request47?'Tâche de '+d.request47:d.kind||'')+(d.status&&d.status!=='Prévu'?' · '+esc(d.status):'')+'</small></span>'+mark76(d)+'</button>'}).join('')+(rows.length>5?'<button type="button" class="v33link" data-h55="agenda">+ '+(rows.length-5)+' dans l’agenda ›</button>':''):'<p class="priority69empty">Rien de prévu aujourd’hui dans l’agenda.</p>';
- html+='<button type="button" class="row51" data-h55="tasks33"><span>Tâches</span><b class="tag51 '+(late?'late':'')+'">'+(late||pending?[late?late+' en retard':'',pending?pending+' à programmer':''].filter(Boolean).join(' · '):'À jour')+' ›</b></button></section>';
+  html+='<details class="fill83"><summary class="row51"><span>'+(mirror?'Créneaux sans réponse':'Fait ou pas fait ?')+'</span><b class="tag51 soon">'+fill.length+' à renseigner ›</b></summary>'+
+  '<div class="ask76" data-ask76="'+esc(x.id)+'"><strong>'+esc(fmt76(d.date,{weekday:'short',day:'numeric',month:'short'}))+' · '+esc(d.time)+(d.endTime?'–'+esc(d.endTime):'')+'</strong><span>'+esc(cleanTitle83(d.title))+'</span>'+
+  (mirror?'<small>Youssef n’a pas encore dit s’il a fait ce créneau.'+(fill.length>1?' '+(fill.length-1)+' autre'+(fill.length>2?'s':'')+' en attente.':'')+'</small>':(typeof a30Dup83==='function'&&a30Dup83(x)?'<button type="button" class="dup83btn" data-h55="event76" data-id="'+esc(x.id)+'" data-day="'+esc(d.date)+'">⚠️ Doublon de l’examen officiel ? Ouvre-le pour le supprimer ›</button>':'')+'<small>As-tu fait ce qui était prévu dans ce créneau ?</small><div class="pick76"><button type="button" data-a76="ok">Oui, fait</button><button type="button" data-a76="part">En partie</button><button type="button" data-a76="no">Non</button></div><input data-t76 maxlength="1000" aria-label="Ce que j’ai fait" placeholder="En une phrase : ce que j’ai fait"><p role="status" data-s76></p>')+'</div></details>';}
+ html+='<button type="button" class="row51" data-h55="tasks33"><span>'+(mirror?'Tâches de Youssef':'Mes tâches')+'</span><b class="tag51 '+(late?'late':'')+'">'+(late||pending?[late?late+' en retard':'',pending?pending+' sans date':''].filter(Boolean).join(' · '):'Tout est à jour')+' ›</b></button></section>';
  return html;
 }
 function bindDay76(host,m,mirror){
@@ -295,7 +300,7 @@ function bindHome55(host,m,mirror){
  for(const b of host.querySelectorAll('[data-h55]'))b.onclick=()=>{
   const k=b.dataset.h55;
   if(k==='current'||k==='late')return homeTasks69(host,m,k,mirror);
-  if(k==='event76'){const x=m.events.find(x=>x.id===b.dataset.id);if(!x)return;return mirror?mirrorDirectTask65({kind:'events',id:x.id}):v43Event(x.id,b.dataset.day||x.data.date)}
+  if(k==='event76'){const x=m.events.find(x=>x.id===b.dataset.id);if(!x)return;return mirror?mirrorDirectTask65({kind:'events',id:x.id}):x.data.assigned71?assignedDetail71(x):v43Event(x.id,b.dataset.day||x.data.date)}
   if(k==='quote'){const q=host.querySelector('.v33quote'),d=host.querySelector('#v43dialog');if(q&&d){d.innerHTML='<div class="a29top"><strong>Rappel du jour</strong><button type="button" aria-label="Fermer">×</button></div>'+q.outerHTML;d.querySelector('button').onclick=()=>d.close();d.showModal()}return}
   if(mirror&&k==='priority'){const r=priorities[Number(b.dataset.i)];if(r?.i!==undefined)return mirrorDirectTask65({kind:'coaching',id:r.i+'-'+r.j});const x=m.events.find(x=>x.id===r?.id);if(x)return mirrorDirectTask65({kind:'events',id:x.id});return mirrorPage55('tasks33')}
   if(mirror){if(k==='priority'||k==='ai'||['current','late','missing'].includes(k))return mirrorPage55(k==='ai'?'digital33':k==='priority'?'tasks33':k);
