@@ -1,3 +1,9 @@
+## V75 — 2026-12-19 — HK
+**Import manuel du planning**
+- Import ICS / CSV visible dans Agenda, avec aperçu et contrôle des doublons.
+- Sauvegarde locale suivie d’une vérification Firebase ; statut explicite si la synchronisation reste en attente.
+- Options visibles en supervision, sans modification du planning ; aucun abonnement au calendrier de l’école.
+
 ## V74 — 2026-12-19 — HK
 **Synchronisation entre appareils**
 - Fusion des sauvegardes concurrentes sans suppression des tâches, rendez-vous, résultats et révisions.
