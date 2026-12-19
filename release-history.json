@@ -1,5 +1,15 @@
 [
   {
+    "release": 86,
+    "date": "2026-12-19",
+    "origin": "HK",
+    "hours": 0.5,
+    "title": "Accueil superviseur : plus de défilement avec la rangée Créneaux sans réponse",
+    "items": [
+      "Ma journée : les rangées Créneaux sans réponse et Tâches de Youssef sont resserrées quand l’écran est plein, pour que l’Accueil (élève et superviseur) tienne sans défiler sur iPhone."
+    ]
+  },
+  {
     "release": 85,
     "date": "2026-12-19",
     "origin": "HK",
