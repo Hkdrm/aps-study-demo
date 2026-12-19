@@ -47,6 +47,8 @@ const addDays=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTC
 const validDay=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
 const validTime=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(s||''));
 const short=(s,n=120)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
+// V77 : temps de travail déclaré à la publication (release-history.json, champ hours), ex. « · environ 4 h de travail de HK ».
+export function hoursText76(r){const h=Number(r?.hours);if(!Number.isFinite(h)||h<=0||h>500)return '';const v=Math.round(h*2)/2;return ' · environ '+String(v).replace('.',',')+' h de travail'+(r.origin&&r.origin!=='Origine à confirmer'?' de '+r.origin:'')}
 const leadText=m=>m>=1440?'Demain':m>=60?'Dans '+(m/60)+' h':'Dans '+m+' min';
 
 /**
@@ -100,7 +102,7 @@ export function plan76({progress,prefs,now,window=20*60000,sent=new Set(),assign
   }
   // Nouvelle version : annoncée une fois, dans les 3 jours suivant sa date, hors silence.
   if(p.versions&&!isQuiet(now)&&Number.isSafeInteger(release?.release)&&validDay(release.date)&&release.date<=local.day&&addDays(release.date,3)>=local.day)
-    push('version:'+release.release,'Nouvelle version V'+release.release+(release.title?' : '+release.title:''),'./?v=releaseHistory39');
+    push('version:'+release.release,'Nouvelle version V'+release.release+(release.title?' : '+release.title:'')+hoursText76(release),'./?v=releaseHistory39');
   // Le récap du matin suit l'heure choisie, même avant 8 h : c'est un réglage explicite.
   return out;
 }
