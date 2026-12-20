@@ -14,7 +14,7 @@ import {readFileSync} from 'node:fs';
 // Dernière version publiée : le robot tourne sur main, release-history.json est donc celui en production.
 let release=null;try{const h=JSON.parse(readFileSync(new URL('../release-history.json',import.meta.url),'utf8'));release=Array.isArray(h)?h[0]:null}catch{}
 
-const need=k=>{const v=process.env[k];if(!v){console.error('Secret manquant : '+k);process.exit(1)}return v};
+const need=k=>{const v=process.env[k];if(!v){if(process.env.GITHUB_EVENT_NAME==='schedule'){console.warn('Envoi planifié ignoré — secret manquant : '+k);process.exit(0)}console.error('Secret manquant : '+k);process.exit(1)}return v};
 webpush.setVapidDetails('https://ratpi007.github.io/aps-study-demo/',VAPID_PUBLIC76,need('VAPID_PRIVATE_KEY'));
 initializeApp({credential:cert(JSON.parse(need('FIREBASE_SERVICE_ACCOUNT')))});
 const result=await run76({
