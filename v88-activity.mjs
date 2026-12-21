@@ -18,7 +18,7 @@ export function events88(audit,history){
   const d=decode89(e),t=d?.t||e.at,ms=d?.m;
   ev.push({t,kind:d?.a==='active'?'active':e.type,view:String(e.view||'').slice(0,40),device:d?.d||'Non identifié',session:d?.s||'',action:d?.a||'',title:d?.l||'',ms:Number.isFinite(ms)?Math.max(0,Math.min(60000,ms)):0});
  }
- for(const q of Array.isArray(history)?history:[]){const t=Date.parse(q?.date);if(Number.isFinite(t))ev.push({t,kind:'qcm',title:String(q.title||'QCM').slice(0,80),score:Number(q.score),total:Number(q.total),device:'Non identifié',session:'',ms:0})}
+ for(const q of Array.isArray(history)?history:[]){const t=Date.parse(q?.date);if(Number.isFinite(t)){const logged=ev.find(e=>e.action==='QCM terminé'&&Math.abs(e.t-t)<10000);if(logged){Object.assign(logged,{kind:'qcm',title:String(q.title||'QCM').slice(0,80),score:Number(q.score),total:Number(q.total)});continue}ev.push({t,kind:'qcm',title:String(q.title||'QCM').slice(0,80),score:Number(q.score),total:Number(q.total),device:'Non identifié',session:'',ms:0})}}
  return ev.sort((a,b)=>a.t-b.t);
 }
 export function active89(events,from,to){
