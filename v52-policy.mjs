@@ -76,7 +76,7 @@ export function popupModel64(p){
 // V83 — Nouvelles tâches demandées (HK / parents) pas encore traitées : affichées à l'ouverture, sans bloquer.
 // Traitée = date choisie (plus « à programmer »), commentaire laissé, faite ou annulée.
 export function freshTasks83(rows){
- return (Array.isArray(rows)?rows:[]).filter(x=>{const d=x?.data||{};return (d.assigned71||['Karim','Parents'].includes(d.request47))&&!['Terminé','Annulé'].includes(d.status)&&d.pending48})
+ return (Array.isArray(rows)?rows:[]).filter(x=>{const d=x?.data||{};return (d.assigned71||['Karim','Parents'].includes(d.request47))&&!['Terminé','Annulé'].includes(d.status)&&d.pending48&&!(String(d.note78||'').trim()&&String(d.note78At||'')<'2026-12-21')})
   .map(x=>({kind:'events',id:x.id,key:'events:'+x.id,title:typeof x.data.title==='string'&&x.data.title?x.data.title:'Tâche',due:x.data.deadline48||'',by:x.data.request47||'',fresh:true}))
   .sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.title.localeCompare(b.title));
 }
