@@ -3,7 +3,7 @@ import {supervisionSnapshot,restriction52,validPlan52,resolved,popupModel64,fres
 import {device89,events88,active89,duration88} from './v88-activity.mjs?v=89';
 const STUDENT_FINGERPRINT='3e34fa8e96920d152f53f4e1e9157be4256a4ecc8cddecdb6d818fb98513082d';
 let actor='',student=false,roleGeneration=0,identityPending='',overrides=[],lastOverride=0,overrideLoading=false,opened='',lastPopup='',lastLevel=-1,auditBusy=false;
-const rawGo=go,rawWrite=v28Write,rawBegin=begin,rawOfficial=startOfficial;
+const rawGo=go,rawWrite=v28Write,rawBegin=begin,rawOfficial=startOfficial,rawFinish=finish;
 const resources=new Set(['home','tasks33','category33','agenda','study','revise','reviseFull','reviseExpress','reviseTools','courses','flash','more','backup','releaseHistory39','formation','digital33','aiHistory34','goals33','review33','vacances','formationEdit33','formationLegacy33','report']);
 // V85 (demande HK) : tant qu'une tâche demandée n'est pas traitée, aucun autre menu ; la fenêtre reste ouverte (pas de ×) jusqu'au traitement.
 const freshOk=new Set(['home']);
@@ -29,7 +29,7 @@ function prepare89(id,mode){
  const today=a29ISO(new Date()),due=d.deadline48||'';a29Choose(due>=today?due:today);
  if(mode==='now'&&cat==='update'){
    const pick=document.createElement('dialog');pick.className='panel';const h=document.createElement('h3');h.textContent='Quel événement faut-il modifier ?';pick.append(h);
-   const options=a29Rows().filter(x=>!x.data.assigned71&&!isTask47(x.data)&&!x.data.pending48&&!x.data.taskLink89&&!x.id.startsWith('official-'));
+   const options=a29Rows().filter(x=>!x.data.assigned71&&!isTask47(x.data)&&!x.data.pending48&&!x.id.startsWith('task-plan89:')&&!x.id.startsWith('official-'));
    for(const x of options){const btn=document.createElement('button');btn.type='button';btn.textContent=x.data.date+' · '+x.data.title;btn.onclick=()=>{pick.close();agendaTask89={id,mode,target:x.id};a29Choose(x.data.date);a29Open(x.id)};pick.append(btn)}
    if(!options.length){const p=document.createElement('p');p.textContent='Aucun événement modifiable. Tu peux revenir à la tâche et la planifier.';pick.append(p)}
    const cancel=document.createElement('button');cancel.textContent='Retour à la tâche';cancel.onclick=()=>{pick.close();assignedDetail71(task)};pick.append(cancel);pick.addEventListener('close',()=>pick.remove(),{once:true});document.body.append(pick);pick.showModal();return
@@ -64,11 +64,11 @@ const isStudent=()=>student&&cloudReady&&cloudAuthorized&&cloudUser?.uid===actor
 const auditKey=id=>'aps-v52-unsent-audit-'+id;
 function readQueue(id){try{const q=JSON.parse(localStorage.getItem(auditKey(id))||'[]');return Array.isArray(q)?q:[]}catch{return []}}
 function putQueue(id,rows){try{localStorage.setItem(auditKey(id),JSON.stringify(rows.slice(-300)))}catch{}}
-let session89=crypto.randomUUID().slice(0,12),deviceLabel89=device89(navigator.userAgent,navigator.platform,navigator.maxTouchPoints),lastInput89=Date.now(),tick89=Date.now(),audit89=[],lastRead89=0,reading89=false;
+let local89=[],session89=crypto.randomUUID().slice(0,12),deviceLabel89=device89(navigator.userAgent,navigator.platform,navigator.maxTouchPoints),lastInput89=Date.now(),tick89=Date.now(),audit89=[],lastRead89=0,reading89=false;
 function record(type,taskKey='',view='',detail='',ms=0,title=''){
  if(!isStudent())return;
  const q=readQueue(actor);q.push({id:crypto.randomUUID(),type,taskKey,view,detail:JSON.stringify({v:89,s:session89,d:deviceLabel89,t:Date.now(),a:String(detail).slice(0,22),m:ms,l:String(title).slice(0,30)})});
- putQueue(actor,q);flushAudit();
+ const entry=q.at(-1);local89.push({...entry,eventId:entry.id,at:Date.now()});local89=local89.filter(x=>x.at>Date.now()-8*86400000);putQueue(actor,q);flushAudit();
 }
 async function flushAudit(){
  if(!isStudent()||auditBusy||!navigator.onLine)return;
@@ -88,7 +88,7 @@ async function refreshOverrides(force=false){
  try{const x=await cloud.loadOverrides52();if(isStudent()&&actor===owner)overrides=x}catch{}finally{overrideLoading=false}
 }
 function resetIdentity(){
- student=false;actor='';overrides=[];session89=crypto.randomUUID().slice(0,12);work83=null;agendaTask89=null;audit89=[];lastRead89=0;lastInput89=tick89=Date.now();lastLevel=-1;lastPopup='';lastOverride=0;opened='';dialog.close();
+ student=false;actor='';overrides=[];session89=crypto.randomUUID().slice(0,12);work83=null;agendaTask89=null;local89=[];audit89=[];lastRead89=0;lastInput89=tick89=Date.now();lastLevel=-1;lastPopup='';lastOverride=0;opened='';dialog.close();
 }
 async function refreshIdentity(){
  const uid=cloudReady&&cloudAuthorized&&cloudUser?.uid||'';
@@ -194,6 +194,7 @@ go=function(view,...args){
 };
 begin=function(...args){if(isStudent()&&policy().level&&!workAllows83('tests')){record('blocked','','qcm');check(true);return}return rawBegin(...args)};
 startOfficial=function(...args){if(isStudent()&&policy().level&&!workAllows83('tests')){record('blocked','','exam');check(true);return}return rawOfficial(...args)};
+finish=function(...args){const active=isStudent()&&session?.active,before=S.history?.length||0;const result=rawFinish(...args);if(active&&(S.history?.length||0)>before){const q=S.history.at(-1);record('complete','','result','QCM terminé',0,String(q.title||'QCM')+' '+q.score+'/'+q.total)}return result};
 v28Write=function(kind,data,id,deleted=false){
  if(!isStudent())return rawWrite(kind,data,id,deleted);
  if(kind==='events'&&agendaTask89&&document.getElementById('a30dialog')?.open&&!deleted&&(id||null)===(agendaTask89.target||null))return saveLinked89(data,id);
@@ -239,7 +240,7 @@ async function homeTime89(){
  if(!el){el=document.createElement('section');el.id='active89';el.className='panel';el.style.cssText='padding:8px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px';host.append(el);el.textContent='Temps actif · Chargement…'}
  if(!reading89&&Date.now()-lastRead89>60000){reading89=true;const owner=actor;try{const a=await cloud.loadAudit52(owner);if(actor===owner){audit89=a.weekly||[];lastRead89=Date.now()}}catch{if(actor===owner)el.textContent='Temps actif · Synchronisation indisponible'}finally{reading89=false}}
  if(!lastRead89||!el.isConnected||!isStudent())return;
- const pending=readQueue(actor).map(x=>({...x,eventId:x.id,at:Date.now()})),ev=events88([...audit89,...pending],[]),now=Date.now(),today=new Date();today.setHours(0,0,0,0);const monday=new Date(today);monday.setDate(today.getDate()-(today.getDay()+6)%7);
+ const pending=readQueue(actor).map(x=>({...x,eventId:x.id,at:Date.now()})),ev=events88([...audit89,...local89,...pending],[]),now=Date.now(),today=new Date();today.setHours(0,0,0,0);const monday=new Date(today);monday.setDate(today.getDate()-(today.getDay()+6)%7);
  el.textContent='Temps actif · Aujourd’hui '+duration88(active89(ev,+today,now))+' · Semaine '+duration88(active89(ev,+monday,now));
 }
 setInterval(()=>{heartbeat89();void homeTime89()},30000);
